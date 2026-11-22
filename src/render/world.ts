@@ -288,7 +288,7 @@ const SCENERY: Record<Theme['scenery'], (g: Graphics, th: Theme) => void> = {
 
 /**
  * The moving part of the scenery (gears, blinking eyes, fog, twinkling stars, steam, the heart's glow), redrawn every
- * frame. `time` in seconds; `glow` 0..1 lights the heart up (Chapter 9's ending, 16.12).
+ * frame. `time` in seconds; `glow` 0..1 lights the background up at the game's ending (13-5's window, 16.12).
  */
 export function drawScenery(g: Graphics, th: Theme, time: number, glow = 0): void {
   g.clear();
@@ -326,9 +326,10 @@ export function drawScenery(g: Graphics, th: Theme, time: number, glow = 0): voi
       break;
     }
     case 'sanctum': {
-      // the window's heart breathes: a very slow, dim swell
+      // the window's heart breathes: a very slow, dim swell; at the ending (13-5) the whole window fills with light
       const b = 0.5 + 0.5 * Math.sin(time * 0.7);
-      g.circle(W / 2, H * 0.4, 80 + 10 * b).fill({ color: 0x8f8f9c, alpha: 0.03 + 0.03 * b });
+      const color = lerpColor(0x8f8f9c, 0xd2c8bc, glow);
+      g.circle(W / 2, H * 0.4, 80 + 10 * b + 160 * glow).fill({ color, alpha: (0.03 + 0.03 * b) * (1 + 3 * glow) });
       break;
     }
     case 'drowned':

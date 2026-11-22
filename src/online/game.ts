@@ -6,7 +6,7 @@ import * as sfx from '../engine/sfx';
 import { music } from '../engine/music';
 import type { DeathCause, Elem } from '../game/level';
 import type { MechSync } from '../game/mechanisms';
-import { ALL_LEVELS, BONUS_CHAPTERS, CHAPTERS, FINALE_ID, STORY_CHAPTERS, chapterOf, getLevel, levelData, nextLevel, riddleFor, type LevelDef } from '../game/levels';
+import { ALL_LEVELS, BUILT_LEVELS, CHAPTERS, FINALE_ID, chapterOf, getLevel, levelData, nextLevel, riddleFor, type LevelDef } from '../game/levels';
 import { blankLevel, decodeLink, encodeLink, isCustomId, isVerified, levelHash, markVerified, newId, sanitize, type CustomLevel } from '../game/custom';
 import { checkLevel, hasErrors } from '../game/levelCheck';
 import { deleteLevel, forgetRoomLevels, getMyLevel, listLevels, rememberRoomLevel, roomLevel, roomLevels, saveLevel } from '../game/myLevels';
@@ -73,8 +73,6 @@ export async function startGame(): Promise<void> {
   let versionProblem = '';
   // level designer (16.3)
   let mapTab: number | 'mine' = 1; // a chapter number, or the homemade levels
-  /** The room was opened from the "Bonus levels" tile: the map opens on the first Trial (16.7, R1). */
-  let wantBonus = false;
   let editor: { close(): void } | null = null;
   let importLevel: CustomLevel | null = null;
   let pendingDelete = '';
@@ -220,8 +218,6 @@ export async function startGame(): Promise<void> {
   // ---------------------------------------------------------------- screens
   function show(s: Screen): void {
     screen = s;
-    // came in through the "Bonus levels" tile: the first look at the map is the first Trial's tab (16.7, R1)
-    if (s === 'map' && wantBonus && BONUS_CHAPTERS.length) { mapTab = BONUS_CHAPTERS[0].n; wantBonus = false; }
     const playing = s === 'play';
     if (s !== 'editor' && editor) { editor.close(); editor = null; goHomeStage(); }
     if (s !== 'designer') pendingDelete = '';
@@ -280,13 +276,10 @@ export async function startGame(): Promise<void> {
     return `<div class="menu-main">
       <h1 class="logo"><span class="hot">Hot Boy</span> <span class="amp">&amp;</span> <span class="cool">Cool Girl</span></h1>
       <p class="tagline">A co-op puzzle game for two friends, each on their own phone.</p>
-      <button class="mode mode-big" data-act="coop"><span class="mode-ico">▶</span><span class="mode-txt"><b>Co-op</b><small>Story · ${STORY_CHAPTERS.length} chapters</small></span></button>
+      <button class="mode mode-big" data-act="coop"><span class="mode-ico">▶</span><span class="mode-txt"><b>Co-op</b><small>${CHAPTERS.length} chapters · ${BUILT_LEVELS.length} levels</small></span></button>
       <div class="mode-row">
         <button class="mode" data-act="designer"><span class="mode-ico">🛠</span><b>Level designer</b></button>
         ${soon('versus', '⚔', 'Versus race')}
-        ${BONUS_CHAPTERS.length
-          ? '<button class="mode" data-act="bonus"><span class="mode-ico">⭐</span><b>Bonus levels</b></button>'
-          : soon('bonus', '⭐', 'Bonus levels')}
       </div>
       <div class="status" id="status"></div>
       ${ios ? '<p class="small">Tip: Share → “Add to Home Screen” plays fullscreen and keeps your progress safe.</p>' : ''}
@@ -395,9 +388,9 @@ export async function startGame(): Promise<void> {
     const idea = !custom && pl && 'idea' in pl && pl.idea ? ` New here: ${pl.idea}.` : '';
     const hint = custom && pl && !isVerified(pl as CustomLevel) ? ' Finish it together to give it its ✅.' : idea;
     return `<div class="panel wide map-panel">
-      <div class="map-head"><button data-act="tolobby">← Characters</button><div class="tabs">${CHAPTERS.map((c) => tab(c.n, c.bonus ? `⭐ ${c.n}` : `Ch ${c.n}`)).join('')}${tab('mine', '🛠 Mine')}</div><span class="small">Room ${session.code}</span></div>
+      <div class="map-head"><button data-act="tolobby">← Characters</button><div class="tabs">${CHAPTERS.map((c) => tab(c.n, `Ch ${c.n}`)).join('')}${tab('mine', '🛠 Mine')}</div><span class="small">Room ${session.code}</span></div>
       ${mapTab !== 'mine'
-        ? `<div class="map-chapter">${ch.bonus ? '⭐ The Trials · ' : ''}Chapter ${ch.n} · ${ch.name}</div>${ch.bonus ? '<div class="map-riddle">For teams who reached the heart of the temple. Very hard, never unfair.</div>' : riddleFor(ch, myElem) ? `<div class="map-riddle">${riddleFor(ch, myElem)}</div>` : ''}<div class="temple-map ${tall ? 'tall' : ''}"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${path}" /></svg>${nodes}</div>`
+        ? `<div class="map-chapter">Chapter ${ch.n} · ${ch.name}</div>${riddleFor(ch, myElem) ? `<div class="map-riddle">${riddleFor(ch, myElem)}</div>` : ''}<div class="temple-map ${tall ? 'tall' : ''}"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${path}" /></svg>${nodes}</div>`
         : mineHtml()}
       <div class="row">
         <button class="${readyMe ? 'secondary' : 'primary'} big" data-act="ready">${readyMe ? 'Ready ✓ (tap to undo)' : `Ready: ${pl?.name ?? ''}`}</button>
@@ -448,7 +441,7 @@ export async function startGame(): Promise<void> {
         <span>💎 ${finish.got}/${finish.total}</span>
         <span>💀 ${finish.deaths}</span>
       </div>
-      ${isFinale() ? '<div class="status ok">🔥💧 You reached the heart of the temple.</div>' : ''}
+      ${isFinale() ? '<div class="status ok">🔥💧 You made it through the whole temple, together.</div>' : ''}
       ${custom && verifiedNow ? `<div class="status ok">✅ Level verified with ${esc(partnerName || 'your friend')}! It can be shared by link now.</div>` : ''}
       ${custom && canKeep(custom) ? `<button data-act="keep">💾 ${getMyLevel(custom.id) ? 'Update my copy' : 'Keep a copy of this level'}</button>` : ''}
       <div class="row">
@@ -548,11 +541,9 @@ export async function startGame(): Promise<void> {
     if (!el) return;
     const act = el.dataset.act;
     if (act === 'create') void create();
-    else if (act === 'coop') { wantBonus = false; show('coop'); }
-    // Bonus levels (16.7, R1–R2): the same rooms as the story; the map then opens on the Trials
-    else if (act === 'bonus') { wantBonus = true; toast('⭐ The Trials: very hard levels. They open when you or your friend finished the story.', 4500); show('coop'); }
+    else if (act === 'coop') show('coop');
     else if (act === 'settings') show('settings');
-    else if (act === 'soon') toast(`${el.dataset.m === 'versus' ? '⚔ Versus race' : '⭐ Bonus levels'}: coming in a future update.`);
+    else if (act === 'soon') toast('⚔ Versus race: coming in a future update.');
     else if (act === 'join') void join(normalizeRoomCode(($<HTMLInputElement>('#code')).value));
     else if (act === 'share') void shareLink();
     else if (act === 'copy') void copyLink();

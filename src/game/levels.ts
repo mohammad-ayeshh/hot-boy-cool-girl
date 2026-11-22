@@ -198,8 +198,8 @@ export const CHAPTER_1: LevelDef[] = [
 
 /** A chapter riddle (11.2): one line for both, or a half for each player (Chapter 5). */
 export type Riddle = string | { fire: string; water: string };
-/** `bonus`: one of the Trials (16.7): after the story, behind the "Bonus levels" tile. */
-export interface Chapter { n: number; name: string; levels: LevelDef[]; riddle?: Riddle; bonus?: boolean }
+/** Chapters 10–13 are the Trials (16.7): harder chapters, but normal chapters of the one journey (no separate tile since 2026-11-22). */
+export interface Chapter { n: number; name: string; levels: LevelDef[]; riddle?: Riddle }
 export const CHAPTERS: Chapter[] = [
   { n: 1, name: 'The Temple Gate', levels: CHAPTER_1, riddle: 'What burns one cradles the other. No door opens for one alone.' },
   { n: 2, name: 'The Flooded Halls', levels: CHAPTER_2, riddle: 'Your key hangs in another’s hand.' },
@@ -210,20 +210,17 @@ export const CHAPTERS: Chapter[] = [
   { n: 7, name: 'The Whispering Vault', levels: CHAPTER_7 },
   { n: 8, name: 'The Steam Halls', levels: CHAPTER_8 },
   { n: 9, name: 'The Heart of the Temple', levels: CHAPTER_9 },
-  { n: 10, name: 'The Crumbling Wing', levels: CHAPTER_10, bonus: true },
-  { n: 11, name: 'The Hourglass Hall', levels: CHAPTER_11, bonus: true },
-  { n: 12, name: 'The Rising Dark', levels: CHAPTER_12, bonus: true },
-  { n: 13, name: 'The Last Trial', levels: CHAPTER_13, bonus: true },
+  { n: 10, name: 'The Crumbling Wing', levels: CHAPTER_10 },
+  { n: 11, name: 'The Hourglass Hall', levels: CHAPTER_11 },
+  { n: 12, name: 'The Rising Dark', levels: CHAPTER_12 },
+  { n: 13, name: 'The Last Trial', levels: CHAPTER_13 },
 ];
-/** The story (Chapters 1–9), and the Trials after it (16.7). */
-export const STORY_CHAPTERS: Chapter[] = CHAPTERS.filter((c) => !c.bonus);
-export const BONUS_CHAPTERS: Chapter[] = CHAPTERS.filter((c) => c.bonus);
-/** The story's last level (16.12): finishing it plays the ending, and opens the Trials. */
-export const FINALE_ID: string = STORY_CHAPTERS[STORY_CHAPTERS.length - 1].levels.slice(-1)[0].id;
 /** Every official level in play order: finishing one unlocks the next, across chapters (12.2). */
 export const ALL_LEVELS: LevelDef[] = CHAPTERS.flatMap((c) => c.levels);
 /** The levels that exist (a planned level has no map yet): the unlock chain and "Next level" walk these. */
 export const BUILT_LEVELS: LevelDef[] = ALL_LEVELS.filter((l) => l.rows !== null);
+/** The game's last level (16.12, moved to 13-5 on 2026-11-22): finishing it plays the ending. */
+export const FINALE_ID: string = BUILT_LEVELS[BUILT_LEVELS.length - 1].id;
 export const chapterOf = (id: string): Chapter | undefined => CHAPTERS.find((c) => c.levels.some((l) => l.id === id));
 /** The riddle line one player sees (11.2), or '' for a chapter without one. */
 export const riddleFor = (ch: Chapter, elem: 'fire' | 'water'): string =>
@@ -251,7 +248,5 @@ export const levelData = (def: LevelDef, code?: Animal[]): LevelData => {
 };
 export const nextLevel = (id: string): LevelDef | undefined => {
   const i = BUILT_LEVELS.findIndex((l) => l.id === id);
-  const next = i < 0 ? undefined : BUILT_LEVELS[i + 1];
-  // the story ends at its last level: "Next level" never leads from the ending into the Trials (16.7, R1)
-  return next && id === FINALE_ID ? undefined : next;
+  return i < 0 ? undefined : BUILT_LEVELS[i + 1];
 };

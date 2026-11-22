@@ -160,7 +160,7 @@ export async function startSoloTest(): Promise<void> {
 
   function finish(): void {
     won = true;
-    const last = level.id === FINALE_ID; // the story's ending (16.12), not the last Trial
+    const last = level.id === FINALE_ID; // the game's ending (16.12), on its last level
     stage.celebrate(last);
     const g = stage.gemCount();
     const time = Math.round(stage.levelTime * 10) / 10;

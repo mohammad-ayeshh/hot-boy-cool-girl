@@ -176,7 +176,8 @@ check('the play version is stable and has the protocol number', playVersion() ==
 {
   const ids = (l: { id: string }[]) => l.map((x) => x.id);
   check('planned levels are skipped by "Next level"', BUILT_LEVELS.every((l) => { const n = nextLevel(l.id); return !n || n.rows !== null; }));
-  check('the story ends at its last level, and "Next level" stops there', FINALE_ID === '9-10' && nextLevel(FINALE_ID) === undefined);
+  check('the game ends at its last level (13-5), and "Next level" stops there', FINALE_ID === '13-5' && nextLevel(FINALE_ID) === undefined);
+  check('9-10 leads straight on to Chapter 10 (no separate tile)', nextLevel('9-10')?.id === '10-1');
   check('each vault is the last level of its chapter', ['6-10', '7-10', '9-10'].every((id) => !!ALL_LEVELS.find((l) => l.id === id)?.pattern) &&
     !ALL_LEVELS.some((l) => /^[679]-5$/.test(l.id) && l.pattern));
   // a new player: one level at a time, and a planned level never blocks the way
@@ -184,7 +185,7 @@ check('the play version is stable and has the protocol number', playVersion() ==
   check('a new player opens one level at a time', isUnlocked('1-1') && !isUnlocked('1-2') && isUnlocked('1-2', ['1-1']) && !isUnlocked('1-3', ['1-1']));
   const before = (id: string) => built[built.indexOf(id) - 1];
   check('every built level opens from the built level before it', BUILT_LEVELS.slice(1).every((l) => isUnlocked(l.id, [before(l.id)])));
-  check('the Trials open with the end of the story', isUnlocked('10-1', [FINALE_ID]) && !isUnlocked('10-1', ['9-4']));
+  check('Chapter 10 opens with 9-10, like any chapter', isUnlocked('10-1', ['9-10']) && !isUnlocked('10-1', ['9-4']));
   // an old save: a player who reached 7-2 before the vault moved keeps everything they had (H3)
   const old = phone();
   old.setItem('hbcg.progress.v1', JSON.stringify(Object.fromEntries(
