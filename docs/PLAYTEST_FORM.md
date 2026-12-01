@@ -37,6 +37,23 @@ section 3, word for word. Don't change a tester's words, and only quote people w
 14. **May we quote what you wrote, with your first name only?** (multiple choice) Yes · No
 15. **May we use gameplay clips you send us in our videos?** (multiple choice) Yes · No · I didn't record any
 
+## The short form on the website (WEBSITE_DESIGN Q4, 2026-12-01)
+
+Strangers rarely finish long forms, so the website's **Send feedback** button opens a short one. No names or emails
+are asked, and the form doesn't collect email addresses or need a sign-in. Made and published on 2026-12-01 in the
+owner's Google account ("Hot Boy & Cool Girl feedback (website)" in Google Forms; answers under its Responses tab).
+Its link is `FEEDBACK_FORM_URL` in `src/site/links.ts`.
+
+**Form title:** Hot Boy & Cool Girl: tell us what you think
+**Form description:** Thanks for playing! This takes about 2 minutes. Honest answers help most, including the bad parts.
+
+1. **How much fun was it?** (linear scale 1–5, "Not fun" to "So much fun", required)
+2. **How far did you get?** (multiple choice, required)
+   - I haven't played yet · Chapter 1 · Chapters 2–5 · Chapters 6–9 · The Trials (Chapters 10–13) · I finished everything
+3. **Where did you play?** (multiple choice, optional) The Android app · A phone browser · A computer browser
+4. **What was the best moment?** (paragraph, optional)
+5. **What was confusing, broken or annoying?** (paragraph, optional)
+
 ## How to read the answers
 - **The three numbers** (MARKETING.md section 4): how many finished Chapter 1 (question 4), came back another day (5),
   invited someone (6). Count them and write them down with the date and how many people answered.
