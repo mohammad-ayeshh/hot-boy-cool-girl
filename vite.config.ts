@@ -21,4 +21,6 @@ export default defineConfig(({ mode }) => ({
   server: { host: true, port: 5173 },
   preview: { host: true, port: 4173 },
   define: { __BUILD__: JSON.stringify(BUILD) },
+  // two pages: the game (index.html) and the website about the game (about.html, docs/WEBSITE_DESIGN.md); the app needs only the game
+  build: { rollupOptions: { input: mode === 'app' ? ['index.html'] : ['index.html', 'about.html'] } },
 }));

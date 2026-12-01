@@ -61,3 +61,15 @@ https://github.com/mohammad-ayeshh/hot-boy-cool-girl/releases/download/apk/hot-b
 - The app and the website can play together. Friends only need the same *play version* (same levels, physics and network messages), not the same build (`src/game/version.ts`).
 - Ownership is saved on the phone and restored from Google Play on a new phone. There is no server, so a technical player could fake it; that's accepted (doc 13.6, no anti-cheat).
 - iPhone (App Store, $99/year) needs a Mac or a cloud build service, plus the App Store product in `src/shop/billing.ts`. Later.
+
+## The APK on the website (docs/WEBSITE_DESIGN.md)
+
+The website's **Download for Android** button links to
+https://github.com/mohammad-ayeshh/hot-boy-cool-girl/releases/latest/download/hot-boy-cool-girl.apk .
+That file comes from `.github/workflows/android-site-apk.yml`, which runs when a version tag is pushed
+(`git tag v1.0.1` then `git push origin v1.0.1`) or by hand from GitHub's Actions tab. It builds a normal release APK
+(no solo test, not debuggable), signs it with the same test key as the test APK (`ANDROID_TEST_KEYSTORE`), and makes
+a normal GitHub release that becomes "latest". It is **not** signed with the Google Play upload key, so players must
+uninstall it before installing from Google Play (the website says so). Use a new tag for each new website APK, and
+remove the download button once the game is on Google Play.
+

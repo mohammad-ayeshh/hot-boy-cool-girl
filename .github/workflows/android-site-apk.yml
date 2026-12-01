@@ -1,0 +1,78 @@
+name: Android APK for the website
+
+# Builds the APK that the website's "Download for Android" button gives out (docs/WEBSITE_DESIGN.md section 8):
+#   https://github.com/mohammad-ayeshh/hot-boy-cool-girl/releases/latest/download/hot-boy-cool-girl.apk
+# Runs when a version tag is pushed (git tag v1.0.0 && git push origin v1.0.0) or by hand from the Actions tab.
+# Unlike the test APK (android-apk.yml) it is a normal release build: no solo test, not debuggable. It is signed with
+# the project's test key (ANDROID_TEST_KEYSTORE), NOT the Google Play upload key, so a phone must uninstall it before
+# installing the game from Google Play (owner's choice Q3; the page says so).
+# Each run makes a normal GitHub release, which becomes "latest", so the button always gets the newest APK.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Version tag for the release, e.g. v1.0.1'
+        required: true
+
+permissions:
+  contents: write # to create the release
+
+concurrency:
+  group: android-site-apk
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      # no VITE_TEST_BUILD: players get the real game, without the owner's solo test
+      - run: npm run app:sync
+
+      - run: ./gradlew assembleRelease --no-daemon
+        working-directory: android
+
+      # Signed with the same test key as the test APK (the standard Android debug-keystore password and alias),
+      # so every website APK installs over the one before and keeps the player's progress.
+      - name: Sign with the project's test key
+        env:
+          TEST_KEYSTORE: ${{ secrets.ANDROID_TEST_KEYSTORE }}
+        run: |
+          if [ -z "$TEST_KEYSTORE" ]; then
+            echo "::error::The ANDROID_TEST_KEYSTORE secret is missing: without it every APK gets a different key."
+            exit 1
+          fi
+          echo "$TEST_KEYSTORE" | base64 -d > "$RUNNER_TEMP/test.keystore"
+          tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$tools/zipalign" -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          "$tools/apksigner" sign --ks "$RUNNER_TEMP/test.keystore" --ks-pass pass:android \
+            --ks-key-alias androiddebugkey --key-pass pass:android --out hot-boy-cool-girl.apk aligned.apk
+          "$tools/apksigner" verify hot-boy-cool-girl.apk
+          rm "$RUNNER_TEMP/test.keystore"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          size=$(du -m hot-boy-cool-girl.apk | cut -f1)
+          notes="Hot Boy & Cool Girl for Android (${size} MB): a co-op puzzle game for two friends, each on their own phone.
+
+          Install: download hot-boy-cool-girl.apk below on your phone, open it, allow your browser to install unknown apps if asked, then tap Install.
+          Coming soon to Google Play. To switch to the Google Play version later, uninstall this one first (your progress on this phone starts over).
+          Or play free in your browser: https://mohammad-ayeshh.github.io/hot-boy-cool-girl/"
+          gh release create "$TAG" hot-boy-cool-girl.apk --title "Hot Boy & Cool Girl $TAG" --notes "$notes" --target "$GITHUB_SHA" --latest

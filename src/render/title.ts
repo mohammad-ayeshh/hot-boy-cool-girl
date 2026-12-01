@@ -67,7 +67,7 @@ void main(void) {
   finalColor = vec4(col, c.a);
 }`;
 
-function portraitLight(light: [number, number], key: number, rim: number): Filter {
+export function portraitLight(light: [number, number], key: number, rim: number): Filter {
   const rgb = (c: number) => new Float32Array([((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255]);
   const len = Math.hypot(light[0], light[1]);
   return new Filter({
