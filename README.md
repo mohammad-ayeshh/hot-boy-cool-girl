@@ -82,3 +82,11 @@ A version tag (`v1.0.1`, …) builds the APK the website gives out (`docs/RELEAS
 | `src/lab/`, `src/editor/` | Feel Lab, solo test, level designer |
 | `tools/` | Level checks, the route robot, level sheets, store pictures |
 | `docs/` | `GAME_DESIGN.md` (the source of truth), website, release and marketing plans |
+
+---
+
+## License
+
+**© 2026 mohammad-ayeshh. All rights reserved.** The game is free to play, and the code is public so you can see how
+it's made, but you may not copy, change, publish or sell it, or use its name, characters, art, levels or music, without
+written permission. See [LICENSE](LICENSE) for the full terms and the parts that keep their own licenses.

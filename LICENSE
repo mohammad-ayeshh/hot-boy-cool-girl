@@ -1,0 +1,30 @@
+Hot Boy & Cool Girl
+Copyright (c) 2026 mohammad-ayeshh (https://github.com/mohammad-ayeshh). All rights reserved.
+
+This repository is public so people can see how the game is made. Seeing it does not give you any right to use it.
+
+You MAY:
+  - read the code and the documents in this repository;
+  - play the game at https://mohammad-ayeshh.github.io/hot-boy-cool-girl/ and install the official APK from this
+    repository's Releases page, for free, for your own personal use;
+  - use the press images offered on the game's website (public/press/ and the game icon) when writing or making
+    videos about the game.
+
+You may NOT, without written permission from the copyright holder:
+  - copy, modify, merge, publish, distribute, sublicense or sell this software or any part of it;
+  - make or publish another game, app or website based on it;
+  - use the game's name, characters (Hot Boy and Cool Girl), artwork, levels, story, music, sound or designs.
+
+"The software" means everything in this repository (source code, levels, art drawn in code, music, sound, text,
+documents and tools), unless a file or folder says otherwise. Contributions sent to this repository are only accepted
+if their author agrees that they become part of the software under these terms.
+
+Not covered by this notice (they keep their own licenses):
+  - third-party libraries installed through npm or Gradle (see each package's own license);
+  - the Fredoka font (SIL Open Font License), bundled with the website;
+  - the marketing skills in .claude/skills/ (coreyhaines31/marketingskills, MIT license).
+
+To ask for permission, open an issue at https://github.com/mohammad-ayeshh/hot-boy-cool-girl/issues.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
