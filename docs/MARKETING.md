@@ -7,6 +7,10 @@ marketing skills installed in `.claude/skills/` (their game context is `.agents/
 first months) is in [`MARKETING_PLAN.md`](MARKETING_PLAN.md), written 2026-11-06.
 
 ## 1. How we make money 🔒
+**ON HOLD (2026-12-05): the game is free for now.** The owner will decide about money later (design doc 12.6). Until
+then every chapter is free, nothing is sold, and marketing must not mention a price, an unlock or "only one of you
+pays". The plan below is kept for later.
+
 *Decided 2026-10-31 (design doc 12.6).*
 - **No ads, ever.** The owner hates them, and they break P5 (friends playing in 30 seconds).
 - **Free:** Chapters 1 and 2 (10 levels), and the level designer.

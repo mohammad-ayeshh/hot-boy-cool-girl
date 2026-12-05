@@ -6,6 +6,10 @@ from now through launch and the first months. Built from `docs/GAME_DESIGN.md`, 
 `.claude/skills/` (launch, marketing-plan, aso, customer-research, community-marketing, influencer-marketing, referrals,
 social, video, onboarding, public-relations, directory-submissions).*
 
+> **Update 2026-12-05: the game is free for now** (design doc 12.6 on hold). Every part of this plan about the price,
+> the unlock, the paywall, "only one of you pays" or unlocks as the north star is on hold until the owner decides about
+> money again. Lead with "free, two phones, no ads" instead.
+
 **House rules for this plan**
 - **Free first.** Anything that costs money is marked **💲 optional** with its price.
 - **No invented numbers.** We have no player numbers, ratings or quotes yet. Anything we don't know is marked **to measure**.

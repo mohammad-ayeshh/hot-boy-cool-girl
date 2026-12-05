@@ -8,7 +8,14 @@ Everything here is true today; don't add claims we can't prove (no "best", no pl
 **App name** (30 max, 26 used; Google doesn't allow "free" in the title):
 > Hot Boy & Cool Girl: Co-op
 
-**Short description** (80 max, 75 used):
+> **Update 2026-12-05: the game is free for now** (design doc 12.6 on hold). Before uploading, drop every line about
+> paying or unlocking (the "ONLY ONE OF YOU PAYS" block, the in-app product), don't upload
+> `screenshot-5-only-one-pays.png`, and use the free short description below.
+
+**Short description, while the game is free** (80 max, 74 used):
+> Two friends, two phones: a co-op puzzle game. All 100 levels free. No ads.
+
+**Short description, if selling is decided later** (80 max, 75 used):
 > Two friends, two phones: a co-op puzzle game. Only one of you pays. No ads.
 
 **Full description** (4000 max; Google searches this text, so it says "2 player", "co-op" and "play with friends" plainly):

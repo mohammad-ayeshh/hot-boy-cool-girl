@@ -410,6 +410,11 @@ The path from opening the link to playing must take **under 30 seconds** (P5).
 - *Later idea:* cosmetic rewards for stars (hats, trail colors) that never change gameplay.
 
 ### 12.6 Making money 🔒
+**ON HOLD: the game is free for now (owner's decision 2026-12-05).** The owner doesn't think selling is a good idea
+yet and will decide later. Every chapter is open to everyone, on the website and in the app; there's nothing to buy and
+no offer screen (`PAYWALL_LIVE` stays off in `src/game/unlock.ts`; the purchase code stays in place, switched off).
+Still no ads. The plan below is kept for when the owner decides about money again.
+
 *Proposed 2026-10-24; decided by the owner 2026-10-31.* No ads, in line with P5 and the owner's own wish.
 
 **Free to try, pay once, and only one friend pays.**
@@ -1781,3 +1786,4 @@ We'll go through these in order and fill in a section for each.
 | 2026-11-21 | **The relay (13.8):** friends on mobile data often couldn't join (the free PeerJS relay failed). The owner set up a Cloudflare account; rooms now get a short-lived Cloudflare relay password from our Worker (`relay/`), with the PeerJS servers as fallback, and a clearer message when the phones can't reach each other. Tested in the browser: a relay-only connection works. Still to test: two real phones on mobile data. |
 | 2026-11-22 | **No more "Bonus levels" tile (11.1, 16.7 R1, 16.12):** the owner felt Chapters 10–13 are not really extra levels. The tile is gone; they are normal chapters reached through Co-op (tile: "13 chapters · 100 levels"), map tabs say "Ch 10"…"Ch 13" without ⭐, and "Next level" goes from 9-10 to 10-1. The owner chose to **move the ending to 13-5** (`FINALE_ID` = the last built level): the sanctum's window lights up there, and the results say "You made it through the whole temple, together." The unlock chain is unchanged (10-1 still opens with 9-10). |
 | 2026-12-01 | **Game website (docs/WEBSITE_DESIGN.md):** the owner approved a new colourful page with 3D (Three.js) that replaces `public/about.html`: look A "glowing night temple" in the game's own colours (no violet), a download button for a normal release APK on GitHub Releases (with a line that it must be uninstalled before the Google Play version), Play in the browser, and a short Google Form for feedback made by the owner. First step: 3D figures of the two heroes for the owner to approve. |
+| 2026-12-05 | **The game is free for now (12.6 on hold):** the owner decided selling isn't a good idea yet; money will be decided later. Every chapter stays open to everyone (website and app), `PAYWALL_LIVE` stays off, the purchase code stays in place but unused. The website, privacy page, link previews and the GitHub README say "free"; the "Only one of you pays" picture is off the website. Still no ads. |

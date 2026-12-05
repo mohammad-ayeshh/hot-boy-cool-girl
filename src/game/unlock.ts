@@ -1,3 +1,4 @@
+// ON HOLD: the game is free for now (2026-12-05, see PAYWALL_LIVE below). The plan this code was built for:
 // Free to try, pay once (design doc 12.6, decided 2026-10-31): Chapters 1–2 are free for everyone;
 // one purchase ($2.99, in the store app) unlocks every chapter, forever. The level designer is free.
 // Friend's pass: if either player in a room owns the game, the room plays everything, so only one of two friends pays.
@@ -12,8 +13,9 @@ export const PRICE_TEXT = '$2.99'; // shown until the store tells us the local p
 export const APP_ID = 'io.github.mohammadayeshh.hotboycoolgirl'; // the store link is in links.ts
 
 /**
- * The lock is off until the app is in the store: switching it on earlier would take Chapter 3 and up away from
- * website players with no way to buy. Turn it on at launch (and `?paywall` previews it in a browser).
+ * OFF: THE GAME IS FREE FOR NOW (owner's decision 2026-12-05, design doc 12.6). Every chapter is open to everyone,
+ * on the website and in the app, and nothing is sold. The purchase code stays in place, switched off, in case
+ * selling is decided again later; don't turn this on without the owner's yes. (`?paywall` still previews the lock.)
  */
 export const PAYWALL_LIVE = false;
 // read once at start: creating a room rewrites the address to ?room=…, which would drop the preview flag
