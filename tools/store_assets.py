@@ -110,7 +110,7 @@ def share_card(raw):
     d.text((60, 238), "& Cool Girl", font=f, fill=WATER)
     d.text((62, 370), "A co-op puzzle game", font=font(38), fill=WHITE)
     d.text((62, 418), "for two friends, two phones.", font=font(38), fill=WHITE)
-    d.text((62, 490), "Free to try together. No ads.", font=font(34), fill=GOLD)
+    d.text((62, 490), "Free. All 100 levels. No ads.", font=font(34), fill=GOLD)  # free for now (12.6, 2026-12-05)
     return im.convert("RGB")
 
 
