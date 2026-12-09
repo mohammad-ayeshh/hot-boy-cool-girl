@@ -131,15 +131,27 @@ function drawRune(g: Graphics, rune: Rune, x: number, y: number, r: number, colo
 
 export async function createApp(): Promise<Application> {
   const app = new Application();
+  const host = document.getElementById('app')!;
+  // Sized from the full-screen #app box, not from window.innerWidth: right after the phone turns, an iPhone
+  // home-screen app can still report the upright width, and the picture then stayed that narrow (2026-12-09).
   await app.init({
-    resizeTo: window,
+    resizeTo: host,
     background: '#050a09',
     antialias: true,
     resolution: Math.min(window.devicePixelRatio || 1, 2),
     autoDensity: true,
     preference: 'webgl',
   });
-  document.getElementById('app')!.appendChild(app.canvas);
+  host.appendChild(app.canvas);
+  // Measure again whenever the box changes size, and once more after a turn has settled.
+  const refit = (): void => app.queueResize();
+  new ResizeObserver(refit).observe(host);
+  window.visualViewport?.addEventListener('resize', refit);
+  window.addEventListener('orientationchange', () => {
+    refit();
+    setTimeout(refit, 250);
+    setTimeout(refit, 800);
+  });
   return app;
 }
 

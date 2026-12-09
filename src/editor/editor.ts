@@ -122,13 +122,14 @@ export function openEditor(host: EditorHost, level: CustomLevel): { close(): voi
     if (trying) stage.insets = { left: 0, right: 0 };
     else {
       const l = left.getBoundingClientRect(), r = right.getBoundingClientRect();
-      stage.insets = { left: l.right + 6, right: window.innerWidth - r.left + 6 };
+      stage.insets = { left: l.right + 6, right: stage.app.screen.width - r.left + 6 };
     }
     stage.relayout();
     clampPan();
   }
   const onResize = () => requestAnimationFrame(applyInsets);
   window.addEventListener('resize', onResize);
+  stage.app.renderer.on('resize', onResize);
 
   // ---------------------------------------------------------------- drawing
   let redrawQueued = false;
@@ -582,6 +583,7 @@ export function openEditor(host: EditorHost, level: CustomLevel): { close(): voi
       canvas.removeEventListener('pointerup', onUp);
       canvas.removeEventListener('pointercancel', onUp);
       window.removeEventListener('resize', onResize);
+      stage.app.renderer.off('resize', onResize);
       window.removeEventListener('keydown', onKey);
       el.remove();
       stage.overlay.clear();
