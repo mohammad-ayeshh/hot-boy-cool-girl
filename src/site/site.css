@@ -86,8 +86,11 @@ body { margin: 0; background: var(--abyss); color: var(--text); font: 16px/1.6 s
 .btn.secondary:active { transform: translateY(4px) scale(0.98); box-shadow: inset 0 0 0 2px var(--brass), 0 2px 0 rgba(0, 0, 0, 0.35); }
 .btn:focus-visible { outline: 3px solid var(--cool-light); outline-offset: 4px; }
 /* iPhone: no APK, so playing in the browser is the main button */
+/* "Play in your browser" is the main button for everyone (doc 13.9: people were wary of installing an APK);
+   the Android app is optional, and hidden on iPhone, which can't install it */
+.btn.play svg { fill: currentColor; stroke-width: 1.5; }
+.btn.dl svg { fill: none; stroke-width: 2.6; }
 .ios .dl { display: none; }
-.ios .play { background: var(--brass); color: var(--abyss); box-shadow: 0 6px 0 var(--gold-deep), 0 10px 28px rgba(227, 176, 75, 0.35); }
 
 .fine { margin: 14px 0 0; font-size: 13px; color: var(--text-2); opacity: 0.8; }
 .scroll-cue {

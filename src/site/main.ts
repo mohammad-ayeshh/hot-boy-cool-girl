@@ -7,7 +7,7 @@ import { FEEDBACK_FORM_URL } from './links';
 import { flush, initStats, track, type StatEvent } from '../net/stats';
 
 const root = document.documentElement;
-// iPhone and iPad can't install an Android APK: "Play in your browser" becomes the main button there
+// iPhone and iPad can't install an Android APK: the optional app button is hidden there
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 root.classList.toggle('ios', ios);
 

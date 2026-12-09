@@ -15,6 +15,10 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="/icons/icon-192.png" />
   <script type="module" src="/src/site/main.ts"></script>
+  <!-- Cloudflare Web Analytics (doc 13.9; no cookies). WAITING FOR THE TOKEN from the Cloudflare dashboard
+       (Web Analytics → Add a site → JS snippet). Put it in, remove these comment marks, and do the same in public/privacy.html.
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "TOKEN"}'></script>
+  -->
 </head>
 <body>
 <section class="hero" aria-label="Hot Boy and Cool Girl">
@@ -30,16 +34,16 @@
   <div class="hero-bottom">
     <p class="tap-hint">Tap Hot Boy or Cool Girl</p>
     <div class="ctas">
-      <a class="btn primary dl" href="https://github.com/mohammad-ayeshh/hot-boy-cool-girl/releases/latest/download/hot-boy-cool-girl.apk">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 20h14" /></svg>
-        Download for Android
-      </a>
-      <a class="btn secondary play" href="./">
+      <a class="btn primary play" href="./">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" /></svg>
         Play in your browser
       </a>
+      <a class="btn secondary dl" href="https://github.com/mohammad-ayeshh/hot-boy-cool-girl/releases/latest/download/hot-boy-cool-girl.apk">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 20h14" /></svg>
+        Android app (optional)
+      </a>
     </div>
-    <p class="fine">Free · all 100 levels · no ads · coming soon to Google Play</p>
+    <p class="fine">Nothing to install: it runs in your browser. Free · all 100 levels · no ads</p>
   </div>
   <a class="scroll-cue" href="#about" aria-label="More about the game">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
@@ -149,22 +153,22 @@
   <section class="sec get" id="get">
     <h2 class="sec-title reveal">Get the game</h2>
     <div class="get-box reveal">
-      <a class="btn primary dl" href="https://github.com/mohammad-ayeshh/hot-boy-cool-girl/releases/latest/download/hot-boy-cool-girl.apk">
+      <a class="btn primary play" href="./">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" /></svg>
+        Play free in your browser
+      </a>
+      <p class="small">Nothing to install: it runs in your browser, on Android and iPhone. Your friend can join from a link.</p>
+      <p class="or dl">or, if you prefer an app</p>
+      <a class="btn secondary dl" href="https://github.com/mohammad-ayeshh/hot-boy-cool-girl/releases/latest/download/hot-boy-cool-girl.apk">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 20h14" /></svg>
-        Download for Android
+        Android app (optional)
       </a>
       <ol class="steps dl">
-        <li><b>1</b><span>Tap <i>Download</i> (about 6 MB).</span></li>
+        <li><b>1</b><span>Tap <i>Android app</i> (about 6 MB).</span></li>
         <li><b>2</b><span>Open the file. If asked, allow your browser to <i>install unknown apps</i>.</span></li>
         <li><b>3</b><span>Tap <i>Install</i>.</span></li>
       </ol>
       <p class="small dl">Coming soon to Google Play. To switch to the Google Play version later, uninstall this one first (your progress on this phone starts over).</p>
-      <p class="or dl">or</p>
-      <a class="btn secondary play" href="./">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" /></svg>
-        Play free in your browser
-      </a>
-      <p class="small">Works on Android and iPhone. Your friend can play in their browser too.</p>
     </div>
   </section>
 

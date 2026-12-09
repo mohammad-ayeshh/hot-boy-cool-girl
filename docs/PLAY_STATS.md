@@ -23,6 +23,12 @@ independent and may run at the same time), tick it, add a one-line note below it
   Worker stopped → game fine, no console errors. Not tested here: real phones (model from Chrome's hints,
   sendBeacon on a phone closing the app), the Android app's `https://localhost` origin.
 - [ ] **Step 3:** website button, privacy text, Cloudflare Web Analytics.
+  2026-12-09: done except the Web Analytics token. "Play in your browser" is the main button for everyone
+  (hero + "Get the game"), the APK is "Android app (optional)"; privacy page rewritten (what is counted, never
+  collected, 12 months, Settings switch, GPC/DNT, Web Analytics); `links.ts` comment and the Data safety
+  answers in `docs/store/google-play.md` updated. **Left:** the owner gets the token (Cloudflare dashboard →
+  Web Analytics → Add a site → `mohammad-ayeshh.github.io` → JS snippet); put it in the commented-out script in
+  `about.html` and `public/privacy.html` and remove the comment marks.
 - [ ] **Step 4:** test everything together, then deploy and push (owner).
 
 ## Why

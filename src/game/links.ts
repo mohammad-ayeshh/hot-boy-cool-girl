@@ -11,8 +11,8 @@ export const WEB_URL = 'https://mohammad-ayeshh.github.io/hot-boy-cool-girl/';
 export const STORE_URL = `https://play.google.com/store/apps/details?id=${APP_ID}`;
 
 /**
- * The store link tagged with where the player came from. There are no analytics (privacy page); Google Play Console
- * counts installs per `utm_source` in its acquisition reports, so we can see which places bring players.
+ * The store link tagged with where the player came from. Google Play Console counts installs per `utm_source` in its
+ * acquisition reports, so we can see which places bring players (our own anonymous play stats, doc 13.9, can't see installs).
  */
 export const storeLink = (source: string): string =>
   `${STORE_URL}&referrer=${encodeURIComponent(`utm_source=${source}&utm_medium=game`)}`;
