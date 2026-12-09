@@ -24,6 +24,7 @@ import type { Animal } from '../game/mechanisms';
 import { defaults } from '../game/settings';
 import { Session, type SessionStatus } from '../net/session';
 import { ConnectTimeoutError, normalizeRoomCode } from '../net/room';
+import { flush, initStats, setStatsAllowed, statsAllowed, statsPossible, track } from '../net/stats';
 import { Stage, createApp, type HeroEvent, type Snapshot } from '../play/stage';
 import { TitleScene } from '../render/title';
 
@@ -46,6 +47,8 @@ export async function startGame(): Promise<void> {
   const settings = defaults();
   loadPrefs(settings); // the player's own sound and vibration choices (15.6)
   settings.stats = false;
+  initStats({ ver: playVersion() }); // anonymous play stats (13.9)
+  track('open');
   const app = await createApp();
 
   // ---------------------------------------------------------------- state
@@ -71,6 +74,9 @@ export async function startGame(): Promise<void> {
   let finish: Finish | null = null;
   let menuOpen = false;
   let versionProblem = '';
+  // play stats (13.9): the level being played now, so its end is counted once, and the room already counted as paired
+  let attempt: string | null = null;
+  let pairedRoom = '';
   // level designer (16.3)
   let mapTab: number | 'mine' = 1; // a chapter number, or the homemade levels
   let editor: { close(): void } | null = null;
@@ -325,6 +331,7 @@ export async function startGame(): Promise<void> {
       <div class="map-head"><button data-act="tohome">← Back</button><h2>⚙ Settings</h2><span></span></div>
       <label class="set-name"><span>Your name</span>${nameInput()}</label>
       ${prefsHtml()}
+      ${statsHtml(page('privacy.html'), target)}
       ${extras ? `<div class="row">${extras}</div>` : ''}
       <p class="small">${links}</p>
       <p class="small version">Version ${new Date(__BUILD__).toISOString().slice(0, 10)} · play ${playVersion()}</p>
@@ -566,7 +573,8 @@ export async function startGame(): Promise<void> {
     else if (act === 'net') toast(netText());
     else if (act === 'fullscreen') fullscreenTapped();
     else if (act === 'pref') togglePref(el.dataset.k as PrefKey, el);
-    else if (act === 'designer') show('designer');
+    else if (act === 'stats') toggleStats(el);
+    else if (act === 'designer') { track('designer'); show('designer'); }
     else if (act === 'tohome') { importLevel = null; show('home'); }
     else if (act === 'newlevel') {
       const l = blankLevel(`Level ${listLevels().length + 1}`, myName);
@@ -616,14 +624,18 @@ export async function startGame(): Promise<void> {
   const roomLink = () => `${siteUrl()}?room=${session.code}`;
   const rememberRoomInUrl = () => history.replaceState(null, '', `?room=${session.code}`);
 
+  const roomFail = (e: unknown) => track('room_fail', { s: e instanceof ConnectTimeoutError ? 'timeout' : 'net' });
+
   async function create(): Promise<void> {
     setStatus('Opening a room…');
+    track('room_create');
     try {
       await session.create();
       myElem = 'fire'; // the host starts as Hot Boy (11.1)
       rememberRoomInUrl();
       show('invite');
     } catch (e) {
+      roomFail(e);
       setStatus(netError(e), true);
     }
   }
@@ -631,11 +643,13 @@ export async function startGame(): Promise<void> {
   async function join(code: string): Promise<void> {
     if (code.length !== 4) { setStatus('Room codes are 4 letters.', true); return; }
     setStatus(`Joining room ${code}…`);
+    track('room_join');
     try {
       await session.join(code);
       rememberRoomInUrl();
       if (session.status === 'waiting') show('invite'); // nobody was there: we opened it
     } catch (e) {
+      roomFail(e);
       setStatus(netError(e), true);
     }
   }
@@ -662,6 +676,7 @@ export async function startGame(): Promise<void> {
   }
 
   function leaveRoom(): void {
+    endLevel('quit');
     session.leave();
     forgetRoomLevels();
     if (isCustomId(picked)) picked = ALL_LEVELS[0].id;
@@ -756,9 +771,22 @@ export async function startGame(): Promise<void> {
     for (const [ch, code] of Object.entries(codes)) if (isCode(code)) saveCode(Number(ch), partnerId, code);
   }
 
+  // ---------------------------------------------------------------- play stats (13.9)
+  let hiddenCounted = false;
+  /** A level ended: won, left to the map or the room (quit), or the friend's connection dropped. Counted once. */
+  function endLevel(how: 'win' | 'quit' | 'drop', time = stage.levelTime, stars?: number): void {
+    if (!attempt) return;
+    track('level_end', { lv: attempt, s: how, a: Math.round(time * 10) / 10, b: deaths, c: stars });
+    attempt = null;
+  }
+
   function doStart(id: string, n: number, code?: Animal[]): void {
     const def = getLevel(id);
     if (!def?.rows) return;
+    endLevel('quit'); // still open: a new level started without finishing this one
+    attempt = isCustomId(id) ? 'custom' : id;
+    hiddenCounted = false;
+    track('level_start', { lv: attempt, s: session.isHost ? 'host' : 'guest' });
     if (isCustomId(id) && !roomLevel(id)) rememberRoomLevel(def as CustomLevel);
     level = def;
     verifiedNow = false;
@@ -814,6 +842,7 @@ export async function startGame(): Promise<void> {
   /** Hold-to-restart from the pause menu: the host does it, the guest asks the host. */
   /** Pause menu: both players leave the level for the level map (held like restart, 13.3). */
   function leaveToMap(): void {
+    endLevel('quit');
     closeMenu();
     send({ t: 'lobby', by: myElem });
     finish = null;
@@ -845,6 +874,8 @@ export async function startGame(): Promise<void> {
     if (isCustomId(level.id)) verifyTogether(level as CustomLevel, data.time);
     const stars = starsFor(data.got === data.total, data.time, level.targetTime);
     recordResult(level.id, stars, data.time); // saved on both phones (12.3)
+    deaths = data.deaths;
+    endLevel('win', data.time, stars);
     // Finishing a password chapter's vault level: the host picks the team's next code (G3, changed 2026-10-24).
     if (session.isHost && 'teamCode' in level && level.teamCode && level.pattern && partnerId) {
       const next = { [level.teamCode]: randomCode() };
@@ -932,6 +963,24 @@ export async function startGame(): Promise<void> {
     </div>`;
   }
 
+  /** Play stats switch (13.9). Shown off, and fixed, when the browser itself asks not to be tracked. */
+  function statsHtml(privacy: string, target: string): string {
+    const possible = statsPossible();
+    const on = possible && statsAllowed();
+    const note = possible
+      ? 'Anonymous: counts plays, levels and phone type. No names.'
+      : 'Off: your browser asks websites not to track it.';
+    return `<div class="row"><button class="pref${on ? ' on' : ''}" data-act="stats"${possible ? '' : ' disabled'}>📊 Share anonymous play stats<small>${on ? 'On' : 'Off'}</small></button></div>
+      <p class="small">${note} <a href="${privacy}" target="${target}">What is counted</a></p>`;
+  }
+
+  function toggleStats(btn: HTMLElement): void {
+    const on = !statsAllowed();
+    setStatsAllowed(on);
+    btn.classList.toggle('on', on);
+    btn.querySelector('small')!.textContent = on ? 'On' : 'Off';
+  }
+
   function applyPrefs(): void {
     sfx.configure(settings.sound, settings.volume);
     music.configure(settings.music, settings.musicVolume);
@@ -988,11 +1037,18 @@ export async function startGame(): Promise<void> {
     stage.inputEnabled = !away && !menuOpen;
     if (away) stage.controls.reset();
     send({ t: 'status', s: away ? 'away' : menuOpen ? 'menu' : '' });
+    // Play stats (13.9): left the app mid-level (many never come back). Sent now: the phone may close the game next.
+    if (away && attempt && !hiddenCounted) {
+      hiddenCounted = true;
+      track('level_end', { lv: attempt, s: 'hidden', a: Math.round(stage.levelTime * 10) / 10, b: deaths });
+      flush(true);
+    }
   });
 
   // ---------------------------------------------------------------- network
   function onStatus(s: SessionStatus, info?: string): void {
     if (s === 'connected') {
+      if (pairedRoom !== session.code) { pairedRoom = session.code; track('paired', { s: session.isHost ? 'host' : 'guest' }); }
       lostEl.classList.add('hidden');
       send({ t: 'hello', v: __BUILD__, pv: playVersion(), own: ownsGame() ? 1 : 0, name: myName, done: Object.keys(loadProgress()), id: phoneId() });
       sfx.chime([523.25, 783.99]); // "partner joined" (15.5)
@@ -1000,9 +1056,11 @@ export async function startGame(): Promise<void> {
       if (titleScreen(screen) || screen === 'invite') show('lobby');
       else updateMusic();
     } else if (s === 'lost') {
+      endLevel('drop');
       showLost();
       updateMusic();
     } else if (s === 'idle' && info) {
+      endLevel('drop');
       forgetRoomLevels();
       goHomeStage();
       show('coop');
@@ -1156,6 +1214,7 @@ export async function startGame(): Promise<void> {
         resolveChoice();
         break;
       case 'lobby':
+        endLevel('quit'); // the friend left the level for the map
         if (m.by) { // from the pause menu, mid-level (not from the results screen)
           if (screen === 'play') toast(`${NAMES[m.by as Elem]} went to the level map`);
           closeMenu();

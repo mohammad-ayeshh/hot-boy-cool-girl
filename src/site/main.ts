@@ -4,6 +4,7 @@ import '@fontsource/fredoka/500.css';
 import '@fontsource/fredoka/600.css';
 import './site.css';
 import { FEEDBACK_FORM_URL } from './links';
+import { flush, initStats, track, type StatEvent } from '../net/stats';
 
 const root = document.documentElement;
 // iPhone and iPad can't install an Android APK: "Play in your browser" becomes the main button there
@@ -114,3 +115,11 @@ if (fb && FEEDBACK_FORM_URL) {
   fb.href = FEEDBACK_FORM_URL;
   fb.hidden = false;
 }
+
+// anonymous play stats (design doc 13.9): the visit and which button was pressed. Sent at once on a click,
+// because the click usually leaves the page.
+initStats({ app: 'site' });
+track('open');
+const clicks: [string, StatEvent][] = [['.play', 'site_play'], ['.dl', 'site_apk'], ['#feedback-btn', 'site_feedback']];
+for (const [sel, ev] of clicks)
+  document.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => { track(ev); flush(true); }));

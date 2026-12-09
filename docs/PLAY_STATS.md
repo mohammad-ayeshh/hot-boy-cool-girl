@@ -14,7 +14,14 @@ independent and may run at the same time), tick it, add a one-line note below it
   fits a phone. `npm run check:stats` 29/29. NOT deployed: the live D1, `database_id` in `wrangler.toml`,
   `STATS_KEY` and `wrangler deploy` are step 4 (owner). Level table shows average win time and stars (no star
   targets in the Worker).
-- [ ] **Step 2:** the tracker in the game and the website (`src/net/stats.ts` + hooks).
+- [x] **Step 2:** the tracker in the game and the website (`src/net/stats.ts` + hooks).
+  2026-12-09: built; Settings has the "📊 Share anonymous play stats" switch (stored as `hbcg.stats.off`; shown
+  off and disabled when the browser sends GPC/DNT). Tested in the browser against the local Worker: two tabs
+  made and joined a room → open, room_create/room_join, paired (host/guest), 1-1 start + win (time, deaths,
+  stars) on both, 1-2 start + quit, a faked "page hidden" sent `level_end hidden` at once; website visit + Play
+  click arrived (`app: site`) and the game opened from it says `from: website`; switch off → 0 requests;
+  Worker stopped → game fine, no console errors. Not tested here: real phones (model from Chrome's hints,
+  sendBeacon on a phone closing the app), the Android app's `https://localhost` origin.
 - [ ] **Step 3:** website button, privacy text, Cloudflare Web Analytics.
 - [ ] **Step 4:** test everything together, then deploy and push (owner).
 
