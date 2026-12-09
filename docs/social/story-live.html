@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=540, initial-scale=1" />
+<title>Story 1, moving</title>
+<!-- The moving version of story 1 (docs/social/POSTS.md): the website's live 3D scene with the game's own heroes, and
+     the story's words popping in one after another. Everything is driven by performance.now(), so the recorder
+     (rec.mjs, run with a fake clock) gets the same 10 seconds every time. Open it through the dev server:
+     http://localhost:5174/hot-boy-cool-girl/docs/social/story-live.html -->
+<style>
+  html, body { margin: 0; width: 540px; height: 960px; overflow: hidden; background: #0a1211; font-family: Fredoka, sans-serif; color: #f1e6c8; }
+  #scene { position: absolute; inset: 0; }
+  #scene canvas { width: 100%; height: 100%; display: block; }
+  .pop { opacity: 0; will-change: transform, opacity; }
+  .top { position: absolute; left: 0; right: 0; top: 64px; text-align: center; pointer-events: none; }
+  .title { margin: 0; font-weight: 600; font-size: 74px; line-height: 0.92; display: flex; flex-direction: column; align-items: center; }
+  .title span { display: block; }
+  .hot { color: #ffb02e; text-shadow: 0 0.06em 0 #b8320c, 0 0 0.5em rgba(255, 106, 26, 0.45); }
+  .and { color: #e3b04b; font-size: 0.55em; margin: 0.06em 0; text-shadow: 0 0.06em 0 #9a7426; }
+  .cool { color: #7adfff; text-shadow: 0 0.06em 0 #0b57c9, 0 0 0.5em rgba(31, 163, 255, 0.45); }
+  .tagline { margin: 16px 0 0; font-weight: 500; font-size: 23px; }
+  .bottom { position: absolute; left: 0; right: 0; top: 650px; text-align: center; padding: 0 30px; }
+  .tag {
+    display: inline-block; white-space: nowrap; margin-bottom: 18px;
+    background: #e3b04b; color: #0a1211; font-weight: 600; font-size: 31px; padding: 8px 22px 10px; border-radius: 16px;
+    box-shadow: 0 6px 0 #9a7426, 0 10px 30px rgba(227, 176, 75, 0.4);
+  }
+  .big { font-weight: 600; font-size: 41px; line-height: 1.1; margin: 0; }
+  .big span { display: inline-block; }
+  .small { font-weight: 500; font-size: 21px; margin: 12px 0 0; color: #c9d8cd; line-height: 1.3; }
+  .spot {
+    margin: 18px auto 0; width: 300px; height: 54px; border-radius: 18px; border: 3px dashed rgba(241, 230, 200, 0.6);
+    display: grid; place-items: center; font-weight: 500; font-size: 20px; color: rgba(241, 230, 200, 0.85);
+  }
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div class="top">
+  <h1 class="title">
+    <span class="hot pop" data-at="0.2">Hot Boy</span>
+    <span class="and pop" data-at="0.35">&amp;</span>
+    <span class="cool pop" data-at="0.5">Cool Girl</span>
+  </h1>
+  <p class="tagline pop" data-at="0.9" data-kind="fade">Fire and water. Save each other.</p>
+</div>
+<div class="bottom">
+  <div class="tag pop" data-at="1.4" data-kind="tag">I made a game! 🎮</div>
+  <p class="big">
+    <span class="pop" data-at="2.3">Grab a friend.</span><br />
+    <span class="hot pop" data-at="2.8">Two phones.</span>
+    <span class="cool pop" data-at="3.2">One temple.</span>
+  </p>
+  <p class="small pop" data-at="3.9" data-kind="fade">Free · 100 levels · no ads · no account<br />Try it and tell me what you think 🙏</p>
+  <div class="spot pop" data-at="4.5" data-kind="spot">👆 tap the link 👆</div>
+</div>
+<script type="module">
+import '@fontsource/fredoka/500.css';
+import '@fontsource/fredoka/600.css';
+import { startScene } from '../../src/site/scene.ts';
+
+const ctl = await startScene(document.getElementById('scene'), { reduced: false, fixedQuality: true, maxPixelRatio: 3, heroScale: 8 });
+await document.fonts.ready;
+
+const els = [...document.querySelectorAll('.pop')].map((el) => ({ el, at: Number(el.dataset.at), kind: el.dataset.kind || 'pop' }));
+const taps = [[1.8, 0], [3.5, 1], [7.2, 0]]; // seconds: he ignites, she flips her hair (glasses stay down ~5 s), he ignites again
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const back = (u) => 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2; // a little overshoot
+let t0 = 0, next = 0;
+
+function frame() {
+  const now = performance.now(); // not the rAF time: the recorder replaces performance.now with its own clock
+  if (!t0) t0 = now || 1e-6;
+  const t = (now - t0) / 1000;
+  while (next < taps.length && t >= taps[next][0]) ctl.tap(taps[next++][1]);
+  for (const { el, at, kind } of els) {
+    const u = clamp((t - at) / 0.6);
+    el.style.opacity = String(clamp((t - at) / 0.25));
+    if (kind === 'fade') el.style.transform = `translateY(${(1 - u) * 14}px)`;
+    else {
+      const s = 0.55 + 0.45 * back(u);
+      let rot = kind === 'tag' ? -3 + Math.sin(t * 2.6) * 2 * u : 0;
+      let extra = kind === 'spot' && u >= 1 ? 1 + Math.sin((t - at) * 4) * 0.04 : 1;
+      el.style.transform = `translateY(${(1 - u) * 26}px) scale(${s * extra}) rotate(${rot}deg)`;
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__ready = true;
+</script>
+</body>
+</html>

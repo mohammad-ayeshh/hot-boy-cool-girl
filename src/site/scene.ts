@@ -15,12 +15,24 @@ const U = 2.0 / 48; // 3D units per game px: the ~48 px tall character is 2 unit
 export interface SceneOptions {
   /** The phone's "reduce motion" setting: no camera moves, no bobbing. */
   reduced: boolean;
+  /** Keep full quality even when frames are slow (the story video recorder steps time by hand). */
+  fixedQuality?: boolean;
+  /** Highest pixel ratio to render at (default 2; the 2K story video uses more). */
+  maxPixelRatio?: number;
+  /** Canvas px per game px for the heroes' drawings (default 4; sharper for big video frames). */
+  heroScale?: number;
+}
+
+/** Lets a page make the heroes react without a tap (the story video, docs/social/story-live.html). */
+export interface SceneControls {
+  /** 0 = Hot Boy ignites, 1 = Cool Girl flips her hair */
+  tap(hero: 0 | 1): void;
 }
 
 /** Starts the scene in `host` (which it fills). Resolves once the first frame is drawn. */
-export async function startScene(host: HTMLElement, opts: SceneOptions): Promise<void> {
+export async function startScene(host: HTMLElement, opts: SceneOptions): Promise<SceneControls> {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  let ratio = Math.min(devicePixelRatio, 2);
+  let ratio = Math.min(devicePixelRatio, opts.maxPixelRatio ?? 2);
   renderer.setPixelRatio(ratio);
   host.appendChild(renderer.domElement);
 
@@ -71,7 +83,8 @@ export async function startScene(host: HTMLElement, opts: SceneOptions): Promise
   scene.add(rune, runeIn);
 
   // the heroes, drawn by the game's own code
-  const heroes = await Promise.all([HeroCanvas.create('fire', 4), HeroCanvas.create('water', 4)]);
+  const k = opts.heroScale ?? 4;
+  const heroes = await Promise.all([HeroCanvas.create('fire', k), HeroCanvas.create('water', k)]);
   const cards = heroes.map((h) => {
     const tex = new THREE.CanvasTexture(h.canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -161,7 +174,7 @@ export async function startScene(host: HTMLElement, opts: SceneOptions): Promise
   const tick = () => {
     const dt = Math.min(0.05, clock.getDelta()), t = clock.elapsedTime;
     // quality: if the phone can't keep up for a while, drop the glow and render fewer pixels
-    if (!lowQuality && ++frames > 30) {
+    if (!lowQuality && !opts.fixedQuality && ++frames > 30) {
       slow = slow * 0.95 + (dt > 0.028 ? 1 : 0) * 0.05;
       if (slow > 0.5) {
         lowQuality = true;
@@ -193,4 +206,5 @@ export async function startScene(host: HTMLElement, opts: SceneOptions): Promise
   document.addEventListener('visibilitychange', () => { clock.getDelta(); run(); });
   tick();
   run();
+  return { tap: (i) => heroes[i].tap() };
 }

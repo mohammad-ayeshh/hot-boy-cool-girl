@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<!-- Story pictures (1080x1920) for Instagram and WhatsApp status. Render with headless Edge at 540x960, scale 2:
+     story.html?v=1 / ?v=2 / ?v=3 (see docs/social/POSTS.md). hero-portrait.png is the website's hero, captured the same way. -->
+<style>
+  @font-face { font-family: Fredoka; font-weight: 600; src: url(../../node_modules/@fontsource/fredoka/files/fredoka-latin-600-normal.woff2); }
+  @font-face { font-family: Fredoka; font-weight: 500; src: url(../../node_modules/@fontsource/fredoka/files/fredoka-latin-500-normal.woff2); }
+  html, body { margin: 0; width: 540px; height: 960px; overflow: hidden; background: #0a1211; font-family: Fredoka, sans-serif; }
+  .bg { position: absolute; left: 0; top: 0; width: 540px; height: 960px; background: url(hero-portrait.png) center 70px / 500px auto no-repeat; }
+  /* hide the website's buttons: a story picture can't be tapped, the link sticker does that */
+  .fade { position: absolute; left: 0; right: 0; top: 640px; bottom: 0; background: linear-gradient(rgba(10,18,17,0), #0a1211 70px); }
+  .tag {
+    display: inline-block; rotate: -3deg; white-space: nowrap; margin-bottom: 16px;
+    background: #e3b04b; color: #0a1211; font-weight: 600; font-size: 30px; padding: 8px 22px 10px; border-radius: 16px;
+    box-shadow: 0 6px 0 #9a7426, 0 10px 30px rgba(227, 176, 75, 0.35);
+  }
+  .bottom { position: absolute; left: 0; right: 0; top: 646px; text-align: center; color: #f1e6c8; padding: 0 34px; }
+  .big { font-weight: 600; font-size: 40px; line-height: 1.08; margin: 0; }
+  .big .hot { color: #ffb02e; } .big .cool { color: #7adfff; }
+  .small { font-weight: 500; font-size: 21px; margin: 12px 0 0; color: #c9d8cd; line-height: 1.3; }
+  .sticker-spot {
+    margin: 18px auto 0; width: 300px; height: 54px; border-radius: 18px; border: 3px dashed rgba(241, 230, 200, 0.55);
+    display: grid; place-items: center; font-weight: 500; font-size: 20px; color: rgba(241, 230, 200, 0.8);
+  }
+  .url { margin-top: 14px; font-weight: 500; font-size: 15px; color: rgba(241, 230, 200, 0.6); }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="fade"></div>
+<div class="bottom">
+  <div class="tag" id="tag"></div>
+  <p class="big" id="big"></p>
+  <p class="small" id="small"></p>
+  <div class="sticker-spot">👆 tap the link 👆</div>
+</div>
+<script>
+const V = {
+  1: { tag: 'I made a game! 🎮', big: 'Grab a friend.<br><span class="hot">Two phones.</span> <span class="cool">One temple.</span>', small: 'Free · 100 levels · no ads · no account<br>Try it and tell me what you think 🙏' },
+  2: { tag: 'Who\'s playing with me? 🔥💧', big: 'I\'m <span class="hot">Hot Boy</span>.<br>Who\'s my <span class="cool">Cool Girl</span>?', small: 'A puzzle game for two, each on your own phone.<br>Free, opens right in the browser.' },
+  3: { tag: 'Challenge 😤', big: 'Can you two beat<br><span class="hot">Chapter 1</span> <span class="cool">together</span>?', small: 'Fire and water only make it out as a team.<br>Free, no ads, no account.' },
+};
+const v = V[new URLSearchParams(location.search).get('v')] || V[1];
+for (const k of ['tag', 'big', 'small']) document.getElementById(k).innerHTML = v[k];
+</script>
+</body>
+</html>
