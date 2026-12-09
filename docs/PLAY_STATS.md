@@ -8,7 +8,12 @@ independent and may run at the same time), tick it, add a one-line note below it
 
 ## Status
 - [x] **Step 0:** design record (doc 13.9 + decision log), this file, `CLAUDE.md` pointer.
-- [ ] **Step 1:** the stats Worker + stats page (`stats/`).
+- [x] **Step 1:** the stats Worker + stats page (`stats/`).
+  2026-12-09: built and tested locally (`wrangler dev`): good batches stored, unknown events dropped, wrong origin
+  403, 20 KB 413, bad JSON 400, wrong password 401, summary numbers right, clean-up deletes only old rows, page
+  fits a phone. `npm run check:stats` 29/29. NOT deployed: the live D1, `database_id` in `wrangler.toml`,
+  `STATS_KEY` and `wrangler deploy` are step 4 (owner). Level table shows average win time and stars (no star
+  targets in the Worker).
 - [ ] **Step 2:** the tracker in the game and the website (`src/net/stats.ts` + hooks).
 - [ ] **Step 3:** website button, privacy text, Cloudflare Web Analytics.
 - [ ] **Step 4:** test everything together, then deploy and push (owner).
@@ -57,8 +62,9 @@ of `level_start` = role) so a pair is not counted twice.
 - `GET /stats`: one page, no libraries, asks for the stats password once, calls `GET /api/summary?days=N` with
   `Authorization: Bearer <key>` checked against the `STATS_KEY` secret. Shows players today / 7 / 30 days, new
   vs returning, players per day, hour of day, web / app / test APK, OS, phone models, browsers, countries,
-  where they came from, rooms made / paired / failed, the **level funnel** (started, won, quit, average deaths,
-  median time vs star time), the last 50 sessions (the "who"), top errors.
+  where they came from, rooms made / paired / failed, the **level funnel** (people started, won, never won, quit,
+  average win time, deaths and stars; red rows where fewer than half ever won), the last 50 sessions (the
+  "who"), top errors.
 - Cron: delete rows older than 365 days.
 - `npm run check:stats` (`tools/stats_check.ts`): good and bad batches through `validate()`.
 - Owner: `npx.cmd wrangler@4 d1 create hbcg-stats` (the id goes into `wrangler.toml`), apply the schema,

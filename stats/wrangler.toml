@@ -1,0 +1,15 @@
+# Cloudflare Worker for anonymous play stats (docs/GAME_DESIGN.md 13.9). Deploy: see stats/README.md
+name = "hbcg-stats"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hbcg-stats"
+# From `npx wrangler@4 d1 create hbcg-stats` (the local dev copy works with any value here).
+database_id = "00000000-0000-0000-0000-000000000000"
+
+# Daily clean-up: delete stats older than 12 months (04:00 UTC).
+[triggers]
+crons = ["0 4 * * *"]
