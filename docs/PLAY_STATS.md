@@ -34,9 +34,11 @@ independent and may run at the same time), tick it, add a one-line note below it
   EEUR, id in `stats/wrangler.toml`), `schema.sql` applied with `--remote`, Worker deployed to
   `https://hbcg-stats.mohammad-ayeshh.workers.dev` (cron 04:00 UTC), the owner set `STATS_KEY` in the
   dashboard (Workers → hbcg-stats → Settings). Checked from outside: `/stats` 200, game-origin preflight 204,
-  other origin 403, `/api/summary` 401 without the right password; the relay still answers. **Left:** push to
-  `main` (owner's yes), then the owner plays one level on a real phone and sees it on `/stats`, and checks
-  the website visit in Cloudflare → Web Analytics. Later: the Play Console Data safety form.
+  other origin 403, `/api/summary` 401 without the right password; the relay still answers. Pushed 2026-12-10
+  (30a1f49; Pages and test APK builds green). The live website loads the Web Analytics beacon (`/cdn-cgi/rum`
+  204) and sends its batch to `/e` (204) after 15 s; those test visits are in the live numbers. **Left:** the
+  owner plays one level on a real phone and sees it on `/stats`, and looks at Cloudflare → Web Analytics.
+  Later: the Play Console Data safety form.
 
 ## Why
 After the owner posted the game, many people played, but there was no way to see how many, when, on what
