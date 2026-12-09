@@ -22,14 +22,21 @@ independent and may run at the same time), tick it, add a one-line note below it
   click arrived (`app: site`) and the game opened from it says `from: website`; switch off → 0 requests;
   Worker stopped → game fine, no console errors. Not tested here: real phones (model from Chrome's hints,
   sendBeacon on a phone closing the app), the Android app's `https://localhost` origin.
-- [ ] **Step 3:** website button, privacy text, Cloudflare Web Analytics.
-  2026-12-09: done except the Web Analytics token. "Play in your browser" is the main button for everyone
+- [x] **Step 3:** website button, privacy text, Cloudflare Web Analytics.
+  2026-12-09: "Play in your browser" is the main button for everyone
   (hero + "Get the game"), the APK is "Android app (optional)"; privacy page rewritten (what is counted, never
   collected, 12 months, Settings switch, GPC/DNT, Web Analytics); `links.ts` comment and the Data safety
-  answers in `docs/store/google-play.md` updated. **Left:** the owner gets the token (Cloudflare dashboard →
-  Web Analytics → Add a site → `mohammad-ayeshh.github.io` → JS snippet); put it in the commented-out script in
-  `about.html` and `public/privacy.html` and remove the comment marks.
+  answers in `docs/store/google-play.md` updated. 2026-12-10: site `mohammad-ayeshh.github.io` added in
+  Cloudflare Web Analytics (owner's account); its public token is in the script in `about.html` and
+  `public/privacy.html` (not in `index.html`, so the app never loads it).
 - [ ] **Step 4:** test everything together, then deploy and push (owner).
+  Local tests all done 2026-12-09 (see the Step 4 list below). 2026-12-10 live: D1 `hbcg-stats` made (region
+  EEUR, id in `stats/wrangler.toml`), `schema.sql` applied with `--remote`, Worker deployed to
+  `https://hbcg-stats.mohammad-ayeshh.workers.dev` (cron 04:00 UTC), the owner set `STATS_KEY` in the
+  dashboard (Workers → hbcg-stats → Settings). Checked from outside: `/stats` 200, game-origin preflight 204,
+  other origin 403, `/api/summary` 401 without the right password; the relay still answers. **Left:** push to
+  `main` (owner's yes), then the owner plays one level on a real phone and sees it on `/stats`, and checks
+  the website visit in Cloudflare → Web Analytics. Later: the Play Console Data safety form.
 
 ## Why
 After the owner posted the game, many people played, but there was no way to see how many, when, on what

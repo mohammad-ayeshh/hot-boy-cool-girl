@@ -7,8 +7,8 @@ workers_dev = true
 [[d1_databases]]
 binding = "DB"
 database_name = "hbcg-stats"
-# From `npx wrangler@4 d1 create hbcg-stats` (the local dev copy works with any value here).
-database_id = "00000000-0000-0000-0000-000000000000"
+# Made by `npx wrangler@4 d1 create hbcg-stats` on 2026-12-09 (region EEUR).
+database_id = "c1bd0f07-ffd1-482d-8112-0f45655c6543"
 
 # Daily clean-up: delete stats older than 12 months (04:00 UTC).
 [triggers]
