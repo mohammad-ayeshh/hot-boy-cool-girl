@@ -189,6 +189,16 @@ export class TitleScene {
     this.root.visible = on;
   }
 
+  /** Try a hairstyle on (12.7, the Skins screen): put it on with a little hop and a puff of sparks. */
+  tryOn(elem: Elem, hair: HairStyle): void {
+    const h = this.heroes[elem];
+    this.setHair(elem, hair);
+    h.idle = 0;
+    h.sy = 1.12; h.sx = 0.9; h.vsy = 0;
+    const top = h.view.headPoint(0, -10);
+    this.burst(h.holder.x + top.x * this.k, h.holder.y + top.y * this.k, elem === 'fire' ? FIRE_FX : WATER_FX, 16);
+  }
+
   /** The temple area behind the title (9.3): the furthest chapter this phone has reached. */
   /** Show a hairstyle skin (12.7) on the main screen. */
   setHair(elem: Elem, hair: HairStyle): void {

@@ -68,6 +68,8 @@ export async function startGame(): Promise<void> {
   let skinsBack: Screen = 'home';
   /** A skin waiting for its second tap ("Tap again: unlock"), so 100 💎 are never spent by accident. */
   let pendingUnlock = '';
+  /** A skin being tried on (12.7): shown on the big character behind the Skins screen until you leave it. */
+  const trying: Record<Elem, HairStyle | null> = { fire: null, water: null };
   let partnerDone: string[] = [];
   /** The partner phone's hidden ID: picks which saved team code to use (16.7, G12). */
   let partnerId = '';
@@ -397,8 +399,9 @@ export async function startGame(): Promise<void> {
   /** Everyone wears the right hairstyle: mine on the character I play (and on the main screen), my friend's on theirs. */
   function applySkins(): void {
     const mine = mySkins();
-    title.setHair('fire', mine.fire);
-    title.setHair('water', mine.water);
+    if (screen !== 'skins') trying.fire = trying.water = null;
+    title.setHair('fire', trying.fire ?? mine.fire);
+    title.setHair('water', trying.water ?? mine.water);
     const partner = other(myElem);
     stage.setHair(myElem, mine[myElem]);
     stage.setHair(partner, session.connected ? partnerSkins[partner] : mine[partner]);
@@ -411,7 +414,17 @@ export async function startGame(): Promise<void> {
 
   function wearSkin(e: Elem, h: HairStyle): void {
     pendingUnlock = '';
+    trying[e] = null;
+    if (pickedHair(e) !== h) title.tryOn(e, h);
     if (pickHair(e, h)) skinsChanged();
+    render();
+  }
+
+  /** Tapping a card: a skin you own is put on; any other is tried on, shown on the big character. */
+  function seeSkin(e: Elem, h: HairStyle): void {
+    if (ownsHair(e, h)) { wearSkin(e, h); return; }
+    pendingUnlock = '';
+    if (trying[e] !== h) { trying[e] = h; title.tryOn(e, h); }
     render();
   }
 
@@ -420,6 +433,8 @@ export async function startGame(): Promise<void> {
     if (pendingUnlock !== id) { pendingUnlock = id; render(); return; } // first tap: ask to tap again
     pendingUnlock = '';
     if (unlockHair(e, h)) {
+      if (trying[e] !== h) title.tryOn(e, h);
+      trying[e] = null;
       pickHair(e, h);
       skinsChanged();
       sfx.chime([523.25, 783.99, 1046.5]);
@@ -456,14 +471,16 @@ export async function startGame(): Promise<void> {
     const left = gemsLeft(), found = gemsFound(), all = ownsAllSkins();
     const row = (e: Elem) => {
       const cards = hairsFor(e).map((h) => {
-        const wearing = pickedHair(e) === h, id = `${e}:${h}`;
+        const wearing = pickedHair(e) === h, id = `${e}:${h}`, seeing = trying[e] === h;
         const btn = wearing ? '<span class="skin-tag">Wearing ✓</span>'
           : ownsHair(e, h) ? `<button data-act="skin-wear" data-e="${e}" data-h="${h}">Wear</button>`
           : left >= SKIN_COST ? `<button class="primary" data-act="skin-unlock" data-e="${e}" data-h="${h}">${pendingUnlock === id ? 'Tap again to unlock' : `Unlock · ${SKIN_COST} 💎`}</button>`
-          : `<button disabled>🔒 ${SKIN_COST} 💎</button>`;
-        return `<div class="skin-card ${wearing ? 'on' : ''}"><img src="${hairThumb(e, h)}" alt=""><b>${HAIR_NAMES[e][h]}</b>${btn}</div>`;
+          : `<span class="skin-lock">🔒 ${SKIN_COST} 💎</span>`;
+        const cls = wearing && !trying[e] ? 'on' : seeing ? 'seeing' : '';
+        return `<div class="skin-card ${e === 'fire' ? 'hot' : 'cool'} ${cls}" data-act="skin-see" data-e="${e}" data-h="${h}"><img src="${hairThumb(e, h)}" alt=""><b>${HAIR_NAMES[e][h]}</b>${btn}</div>`;
       }).join('');
-      return `<h3 class="skin-who ${e === 'fire' ? 'hot' : 'cool'}">${NAMES[e]}</h3><div class="skin-grid">${cards}</div>`;
+      const tip = trying[e] ? ' · trying on' : ' · tap one to try it on';
+      return `<h3 class="skin-who ${e === 'fire' ? 'hot' : 'cool'}">${NAMES[e]}<small>${tip}</small></h3><div class="skin-grid">${cards}</div>`;
     };
     const next = all || left >= SKIN_COST ? '' : ` · ${SKIN_COST - left} more for the next one`;
     const shop = all ? '<p class="small">✨ You have every skin. Thank you for supporting the game!</p>'
@@ -661,7 +678,8 @@ export async function startGame(): Promise<void> {
     else if (act === 'coop') show('coop');
     else if (act === 'settings') show('settings');
     else if (act === 'skins') { skinsBack = screen === 'lobby' ? 'lobby' : 'home'; pendingUnlock = ''; show('skins'); }
-    else if (act === 'skins-back') show(skinsBack === 'lobby' && session.code ? 'lobby' : 'home');
+    else if (act === 'skin-see') seeSkin(el.dataset.e as Elem, el.dataset.h as HairStyle);
+    else if (act === 'skins-back') { show(skinsBack === 'lobby' && session.code ? 'lobby' : 'home'); applySkins(); } // takes off what was only tried on
     else if (act === 'skin-wear') wearSkin(el.dataset.e as Elem, el.dataset.h as HairStyle);
     else if (act === 'skin-unlock') unlockSkin(el.dataset.e as Elem, el.dataset.h as HairStyle);
     else if (act === 'skin-buyall') void doBuySkins();

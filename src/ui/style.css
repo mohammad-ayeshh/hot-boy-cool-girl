@@ -793,6 +793,12 @@ button.danger { background: var(--danger); border-color: transparent; }
 .skin-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; border-radius: 12px;
   background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); }
 .skin-card.on { border-color: var(--gold); background: rgba(255, 211, 106, 0.08); }
+.skin-card { cursor: pointer; transition: transform 0.12s, border-color 0.12s; }
+.skin-card:active { transform: scale(0.96); }
+.skin-card.seeing.hot { border-color: var(--fire); background: rgba(255, 122, 31, 0.12); }
+.skin-card.seeing.cool { border-color: var(--water); background: rgba(41, 182, 255, 0.12); }
+.skin-lock { font-size: 12px; padding: 6px 4px; width: 100%; color: var(--muted); text-align: center; white-space: nowrap; }
+.skin-who small { font-weight: 400; color: var(--muted); font-size: 12px; }
 .skin-card img { width: 68px; height: 70px; object-fit: contain; }
 .skin-card b { font-size: 12px; text-align: center; line-height: 1.2; min-height: 2.4em; display: flex; align-items: center; }
 .skin-card button, .skin-tag { font-size: 12px; padding: 6px 4px; width: 100%; }
@@ -808,9 +814,10 @@ button.danger { background: var(--danger); border-color: transparent; }
   .skins .map-head h2 { font-size: 17px; }
   .skins .map-head button { padding: 6px 10px; }
   .skin-who { margin: 0; font-size: 13px; }
+  .skin-who small { font-size: 11px; }
   .skin-grid { gap: 5px; }
   .skin-card { gap: 2px; padding: 4px 1px; min-width: 0; }
   .skin-card img { width: 38px; height: 40px; }
   .skin-card b { min-height: 0; font-size: 10px; letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; display: block; }
-  .skin-card button, .skin-tag { padding: 4px; font-size: 11px; }
+  .skin-card button, .skin-tag, .skin-lock { padding: 4px; font-size: 11px; }
 }
