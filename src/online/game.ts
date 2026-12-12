@@ -471,7 +471,7 @@ export async function startGame(): Promise<void> {
     return `<div class="panel wide skins">
       <div class="map-head"><button data-act="skins-back">← Back</button><h2>👕 Skins</h2><span></span></div>
       <p class="gem-line">💎 <b>${left}</b> to spend <span class="small">(${found} found${next})</span></p>
-      <p class="small">Each gem counts once: finish levels with gems you haven't found before. Skins only change the look.</p>
+      <p class="small skin-note">Each gem counts once: finish levels with gems you haven't found before. Skins only change the look.</p>
       ${row('fire')}${row('water')}
       ${shop}
     </div>`;

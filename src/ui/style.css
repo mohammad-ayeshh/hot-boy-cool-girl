@@ -798,3 +798,19 @@ button.danger { background: var(--danger); border-color: transparent; }
 .skin-card button, .skin-tag { font-size: 12px; padding: 6px 4px; width: 100%; }
 .skin-tag { color: var(--gold); text-align: center; font-weight: 600; }
 @media (max-width: 560px) { .skin-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.skin-card button { white-space: nowrap; }
+/* a sideways phone: both characters' rows fit without scrolling */
+@media (max-height: 500px) {
+  .panel.skins { gap: 6px; padding: 10px 14px; }
+  .skins .skin-note { display: none; }
+  .skins .gem-line { font-size: 14px; }
+  .skins .gem-line b { font-size: 17px; }
+  .skins .map-head h2 { font-size: 17px; }
+  .skins .map-head button { padding: 6px 10px; }
+  .skin-who { margin: 0; font-size: 13px; }
+  .skin-grid { gap: 5px; }
+  .skin-card { gap: 2px; padding: 4px 1px; min-width: 0; }
+  .skin-card img { width: 38px; height: 40px; }
+  .skin-card b { min-height: 0; font-size: 10px; letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; display: block; }
+  .skin-card button, .skin-tag { padding: 4px; font-size: 11px; }
+}
