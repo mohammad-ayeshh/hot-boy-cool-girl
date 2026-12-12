@@ -15,6 +15,7 @@
     "check:routes": "node tools/route_check.ts",
     "check:unique": "node tools/unique_check.ts",
     "check:stats": "node tools/stats_check.ts",
+    "check:names": "node tools/names_check.ts",
     "build:app": "tsc --noEmit && vite build --mode app --outDir dist-app",
     "app:sync": "npm run build:app && cap sync android",
     "app:open": "cap open android"

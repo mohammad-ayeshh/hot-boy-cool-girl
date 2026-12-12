@@ -102,6 +102,11 @@ tr.easy td { background: var(--good); }
       <div class="scroll"><table id="recent"></table></div>
     </div>
     <div class="card wide"><h2>Errors</h2><p class="hint">Short error messages from players' phones.</p><div id="errors"></div></div>
+    <div class="card wide">
+      <h2>🏆 Best-time records</h2>
+      <p class="hint">The fastest pair on each level (doc 13.10). Empty name = "Anonymous". If a name is rude or a time looks fake, rename that side or delete the record.</p>
+      <div class="scroll"><table id="records"></table></div>
+    </div>
   </div>
 </main>
 <script>
@@ -148,8 +153,52 @@ tr.easy td { background: var(--good); }
         if (!r.ok) return r.json().then(function (j) { throw new Error(j.error || r.status); });
         return r.json();
       })
-      .then(function (d) { if (d) { $('login').hidden = true; $('app').hidden = false; render(d); } })
+      .then(function (d) { if (d) { $('login').hidden = true; $('app').hidden = false; render(d); loadRecords(); } })
       .catch(function (e) { showLogin('Could not load: ' + e.message); });
+  }
+
+  // ---- best-time records: list, rename a side, delete
+  function recordsApi(body) {
+    return fetch('api/records', body
+      ? { method: 'POST', headers: { Authorization: 'Bearer ' + getKey(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+      : { headers: { Authorization: 'Bearer ' + getKey() }, cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('error ' + r.status); return r.json(); });
+  }
+  function loadRecords() {
+    recordsApi().then(function (d) { renderRecords(d.records || []); })
+      .catch(function (e) { var t = clear('records'); var tr = el('tr'); tr.appendChild(el('td', 'empty', 'Could not load records: ' + e.message)); t.appendChild(tr); });
+  }
+  function renderRecords(rows) {
+    var t = clear('records');
+    if (!rows.length) { var tr0 = el('tr'); tr0.appendChild(el('td', 'empty', 'No records yet.')); t.appendChild(tr0); return; }
+    var hr = el('tr');
+    ['Level', 'Time (s)', 'Hot Boy', 'Cool Girl', 'When', ''].forEach(function (h) { hr.appendChild(el('th', '', h)); });
+    t.appendChild(hr);
+    rows.sort(levelOrder).forEach(function (r) {
+      var tr = el('tr');
+      tr.appendChild(el('td', '', r.lv));
+      tr.appendChild(el('td', '', fmt(r.time, 1)));
+      ['fire', 'water'].forEach(function (side) {
+        var td = el('td');
+        td.appendChild(el('span', '', (r[side] || 'Anonymous') + (r[side + '_cc'] ? ' (' + r[side + '_cc'] + ')' : '') + ' '));
+        var b = el('button', 'small', 'Rename');
+        b.onclick = function () {
+          var name = prompt('New name for this side (English letters and numbers, up to 12; empty = Anonymous):', r[side] || '');
+          if (name === null) return;
+          recordsApi({ lv: r.lv, act: 'rename', side: side, name: name }).then(loadRecords).catch(function (e) { alert(e.message); });
+        };
+        td.appendChild(b);
+        tr.appendChild(td);
+      });
+      tr.appendChild(el('td', '', when(r.t)));
+      var td = el('td'); var del = el('button', 'small', 'Delete');
+      del.onclick = function () {
+        if (!confirm('Delete the record on ' + r.lv + '? The next pair to win it sets a new one.')) return;
+        recordsApi({ lv: r.lv, act: 'delete' }).then(loadRecords).catch(function (e) { alert(e.message); });
+      };
+      td.appendChild(del); tr.appendChild(td);
+      t.appendChild(tr);
+    });
   }
 
   function clear(id) { var n = $(id); while (n.firstChild) n.removeChild(n.firstChild); return n; }

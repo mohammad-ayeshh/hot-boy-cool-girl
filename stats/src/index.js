@@ -4,6 +4,7 @@
 
 import { validate, MAX_BODY } from './validate.js';
 import { PAGE } from './page.js';
+import { claimRecord, cleanClaims, listRecords, ownerRecords } from './records.js';
 
 const KEEP_DAYS = 365;
 const DAY = 86_400_000;
@@ -21,7 +22,7 @@ function cors(origin) {
   return ok
     ? {
         'Access-Control-Allow-Origin': origin,
-        'Access-Control-Allow-Methods': 'POST, OPTIONS',
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type',
         Vary: 'Origin',
       }
@@ -35,9 +36,22 @@ const json = (data, status = 200) =>
   });
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === '/e') return collect(request, env);
+    // best-time records (13.10): the list for everyone, a claim from a phone, and the owner's list/edit
+    if (url.pathname === '/records' || url.pathname === '/r') {
+      const headers = cors(request.headers.get('Origin'));
+      if (!headers) return new Response('Not allowed', { status: 403 });
+      if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
+      if (url.pathname === '/records' && request.method === 'GET') return listRecords(env, ctx, headers);
+      if (url.pathname === '/r' && request.method === 'POST') return claimRecord(request, env, ctx, headers);
+      return new Response('Wrong method', { status: 405, headers });
+    }
+    if (url.pathname === '/api/records') {
+      const denied = checkKey(request, env);
+      return denied ?? ownerRecords(request, env, ctx);
+    }
     if (url.pathname === '/stats' && request.method === 'GET')
       return new Response(PAGE, {
         headers: {
@@ -57,6 +71,7 @@ export default {
       env.DB.prepare('DELETE FROM events WHERE t < ?').bind(old),
       env.DB.prepare('DELETE FROM sessions WHERE last_t < ?').bind(old),
     ]);
+    await cleanClaims(env);
   },
 };
 
@@ -106,10 +121,17 @@ function sameKey(a, b) {
 // Columns the page may break players down by (never taken from the request).
 const BREAKDOWNS = ['app', 'os', 'model', 'browser', 'country', 'src', 'lang'];
 
-async function summary(request, env, url) {
+/** The owner's password check for /api/*: null when it's right, otherwise the answer to send. */
+function checkKey(request, env) {
   if (!env.STATS_KEY) return json({ error: 'STATS_KEY is not set on the Worker' }, 503);
   const auth = request.headers.get('Authorization') || '';
   if (!sameKey(auth, `Bearer ${env.STATS_KEY}`)) return json({ error: 'wrong password' }, 401);
+  return null;
+}
+
+async function summary(request, env, url) {
+  const denied = checkKey(request, env);
+  if (denied) return denied;
 
   const days = Math.min(400, Math.max(1, Math.round(Number(url.searchParams.get('days')) || 30)));
   const tz = Math.min(840, Math.max(-840, Math.round(Number(url.searchParams.get('tz')) || 0))); // minutes east of UTC

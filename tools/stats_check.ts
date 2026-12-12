@@ -2,6 +2,7 @@
 // clean rows, bad ones are refused, and nothing a phone sends can get past the limits.
 // Run: npm run check:stats
 import { validate, MAX_EVENTS } from '../stats/src/validate.js';
+import { validateClaim } from '../stats/src/records.js';
 
 let failed = 0;
 const check = (name: string, ok: boolean, detail = '') => {
@@ -80,6 +81,20 @@ if (messy.ok) {
   check('screen size is clamped', messy.session.w === 0 && messy.session.h === 10000);
   check('a bad country becomes empty', messy.session.country === null);
 }
+
+// best-time record claims (stats/src/records.js, doc 13.10)
+const claim = { v: 1, lv: '8-1', run: 'ABCD:12', id: 'rec1234abcdef', elem: 'fire', time: 14.73, name: 'Ahmad' };
+const cl = (b: unknown) => validateClaim(JSON.stringify(b));
+const c1 = cl(claim);
+check('a good record claim is accepted', c1.ok && c1.claim.lv === '8-1' && c1.claim.time === 14.7 && c1.claim.name === 'Ahmad');
+check('a rude name becomes Anonymous', cl({ ...claim, name: 'sharmoota' }).claim?.name === '');
+check('an Arabic-letter name becomes Anonymous', cl({ ...claim, name: 'محمد' }).claim?.name === '');
+check('no name is Anonymous', cl({ ...claim, name: undefined }).claim?.name === '');
+check('a bad level is refused', !cl({ ...claim, lv: 'custom' }).ok && !cl({ ...claim, lv: "1-1'; DROP" }).ok);
+check('a bad side is refused', !cl({ ...claim, elem: 'earth' }).ok);
+check('a bad time is refused', !cl({ ...claim, time: -1 }).ok && !cl({ ...claim, time: 'fast' }).ok && !cl({ ...claim, time: 99999 }).ok);
+check('a bad run or id is refused', !cl({ ...claim, run: 'x' }).ok && !cl({ ...claim, id: 'short' }).ok);
+check('broken JSON is refused', !validateClaim('{oops').ok);
 
 console.log(failed ? `\n${failed} check(s) FAILED` : '\nAll play-stats checks passed.');
 process.exit(failed ? 1 : 0);

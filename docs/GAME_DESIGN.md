@@ -405,7 +405,7 @@ The path from opening the link to playing must take **under 30 seconds** (P5).
 - Later: a **backup code** you can copy to move your progress to another phone.
 
 ### 12.5 Not included (on purpose)
-- No online leaderboards: they need a server (L2).
+- No online leaderboards: they need a server (L2). *2026-12-12: one exception is planned, the per-level best-time records (13.10), which run on the free stats Worker, so L2 holds.*
 - No coins, shop or ads (P5).
 - *Later idea:* cosmetic rewards for stars (hats, trail colors) that never change gameplay.
 
@@ -491,6 +491,37 @@ Rules:
 - **Kept 12 months**, then deleted by the Worker's daily clean-up. Not sold, not shared, no ads.
 - What is counted: game opened, rooms made, joined and failed, friends paired, levels started and how they ended (won, quit, app hidden, friend dropped) with time, deaths and stars, the level designer opened, website button clicks, short error messages, and the phone's system, model, browser, screen size, language and country. The exact list is the event table in `docs/PLAY_STATS.md`.
 - The privacy page says all of this in plain words.
+
+### 13.10 Best-time records
+*Proposed 2026-12-12 by the owner, details agreed and built the same day.* Code: `src/game/names.ts` (name rules and the
+bad-word filter, shared with the Worker; `npm run check:names`), `src/net/records.ts` (the list, claims, the Settings
+switch), `stats/src/records.js` (`GET /records`, `POST /r`, the owner's `/api/records`; tables `records` and `claims` in
+`stats/schema.sql`), the 🏆 card on the `/stats` page. The run id both phones send is the room code plus the round
+(the same on both phones, so no new message between phones was needed).
+A world record for every official level: the fastest time any pair has won it in, and who did it. It gives a reason to
+replay and something to talk about. It stays free (L2 holds: Cloudflare's free plan) and lives on the stats Worker (13.9).
+- **What counts:** the fastest win of an official level (gems not needed). Never homemade levels, `?solo` or `?lab`.
+- **The holder is the pair** (it's a co-op game): "🏆 12.4 s by Ahmad & Sara 🇩🇪". Each phone has one name: the one typed in
+  the name box. No name → "Anonymous". The country flag comes from the country we already know (13.9).
+- **Names:** English letters, numbers and spaces only, up to 12 characters (owner's choice). The name box everywhere
+  accepts only those from now on; an older name with other letters shows as "Anonymous" on records.
+- **Bad-word filter** (proposed): a word list on the server (the real guard, the owner can add words without an app
+  update) and the same check on the phone (so the player sees it at once). It covers common English swear words and
+  common Arabic ones written in English letters (with numbers such as 3 and 7). Before checking, the name is lowercased,
+  look-alike numbers and symbols are turned into letters (0→o, 1→i, 3→e, 4→a, 5→s, @→a, $→s), repeats, spaces and dots
+  are removed. Very bad words are blocked anywhere in the name; milder ones only as a whole word (so "Cassandra" passes).
+  A blocked name is saved as "Anonymous" (the game doesn't scold). No filter catches everything: the owner can rename
+  or delete any record from the `/stats` page.
+- **Fairness:** times are accepted as sent (owner 2026-12-12: no robot limit). A record counts only when **both phones**
+  report the same run (same level, same run id from the host, times within 0.2 s), within 30 seconds of each other.
+- **Gentle on the server:** the game downloads all records as one small file when it opens (and at most every 10
+  minutes), cached by Cloudflare. A phone sends a time only when it beats the record it already knows; at most one send
+  per level every 30 seconds, and at most 30 per hour (normal play never gets near that).
+- **Where it shows:** the results screen ("Your time 14.2 s · 🏆 12.4 s by Ahmad & Sara"), a "🏆 NEW RECORD!" on both
+  phones, and a small 🏆 time under each level on the map. Your own best time sits next to it.
+- **The player decides:** a Settings switch "Show my name on records" (on by default); off = "Anonymous".
+- **Honest:** the privacy page and the Google Play Data safety form say that the name typed is shown on records.
+- **Later:** weekly records (a fresh chance every Monday), a ghost of the record run.
 
 ## 14. Art style 🔒
 *Locked 2026-10-17. Exact shapes are refined in the game on a real phone.*
@@ -1837,3 +1868,4 @@ We'll go through these in order and fill in a section for each.
 | 2026-12-12 | **Money direction (12.6):** the owner needs income but nothing may hurt the fun (still no ads). Agreed: money follows players, so **the Google Play closed test comes first**, then clips. The game stays free; money comes from an optional supporter option (a tip link on the website, and later a one-time "Supporter Pack" of looks-only extras in the app) rather than a locked game. Steam is the bigger bet for later. Details are decided one at a time when we get there. |
 | 2026-12-12 | **The last look-alike levels (D14, 16.7 "The remake"):** the owner kept 1-4 "Going Up" and 5-1 "Invisible Bridge" and asked for new rooms for their cousins. **4-2 Counterweight** is now a cave with two far-apart lift shafts up to a door hall (same idea: one rune, one lift up and the other down; 16.6). **5-5 Blind Trust** is now a split room with a stepped mound and a shrine holding the doors, where each player guides the other past hidden stones, buttons and pools (16.8). Same ids, so saved progress keeps working. `check:unique` passes for all 100 levels (new rooms 63% and 48% at most). Star times 45 s and 60 s are first guesses. |
 | 2026-12-12 | **Star times tightened (12.1, D12):** the first real pair from `/stats` (Dec 11) got ⭐⭐⭐ on almost every level of Chapters 8–12, often in half the time, so the owner asked for shorter 3-star times. Rule used: where that pair got 3 stars, the new time is their winning time + 25%, rounded up to 5 s; where they missed the third star, the time stays; Chapters 3–7 (no data yet) are about 25% shorter; Chapters 1–2 (first impression) and 12-10 / Chapter 13 (not played yet) stay; a time is never raised and never below 1.5x the robot's time. 68 levels changed (new 4-2: 35 s, new 5-5: 45 s). Stars already earned are kept (`recordResult` never lowers them), and star times no longer count in the play version (`version.ts`), so tuning them never splits friends. Retune when more players show up in `/stats`. |
+| 2026-12-12 | **Best-time records proposed (13.10):** the owner asked for a best time per level with the holder's name. Agreed so far: the holder is the pair, one name per phone (blank = Anonymous), English letters and numbers only, a bad-word filter, times accepted as sent (no robot limit), both phones must report the same run, sends limited per level (not per phone), records on the free stats Worker (L2 holds; 12.5 updated). The owner said yes and it was built the same day and tested locally (two tabs as two phones, the server's rules by hand). |

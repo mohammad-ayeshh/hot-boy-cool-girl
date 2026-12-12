@@ -6,7 +6,10 @@ Live at https://hbcg-stats.mohammad-ayeshh.workers.dev/ (once deployed).
 
 - `POST /e`: the game sends small event batches here (`src/net/stats.ts`). Checked by `src/validate.js`.
 - `GET /stats`: the owner's page. It asks for the stats password (the `STATS_KEY` secret).
-- Every day at 04:00 UTC it deletes stats older than 12 months.
+- `GET /records` and `POST /r`: best-time records (doc 13.10, `src/records.js`). The game reads the list (cached by
+  Cloudflare for 5 minutes) and each phone of a pair sends a claim; the record is set when both claims meet. The owner
+  sees, renames and deletes records on `/stats` (`/api/records`, same password).
+- Every day at 04:00 UTC it deletes stats older than 12 months, and record claims older than a day.
 - Data: a D1 database `hbcg-stats`, tables in `schema.sql`. The IP address is never stored, only the country.
 
 ## First setup (once, in PowerShell use `npx.cmd`, from this folder)
@@ -18,6 +21,10 @@ Live at https://hbcg-stats.mohammad-ayeshh.workers.dev/ (once deployed).
 ## Change something
 - Deploy: `npx wrangler@4 deploy`. Test the checker: `npm run check:stats` (in the main folder).
 - New website address? Add it to `ALLOWED` in `src/index.js` (same list as the relay) and deploy.
+- After a change to `schema.sql` (new tables): `npx wrangler@4 d1 execute hbcg-stats --remote --file=schema.sql`
+  (safe to run again: it only adds what's missing), then deploy.
+- A rude name got through? Add the word to `src/game/names.ts` (STRONG, MILD or ARABIZI), run `npm run check:names`,
+  then deploy. Rename the record on `/stats`.
 - New event? Add it to `EVENTS` in `src/validate.js`, the table in `docs/PLAY_STATS.md`, and the privacy page.
 
 ## Try it on the computer

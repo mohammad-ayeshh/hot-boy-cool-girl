@@ -25,6 +25,8 @@ import { defaults } from '../game/settings';
 import { Session, type SessionStatus } from '../net/session';
 import { ConnectTimeoutError, normalizeRoomCode } from '../net/room';
 import { flush, initStats, setStatsAllowed, statsAllowed, statsPossible, track } from '../net/stats';
+import { beatsRecord, claimRecord, flag, getRecord, initRecords, namesShown, refreshRecords, setNamesShown, type BestTime } from '../net/records';
+import { typedName } from '../game/names';
 import { Stage, createApp, type HeroEvent, type Snapshot } from '../play/stage';
 import { TitleScene } from '../render/title';
 
@@ -53,6 +55,8 @@ export async function startGame(): Promise<void> {
 
   // ---------------------------------------------------------------- state
   let screen: Screen = 'home';
+  // best-time records (13.10): the saved list at once, a fresh one in the background
+  initRecords(() => { if (screen === 'map' || screen === 'results') render(); });
   let myElem: Elem = 'fire';
   let myName = loadName();
   let partnerName = '';
@@ -83,6 +87,8 @@ export async function startGame(): Promise<void> {
   let importLevel: CustomLevel | null = null;
   let pendingDelete = '';
   let verifiedNow = false;
+  /** This finish beat the world record we knew (13.10): the results screen celebrates it. */
+  let newRecord = false;
   let gemElems: Elem[] = [];
   // Don't touch (16.7, T2): when each phone last saw a clear overlap; both must see one within TOUCH_AGREE ms
   let myTouchT = -Infinity, partnerTouchT = -Infinity, touchSentT = -Infinity;
@@ -256,6 +262,7 @@ export async function startGame(): Promise<void> {
     else if (screen === 'invite') scr.innerHTML = inviteHtml();
     else if (screen === 'lobby') scr.innerHTML = lobbyHtml();
     else if (screen === 'map') {
+      refreshRecords(); // best-time records (13.10): at most every 10 minutes
       // the chapter tabs may be one sliding row (short screens): keep where it was slid to, and keep the open tab in view
       const slid = scr.querySelector<HTMLElement>('.map-head .tabs')?.scrollLeft ?? 0;
       scr.innerHTML = mapHtml();
@@ -331,6 +338,7 @@ export async function startGame(): Promise<void> {
       <div class="map-head"><button data-act="tohome">← Back</button><h2>⚙ Settings</h2><span></span></div>
       <label class="set-name"><span>Your name</span>${nameInput()}</label>
       ${prefsHtml()}
+      ${recordsSwitchHtml()}
       ${statsHtml(page('privacy.html'), target)}
       ${extras ? `<div class="row">${extras}</div>` : ''}
       <p class="small">${links}</p>
@@ -387,7 +395,7 @@ export async function startGame(): Promise<void> {
       const label = l.rows === null ? 'soon' : paid ? '🔑 full game' : open ? `<span class="on">${'★'.repeat(stars)}</span><span class="off">${'★'.repeat(3 - stars)}</span>` : '🔒';
       const [x, y] = spots[i];
       return `<button class="map-node ${l.id === picked ? 'picked' : ''} ${progress[l.id] ? 'done' : ''} ${paid ? 'paid' : ''}" style="left:${x}%;top:${y}%" data-act="pick" data-id="${l.id}" ${open ? '' : 'disabled'}>
-        <b>${i + 1}</b><span class="map-name">${l.name}</span><small>${label}</small></button>`;
+        <b>${i + 1}</b><span class="map-name">${l.name}</span><small>${label}</small>${open && getRecord(l.id) ? `<small class="map-rec">🏆 ${getRecord(l.id)!.time.toFixed(1)} s</small>` : ''}</button>`;
     }).join('');
     const pl = getLevel(picked);
     const tab = (t: typeof mapTab, text: string) => `<button class="${mapTab === t ? 'on' : ''}" data-act="tab" data-tab="${t}">${text}</button>`;
@@ -448,6 +456,7 @@ export async function startGame(): Promise<void> {
         <span>💎 ${finish.got}/${finish.total}</span>
         <span>💀 ${finish.deaths}</span>
       </div>
+      ${custom ? '' : recordHtml()}
       ${isFinale() ? '<div class="status ok">🔥💧 You made it through the whole temple, together.</div>' : ''}
       ${custom && verifiedNow ? `<div class="status ok">✅ Level verified with ${esc(partnerName || 'your friend')}! It can be shared by link now.</div>` : ''}
       ${custom && canKeep(custom) ? `<button data-act="keep">💾 ${getMyLevel(custom.id) ? 'Update my copy' : 'Keep a copy of this level'}</button>` : ''}
@@ -574,6 +583,7 @@ export async function startGame(): Promise<void> {
     else if (act === 'fullscreen') fullscreenTapped();
     else if (act === 'pref') togglePref(el.dataset.k as PrefKey, el);
     else if (act === 'stats') toggleStats(el);
+    else if (act === 'recnames') { setNamesShown(!namesShown()); el.classList.toggle('on', namesShown()); el.querySelector('small')!.textContent = namesShown() ? 'On' : 'Off'; }
     else if (act === 'designer') { track('designer'); show('designer'); }
     else if (act === 'tohome') { importLevel = null; show('home'); }
     else if (act === 'newlevel') {
@@ -602,7 +612,12 @@ export async function startGame(): Promise<void> {
   ui.addEventListener('input', (ev) => {
     const t = ev.target as HTMLInputElement;
     if (t.id === 'code') t.value = normalizeRoomCode(t.value);
-    if (t.id === 'name') { myName = t.value.trim().slice(0, 12); saveName(myName); }
+    if (t.id === 'name') {
+      const clean = typedName(t.value); // English letters, numbers and spaces only (13.10)
+      if (clean !== t.value) t.value = clean;
+      myName = clean.trim();
+      saveName(myName);
+    }
     if (t.dataset.pref) { (settings as unknown as Record<string, unknown>)[t.dataset.pref] = Number(t.value); applyPrefs(); }
   });
   ui.addEventListener('keydown', (ev) => {
@@ -873,6 +888,10 @@ export async function startGame(): Promise<void> {
     music.swell();
     if (isCustomId(level.id)) verifyTogether(level as CustomLevel, data.time);
     const stars = starsFor(data.got === data.total, data.time, level.targetTime);
+    const official = !isCustomId(level.id);
+    newRecord = official && beatsRecord(level.id, data.time);
+    // both phones claim the same run: the room code and round are the same on both, and so is the host's time
+    if (official) claimRecord({ lv: level.id, run: `${session.code}:${round}`, time: data.time, elem: myElem, me: myName, friend: partnerName });
     recordResult(level.id, stars, data.time); // saved on both phones (12.3)
     deaths = data.deaths;
     endLevel('win', data.time, stars);
@@ -890,6 +909,7 @@ export async function startGame(): Promise<void> {
       music.jingle(stars);
       // stars count up with three rising notes
       for (let i = 0; i < stars; i++) setTimeout(() => sfx.chime([523.25 * Math.pow(1.26, i)], 0, 0.14), 300 + i * 350);
+      if (newRecord) setTimeout(() => sfx.chime([523.25, 659.25, 783.99, 1046.5], 0.09, 0.2), 300 + stars * 350 + 250); // 🏆
       // a whole chapter just cleared: the best moment to ask for a rating, once the stars have counted up
       const ch = chapterOf(level.id);
       if (ch && ch.levels[ch.levels.length - 1].id === level.id) setTimeout(() => void askForReview(), 2500);
@@ -972,6 +992,29 @@ export async function startGame(): Promise<void> {
       : 'Off: your browser asks websites not to track it.';
     return `<div class="row"><button class="pref${on ? ' on' : ''}" data-act="stats"${possible ? '' : ' disabled'}>📊 Share anonymous play stats<small>${on ? 'On' : 'Off'}</small></button></div>
       <p class="small">${note} <a href="${privacy}" target="${target}">What is counted</a></p>`;
+  }
+
+  // ---------------------------------------------------------------- best-time records (13.10)
+  /** "Hot Boy name 🇯🇴 & Cool Girl name 🇩🇪" (empty = Anonymous). */
+  function pairNames(r: BestTime): string {
+    const one = (n: string, cc: string) => `${n ? esc(n) : 'Anonymous'}${cc ? ` ${flag(cc)}` : ''}`;
+    return `${one(r.fire, r.fireCc)} &amp; ${one(r.water, r.waterCc)}`;
+  }
+
+  /** The results screen's record line: a new record, or the record to beat, plus this phone's own best. */
+  function recordHtml(): string {
+    if (!finish) return '';
+    const best = loadProgress()[level.id]?.bestTime;
+    const mine = best !== undefined && Number.isFinite(best) ? ` · your best ${best.toFixed(1)} s` : '';
+    if (newRecord) return `<div class="status ok record-new">🏆 NEW WORLD RECORD! ${finish.time.toFixed(1)} s</div>`;
+    const r = getRecord(level.id);
+    return r ? `<div class="record-line">🏆 Record ${r.time.toFixed(1)} s by ${pairNames(r)}${mine}</div>` : '';
+  }
+
+  function recordsSwitchHtml(): string {
+    const on = namesShown();
+    return `<div class="row"><button class="pref${on ? ' on' : ''}" data-act="recnames">🏆 Show my name on records<small>${on ? 'On' : 'Off'}</small></button></div>
+      <p class="small">When you and your friend set a best time, your name shows next to it. Off: "Anonymous".</p>`;
   }
 
   function toggleStats(btn: HTMLElement): void {
