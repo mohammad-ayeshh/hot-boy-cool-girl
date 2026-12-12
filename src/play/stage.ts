@@ -13,7 +13,7 @@ import { CARVING_DARK, CARVING_LIGHT, CRUMBLE_BACK, CRUMBLE_SHAKE, Mechanisms, c
 import { drawAnimal } from '../render/animals';
 import type { Settings } from '../game/settings';
 import { ParticleSystem, makeGlowTexture } from '../render/particles';
-import { CharacterView, FLIP_S, IGNITE_S, igniteFlare, type HairStyle, type Pose } from '../render/character';
+import { CharacterView, FLIP_S, IGNITE_S, igniteFlare, type HairStyle, type Outfit, type Pose } from '../render/character';
 import { Pools, T, airParticle, drawBackground, drawScenery, drawTiles, lerpColor } from '../render/world';
 import { THEMES, themeFor, type Theme } from '../render/themes';
 import { COOL_HAIR, COOL_PONY, COOL_STRAIGHT, COOL_TWIN, COOL_TWIN_FAR, HOT_BAND, HOT_BAND_LOW, HairChain, drawBand } from '../render/hair';
@@ -435,6 +435,11 @@ export class Stage {
       nudge: (kind, x, y) => this.onNudge(kind, x, y),
     };
     return h;
+  }
+
+  /** A character's outfit skin (12.7): looks only. */
+  setOutfit(elem: Elem, outfit: Outfit): void {
+    this.heroes[elem].view.outfit = outfit;
   }
 
   /** A character's hairstyle skin (12.7). */

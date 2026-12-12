@@ -11,7 +11,7 @@ import { findLevel, levelData } from '../game/levels';
 import { randomCode } from '../game/teamCode';
 import { load, save, type Key } from '../game/settings';
 import { Stage, createApp } from '../play/stage';
-import { COOL_HAIRS, HOT_HAIRS, type HairStyle } from '../render/character';
+import { COOL_HAIRS, COOL_OUTFITS, HOT_HAIRS, HOT_OUTFITS, type HairStyle, type Outfit } from '../render/character';
 import { Panel } from './panel';
 
 const NAMES: Record<Elem, string> = { fire: '🔥 Hot Boy', water: '💧 Cool Girl' };
@@ -31,6 +31,11 @@ export async function startFeelLab(): Promise<void> {
   if (hot && (HOT_HAIRS as readonly string[]).includes(hot)) stage.setHair('fire', hot as HairStyle);
   const cool = new URLSearchParams(location.search).get('cool'); // &cool=ponytail|twintails|curly: hers
   if (cool && (COOL_HAIRS as readonly string[]).includes(cool)) stage.setHair('water', cool as HairStyle);
+  // &hotfit=jacket, &coolfit=dress: try the outfit skin drafts (12.7)
+  const hotFit = new URLSearchParams(location.search).get('hotfit');
+  if (hotFit && (HOT_OUTFITS as readonly string[]).includes(hotFit)) stage.setOutfit('fire', hotFit as Outfit);
+  const coolFit = new URLSearchParams(location.search).get('coolfit');
+  if (coolFit && (COOL_OUTFITS as readonly string[]).includes(coolFit)) stage.setOutfit('water', coolFit as Outfit);
   stage.hintZones();
 
   const ui = $('ui');
