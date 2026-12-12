@@ -125,6 +125,12 @@ export class CharacterView extends Container {
   /** a boing on every step (curls, short flames) */
   private readonly boing: Spring = { y: 0, v: 0 };
   private readonly sparks: { x: number; y: number; vx: number; vy: number; life: number; max: number }[] = [];
+  // Her hair skins move like water: soft, slow springs that drift and settle (12.7).
+  /** the tails' angle, lagging behind where they want to point */
+  private readonly sway: Spring = { y: 0.35, v: 0 };
+  /** her curls lift when she falls and sink softly when she lands */
+  private readonly drift: Spring = { y: 0, v: 0 };
+  private dripAcc = 0;
 
   constructor(readonly elem: Elem) {
     super();
@@ -335,6 +341,28 @@ export class CharacterView extends Container {
     }
   }
 
+  /** Steps her hair skins' soft springs and drops (12.7): slow, smooth and floating, the opposite of his. */
+  private coolHairMotion(p: Pose, ang: number, dt: number): void {
+    if (!this.wasGrounded && p.grounded) this.drift.v += 2 + Math.min(10, this.airVy) * 0.5; // a soft landing
+    if (p.grounded) this.airVy = 0;
+    else this.airVy = Math.max(this.airVy, p.vy);
+    this.wasGrounded = p.grounded;
+    spring(this.sway, ang, 40, 0.45, dt); // lags behind, swings past and settles slowly
+    spring(this.drift, p.grounded ? 0 : p.vy > 0 ? -2.5 : 1.2, 45, 0.5, dt);
+    for (const d of this.sparks) { d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 160 * dt; d.life -= dt; }
+    for (let i = this.sparks.length - 1; i >= 0; i--) if (this.sparks[i].life <= 0) this.sparks.splice(i, 1);
+    if (this.hair === 'curly' && p.speed > 0.2 && p.grounded) {
+      this.dripAcc += dt * 6 * p.speed;
+      while (this.dripAcc >= 1 && this.sparks.length < 8) {
+        this.dripAcc -= 1;
+        const [x, y] = COOL_CURLS[Math.floor(Math.random() * 3)];
+        const max = 0.35 + Math.random() * 0.25;
+        this.sparks.push({ x: x + (Math.random() - 0.5) * 4, y: y + 3, vx: -10 - Math.random() * 15, vy: 5 + Math.random() * 10, life: max, max });
+      }
+      if (this.dripAcc >= 1) this.dripAcc = 0;
+    }
+  }
+
   // ------------------------------------------------------------------ Cool Girl
   private drawCool(p: Pose): void {
     const w = p.whiten;
@@ -385,6 +413,11 @@ export class CharacterView extends Container {
     const fv = p.victory >= 0 ? p.victory : a ? p.flip ?? -1 : -1; // the level's end, or a double tap on her (14.4)
     const flip = fv >= 0 ? Math.sin(Math.min(1, fv / 0.45) * Math.PI) * 1.3 : 0; // hair flip
     const ang = 0.35 + flip + (a ? p.speed * 0.95 + (p.grounded ? 0 : p.vy > 0 ? Math.min(1.4, p.vy / 9) : Math.max(-0.3, p.vy / 40)) : 0);
+    const dt = this.lastT < 0 ? 0 : Math.min(0.05, Math.max(0, p.time - this.lastT));
+    this.lastT = p.time;
+    const soft = a && this.hair !== 'classic';
+    if (soft) this.coolHairMotion(p, ang, dt);
+    const tailAng = soft ? this.sway.y + (run ? Math.sin(ph) * 0.12 : 0) : ang; // the tails swing a little with her steps
     /** One flowing strand from (x0, y0): its outline as [top side, bottom side reversed]. */
     const strand = (x0: number, y0: number, N: number, seg: number, thick0: number, lift: number, phase: number): [number[], number[]] => {
       const top: number[] = [];
@@ -393,7 +426,7 @@ export class CharacterView extends Container {
       for (let k = 0; k <= N; k++) {
         const u = k / N;
         const wave = a ? Math.sin(p.time * 5.5 - k * 0.8 + phase) * (0.05 + p.speed * 0.12) : 0;
-        const dir = Math.min(2.6, ang + lift + wave + u * 0.15 * flow);
+        const dir = Math.min(2.6, (this.hair === 'classic' ? ang : tailAng) + lift + wave + u * 0.15 * flow);
         const thick = thick0 * (1 - u * 0.85);
         const nx = Math.cos(dir), ny = -Math.sin(dir); // normal to the strand
         top.push(hx + nx * thick / 2, hy + ny * thick / 2);
@@ -407,16 +440,29 @@ export class CharacterView extends Container {
     const curl = (cx: number, cy: number, r: number) =>
       h.moveTo(cx + r * 0.5, cy).arc(cx, cy, r * 0.5, 0, Math.PI * 1.4).stroke({ width: 1.1, color: C(COOL.light), alpha: 0.9, cap: 'round' });
     const st = this.hair;
+    const tails = !this.trailHair; // in a level the stage draws her tails as flowing chains (render/hair.ts)
     if (st === 'ponytail') {
       // tied high at the back: a shorter, livelier tail that sticks out more
-      const [top, bot] = strand(-8.5, -8, 7, 2.6, 10, 0.45, 0);
-      h.poly([-4, -11, ...top, ...bot, -9, -5]).fill(hairCol);
+      if (tails) {
+        const [top, bot] = strand(-8.5, -8, 7, 2.6, 10, 0.45, 0);
+        h.poly([-4, -11, ...top, ...bot, -9, -5]).fill(hairCol);
+      }
     } else if (st === 'twintails') {
-      const [t2, b2] = strand(-5, -9.5, 6, 2.5, 7.5, 0.55, 1.3); // the far tail, behind her head
-      h.poly([0, -10, ...t2, ...b2, -4, -6]).fill(C(mix(COOL.main, COOL.dark, 0.45)));
+      if (tails) {
+        const [t2, b2] = strand(-5, -9.5, 6, 2.5, 7.5, 0.55, 1.3); // the far tail, behind her head
+        h.poly([0, -10, ...t2, ...b2, -4, -6]).fill(C(mix(COOL.main, COOL.dark, 0.45)));
+      }
     } else if (st === 'curly') {
-      COOL_CURLS.forEach(([x, y, r]) => h.circle(x, y, r).fill(hairCol));
-      COOL_CURLS.forEach(([x, y, r]) => curl(x, y, r));
+      // the curls ripple gently like water, lift when she falls and settle softly when she lands
+      const cv = COOL_CURLS.map(([x, y, r], k): [number, number, number] => soft
+        ? [x, y + Math.sin(p.time * 2.6 - k * 0.8) * 0.7 + this.drift.y * (0.4 + (y + 13) / 40), r * (1 + Math.sin(p.time * 2 + k) * 0.04)]
+        : [x, y, r]);
+      cv.forEach(([x, y, r]) => h.circle(x, y, r).fill(hairCol));
+      cv.forEach(([x, y, r]) => curl(x, y, r));
+      for (const d of this.sparks) { // water drops falling from her curls while she runs
+        const u = d.life / d.max;
+        h.circle(d.x, d.y, 0.6 + 0.9 * u).fill({ color: C(u > 0.5 ? COOL.core : COOL.light), alpha: Math.min(1, u * 1.8) });
+      }
     } else {
       const [top, bot] = strand(-7.5, -3, 9, 2.7, 7, 0, 0);
       if (this.trailHair) h.poly([4, -10, -3, -11, -10, -4, -9.5, 5, -10.5, -1]).fill(hairCol); // root only
@@ -429,8 +475,10 @@ export class CharacterView extends Container {
     h.moveTo(-7, -7).quadraticCurveTo(0, -11, 7, -7.5).stroke({ width: 1.2, color: C(COOL.core), alpha: 0.8, cap: 'round' });
     if (st === 'ponytail') tie(-8, -8);
     else if (st === 'twintails') {
-      const [t1, b1] = strand(-8, -3, 7, 2.6, 8.5, -0.3, 0); // the near tail, over the side of her head
-      h.poly([-3, -8, ...t1, ...b1, -8, -2]).fill(hairCol);
+      if (tails) {
+        const [t1, b1] = strand(-8, -3, 7, 2.6, 8.5, -0.3, 0); // the near tail, over the side of her head
+        h.poly([-3, -8, ...t1, ...b1, -8, -2]).fill(hairCol);
+      }
       tie(-7.5, -4);
     } else if (st === 'curly') {
       for (const [x, y, r] of [[-7, -8, 3.5], [-1, -10.5, 3.5], [5, -9, 3.2]]) h.circle(x, y, r).fill(hairCol); // curly top

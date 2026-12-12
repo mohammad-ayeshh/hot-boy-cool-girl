@@ -440,6 +440,16 @@ snap back (about a quarter of a second), bounces on his footsteps, and crackle:
   only its own flicker. Try it on one device in the Feel Lab: `?lab=1-3&hot=curly` (or `swept`, `short`).
 Picture of the motion in a real level: `docs/skins/hot-hair-motion.jpg`.
 
+**Her hair skins move like water** (asked by the owner 2026-12-12: "do the same for the girl"): soft, slow springs that
+lag behind, swing past and settle, the same floating feel as her long hair:
+- **High ponytail and Twin tails:** in a level they are the same flowing hair chains as her long hair (render/hair.ts),
+  just shorter: a ponytail from the tie high on her head, and two tails (the far one a little darker, out of step with
+  the near one). They stream back when she runs and float up when she falls. With "hair trails" off they're drawn on
+  her head and swing a little with her steps.
+- **Curly:** the curls ripple gently like water, lift when she falls and sink softly when she lands, and drops fall
+  from them while she runs.
+- Feel Lab: `?lab=1-3&cool=ponytail` (or `twintails`, `curly`; tap Q to control her). Picture: `docs/skins/cool-hair-motion.jpg`.
+
 Rejected: Hot Boy flame mohawk, wild spikes, flame quiff, top knot; Cool Girl short bob. Outfits (jacket or
 dress, with shoes as part of it) are the next set, later.
 
