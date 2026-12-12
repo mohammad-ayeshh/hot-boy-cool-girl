@@ -428,7 +428,7 @@ sheet in dev at `skins-preview.html`, picture `docs/skins/hairstyles.jpg`. **Pic
 | Swept back: every flame lies back, as if running into the wind | High ponytail: tied high, sticks out behind her |
 | Short flames: short, neat little flames close to his head | Twin tails: one lifts behind her, one hangs down, each with a tie |
 | Curly: round fire curls, small flames on the top ones (brought back by the owner 2026-12-12 to judge in a level) | Curly: big water curls down to her shoulders |
-| | *Trying (2026-12-12, owner unsure):* Long straight: a full, heavy sheet down her back with straight-cut bangs |
+| Flame braid: one long braid of flame beads from the back of his head, a flame at its end | Long straight (kept by the owner 2026-12-12): a full, heavy sheet down her back with straight-cut bangs |
 
 **His hair skins move like fire, not like her water hair** (asked by the owner 2026-12-12: "not floaty and smooth, it
 should match his character"). Hers is a slow wave that follows her; his is quick, stiff springs that overshoot once and
@@ -437,9 +437,12 @@ snap back (about a quarter of a second), bounces on his footsteps, and crackle:
   longer), with a fast buzz at the tips; when he stops they snap forward once and back.
 - **Short flames, "popcorn":** the little flames pop up one at a time like a crackling campfire, faster when he's excited.
 - **Curly, "springy curls":** the curls bounce on every step and widen a little as they land; sparks pop off the top while he runs.
-- **All three:** the flames stretch up when he jumps and squash, then spring back, when he lands. The normal crown keeps
-  only its own flicker. Try it on one device in the Feel Lab: `?lab=1-3&hot=curly` (or `swept`, `short`).
-Picture of the motion in a real level: `docs/skins/hot-hair-motion.jpg`.
+- **Flame braid:** a stiff whip: it lags behind when he starts, snaps back when he stops, flies up when he falls,
+  and settles fast; the beads ripple at speed and the flame at its end flickers. (Added 2026-12-12 so he has as many
+  styles as her.)
+- **All of them:** the flames stretch up when he jumps and squash, then spring back, when he lands. The normal crown keeps
+  only its own flicker. Try it on one device in the Feel Lab: `?lab=1-3&hot=curly` (or `swept`, `short`, `braid`).
+Picture of the motion in a real level: `docs/skins/hot-hair-motion.jpg`, `docs/skins/hot-braid-in-level.jpg`.
 
 **Her hair skins move like water** (asked by the owner 2026-12-12: "do the same for the girl"): soft, slow springs that
 lag behind, swing past and settle, the same floating feel as her long hair:
@@ -449,11 +452,11 @@ lag behind, swing past and settle, the same floating feel as her long hair:
   her head and swing a little with her steps.
 - **Curly:** the curls ripple gently like water, lift when she falls and sink softly when she lands, and drops fall
   from them while she runs.
-- **Twin tails made longer** (owner 2026-12-12). **Long straight** (trying): one wide, heavy chain that hangs more and
+- **Twin tails made longer** (owner 2026-12-12). **Long straight** (kept): one wide, heavy chain that hangs more and
   waves less than her normal hair.
-- Feel Lab: `?lab=1-3&cool=ponytail` (or `twintails`, `curly`, `straight`; tap Q to control her). Picture: `docs/skins/cool-hair-motion.jpg`.
+- Feel Lab: `?lab=1-3&cool=ponytail` (or `twintails`, `curly`, `straight`; tap Q to control her). Picture: `docs/skins/cool-hair-motion.jpg`, `docs/skins/cool-twin-straight-in-level.jpg`.
 
-Rejected: Hot Boy flame mohawk, wild spikes, flame quiff, top knot; Cool Girl short bob. Outfits (jacket or
+Rejected: Hot Boy flame mohawk, wild spikes, flame quiff, top knot, flame mane, flame locks; Cool Girl short bob. Outfits (jacket or
 dress, with shoes as part of it) are the next set, later.
 
 **How you get them: proposed, not decided yet.** The owner's idea: **100 gems buy one skin, or buy it with real money.**

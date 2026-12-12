@@ -50,7 +50,7 @@ const CROWN_IN = [-8, -5, -12, -14, -5, -11, -3, -17, 0, -11, 5, -16, 5, -9, 9, 
 const BAND = 0x7a1d08;
 
 /** Hairstyle skins, picked by the owner 2026-12-12 (design doc 12.7). 'classic' = the normal look. */
-export const HOT_HAIRS = ['classic', 'swept', 'short', 'curly'] as const;
+export const HOT_HAIRS = ['classic', 'swept', 'short', 'curly', 'braid'] as const;
 export const COOL_HAIRS = ['classic', 'ponytail', 'twintails', 'curly', 'straight'] as const;
 export type HairStyle = (typeof HOT_HAIRS)[number] | (typeof COOL_HAIRS)[number];
 
@@ -124,6 +124,8 @@ export class CharacterView extends Container {
   private readonly jet: Spring = { y: 0.75, v: 0 };
   /** a boing on every step (curls, short flames) */
   private readonly boing: Spring = { y: 0, v: 0 };
+  /** Braid: its angle, a stiff whip that lags and snaps */
+  private readonly whip: Spring = { y: 0.75, v: 0 };
   private readonly sparks: { x: number; y: number; vx: number; vy: number; life: number; max: number }[] = [];
   // Her hair skins move like water: soft, slow springs that drift and settle (12.7).
   /** the tails' angle, lagging behind where they want to point */
@@ -220,7 +222,7 @@ export class CharacterView extends Container {
       const flick = a && tip ? 1 + Math.sin(p.time * (11 + k * 2.3) + k * 1.7) * 0.06 + Math.sin(p.time * 23 + k) * 0.03 : 1;
       return i % 2 === 0 ? v * flame * sputter * flick : -4 + (v + 4) * flame * sputter * flick; // grows from the head's middle
     });
-    const style = HOT_FLAMES[this.hair];
+    const style = HOT_FLAMES[this.hair === 'braid' ? 'short' : this.hair]; // the braid sits under short flames
     // the skins' motion (the normal crown keeps its own flicker only)
     const dt = this.lastT < 0 ? 0 : Math.min(0.05, Math.max(0, p.time - this.lastT));
     this.lastT = p.time;
@@ -279,6 +281,29 @@ export class CharacterView extends Container {
         h.circle(sp.x, sp.y, 0.5 + 1.3 * u).fill({ color: C(u > 0.5 ? HOT.core : HOT.light), alpha: Math.min(1, u * 1.6) });
       }
     } else {
+      const f = flame * sputter;
+      const at = (x: number, y: number): [number, number] => { const [sx, sy] = squash(x, y); return [sx * f, -4 + (sy + 4) * f]; };
+      if (this.hair === 'braid') {
+        // one long braid of flame beads from the back of his head: a stiff whip that lags, snaps and settles fast
+        let [bx, by] = at(-9, -5);
+        const n = 6;
+        for (let i = 0; i < n; i++) {
+          const ang = (moving ? this.whip.y : 0.75) + i * 0.05 + (moving ? Math.sin(p.time * 14 - i * 0.9) * 0.07 * (0.3 + p.speed) : 0);
+          const dx = -Math.sin(ang), dy = Math.cos(ang), nx = -dy, ny = dx;
+          const len = 3.6, w = 4.4 * (1 - i * 0.09);
+          const cx = bx + dx * len * 0.5, cy = by + dy * len * 0.5;
+          h.poly([bx, by, cx + nx * w / 2, cy + ny * w / 2, bx + dx * len, by + dy * len, cx - nx * w / 2, cy - ny * w / 2]).fill(C(i % 2 ? mix(HOT.main, HOT.light, 0.3) : mix(HOT.main, HOT.dark, 0.45)));
+          h.circle(cx, cy, w * 0.18).fill({ color: C(HOT.light), alpha: 0.8 });
+          bx += dx * len * 0.92; by += dy * len * 0.92;
+          if (i === n - 1) { // the flame at its end
+            const fl = 1 + (a ? Math.sin(p.time * 21) * 0.15 : 0);
+            h.poly([bx + nx * 2.2, by + ny * 2.2, bx + dx * 7 * fl, by + dy * 7 * fl, bx - nx * 2.2, by - ny * 2.2]).fill(C(HOT.main));
+            h.poly([bx + nx * 1, by + ny * 1, bx + dx * 4 * fl, by + dy * 4 * fl, bx - nx * 1, by - ny * 1]).fill(C(HOT.light));
+          }
+        }
+        const [tx, ty] = at(-9, -5);
+        h.circle(tx, ty, 2.4).fill(C(BAND)); // the tie
+      }
       h.poly(crown(shaped(style ? style[0] : CROWN, true))).fill(C(HOT.main));
       h.poly(crown(shaped(style ? style[1] : CROWN_IN, false))).fill(C(HOT.light));
     }
@@ -326,6 +351,7 @@ export class CharacterView extends Container {
     spring(this.hop, p.grounded ? 0 : p.vy < 0 ? 0.22 : 0.1, 500, 0.3, dt);
     spring(this.jet, 0.75 + 0.65 * (p.grounded || p.speed > 0.3 ? p.speed : 0.3), 320, 0.3, dt);
     spring(this.boing, 0, 600, 0.22, dt);
+    spring(this.whip, 0.75 + p.speed * 0.75 + (p.grounded ? 0 : p.vy > 0 ? 0.9 : -0.1), 260, 0.28, dt);
     // sparks off the curls while he runs
     for (const sp of this.sparks) { sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vy -= 25 * dt; sp.life -= dt; }
     for (let i = this.sparks.length - 1; i >= 0; i--) if (this.sparks[i].life <= 0) this.sparks.splice(i, 1);

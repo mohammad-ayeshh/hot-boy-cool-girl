@@ -4,10 +4,10 @@ import { CharacterView, COOL_HAIRS, HOT_HAIRS, type HairStyle, type Pose } from 
 import type { Elem } from '../game/level';
 
 const NAMES: Record<string, string> = {
-  classic: 'Today', swept: 'Swept back', short: 'Short flames', curly: 'Curly',
-  ponytail: 'High ponytail', twintails: 'Twin tails', straight: 'Long straight (new)',
+  classic: 'Today', swept: 'Swept back', short: 'Short flames', curly: 'Curly', braid: 'Flame braid',
+  ponytail: 'High ponytail', twintails: 'Twin tails', straight: 'Long straight',
 };
-const COL = 200, W = COL * 5 + 40;
+const COL = 180, W = COL * 5 + 40;
 
 const app = new Application();
 await app.init({ width: W, height: 1100, background: 0x0d1714, antialias: true, resolution: 1 });
