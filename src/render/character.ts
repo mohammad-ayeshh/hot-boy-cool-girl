@@ -50,7 +50,7 @@ const CROWN_IN = [-8, -5, -12, -14, -5, -11, -3, -17, 0, -11, 5, -16, 5, -9, 9, 
 const BAND = 0x7a1d08;
 
 /** Hairstyle skins, picked by the owner 2026-12-12 (design doc 12.7). 'classic' = the normal look. */
-export const HOT_HAIRS = ['classic', 'swept', 'short', 'curly', 'braid'] as const;
+export const HOT_HAIRS = ['classic', 'swept', 'curly', 'braid'] as const; // 'short' was dropped 2026-12-12 (too close to the braid); the braid keeps its flame shape
 export const COOL_HAIRS = ['classic', 'ponytail', 'twintails', 'curly', 'straight'] as const;
 export type HairStyle = (typeof HOT_HAIRS)[number] | (typeof COOL_HAIRS)[number];
 
@@ -84,8 +84,8 @@ const SHADES = 0x0a1211;
 
 /** Outfit skins (looks only, 12.7): drafts for the owner to pick from. 'classic' = the normal look.
  *  His stay fire-colored and angular, hers water-colored and flowing; the headband, sunglasses and hitbox never change. */
-export const HOT_OUTFITS = ['classic', 'hoodie', 'jacket', 'jersey', 'explorer', 'armor'] as const;
-export const COOL_OUTFITS = ['classic', 'dress', 'raincoat', 'hoodie', 'sailor', 'robe'] as const;
+export const HOT_OUTFITS = ['classic', 'hoodie', 'jacket', 'jersey'] as const;
+export const COOL_OUTFITS = ['classic', 'dress', 'raincoat', 'hoodie', 'sailor'] as const;
 export type Outfit = (typeof HOT_OUTFITS)[number] | (typeof COOL_OUTFITS)[number];
 
 /** An outfit's base colors: torso, sleeves, legs, and optionally shoes (with boots up the shin, in px) and shorts;
@@ -95,18 +95,16 @@ interface Fit {
   /** her far arm's sleeve, where a darker sleeve would turn gray */
   sleeveBack?: number;
 }
-const LEATHER = mix(HOT.dark, HOT.ink, 0.3);
+const LEATHER = 0x3b302d; // near-black leather with a warm hint (owner 2026-12-12: "a little blackish")
+const LEATHER_SHINE = 0x8a7a72;
+const STUD = 0xd8d0c6; // silver
 const HOT_SKIN = mix(HOT.light, HOT.main, 0.2);
-const PLATE = mix(HOT.light, HOT.main, 0.45);
 const HOODIE = mix(HOT.main, HOT.dark, 0.45);
-const EDGE = mix(HOT.dark, HOT.ink, 0.5); // the armor plates' dark rims
 const HOT_FIT: Record<string, Fit> = {
   classic: { top: HOT.main, sleeve: HOT.main, legs: HOT.dark, shine: true },
   hoodie: { top: HOODIE, sleeve: HOODIE, legs: mix(HOT.dark, HOT.ink, 0.5), shoe: HOT.core },
-  jacket: { top: LEATHER, sleeve: LEATHER, legs: mix(HOT.dark, HOT.ink, 0.15), shoe: HOT.ink, boot: 3 },
+  jacket: { top: LEATHER, sleeve: mix(LEATHER, 0xffffff, 0.07), legs: 0x453c39, shoe: 0x1d1817, boot: 3 },
   jersey: { top: mix(HOT.main, HOT.dark, 0.2), sleeve: HOT_SKIN, legs: HOT_SKIN, shoe: HOT.core, boot: 2.5, shorts: mix(HOT.dark, HOT.ink, 0.25) },
-  explorer: { top: mix(HOT.dark, HOT.ink, 0.3), sleeve: mix(HOT.light, HOT.main, 0.4), legs: mix(HOT.main, HOT.dark, 0.55), shoe: mix(HOT.ink, HOT.dark, 0.3), boot: 4.5 },
-  armor: { top: EDGE, sleeve: mix(HOT.dark, HOT.ink, 0.3), legs: mix(HOT.dark, HOT.ink, 0.3), shoe: PLATE, boot: 5.5 },
 };
 const COAT = mix(COOL.main, COOL.dark, 0.25);
 const SAILOR = mix(COOL.core, COOL.light, 0.35);
@@ -116,7 +114,6 @@ const COOL_FIT: Record<string, Fit> = {
   raincoat: { top: COAT, sleeve: COAT, legs: COOL.dark, shoe: COOL.light, boot: 5 },
   hoodie: { top: mix(COOL.light, COOL.main, 0.4), sleeve: mix(COOL.light, COOL.main, 0.55), legs: mix(COOL.dark, COOL.ink, 0.2), shoe: COOL.core },
   sailor: { top: SAILOR, sleeve: SAILOR, sleeveBack: mix(SAILOR, COOL.main, 0.45), legs: mix(COOL.light, COOL.main, 0.3), shoe: COOL.ink, boot: 3.5 },
-  robe: { top: COOL.main, sleeve: mix(COOL.main, COOL.light, 0.2), legs: COOL.dark, shoe: COOL.ink },
 };
 
 /** A stiff, quick spring (his hair skins): it overshoots once or twice and settles in a fraction of a second. */
@@ -298,13 +295,6 @@ export class CharacterView extends Container {
           y += (L - 1) * -x * 0.5;
           x *= L;
           if (tip && run) y += Math.sin(p.time * 41 + k * 2.3) * 0.9 * p.speed; // a fast buzz at the tips
-        }
-        if (moving && this.hair === 'short' && tip) {
-          // popcorn: each little flame pops up on its own, faster when he's excited
-          const pop = Math.max(0, Math.sin(p.time * (5 + p.excite * 7) * (1 + k * 0.13) + k * 2.1)) ** 12;
-          const dx = x, dy = y + 4, d = Math.hypot(dx, dy) || 1;
-          x += (dx / d) * pop * 4.5;
-          y += (dy / d) * pop * 4.5 + this.boing.y * 3;
         }
         [x, y] = squash(x, y);
         out.push(x, y);
@@ -493,17 +483,20 @@ export class CharacterView extends Container {
         break;
       }
       case 'jacket': {
-        // Leather jacket: dark red leather open over a bright yellow tee, a popped collar, and a stiff back hem that
-        // kicks out when he runs, snaps back when he stops and flies up when he falls.
+        // Leather jacket: near-black leather open over a bright yellow tee, a popped collar, silver studs and zip,
+        // and a stiff back hem that kicks out when he runs, snaps back when he stops and flies up when he falls.
         if (layer === 'back') {
           const ang = 0.12 + fl * 0.95 + buzz, L = 6.5;
-          g.poly([-5.3, -7.5, -4.5 - Math.sin(ang) * L, -3 + Math.cos(ang) * L, -2.4, 0.8]).fill(C(mix(LEATHER, 0x000000, 0.25)));
-          g.poly([-2.5, -12, -7.2, -12.8, -10.8, -16.8, -6.4, -14.8, -4.6, -17.8]).fill(C(mix(LEATHER, HOT.main, 0.25))); // the collar
+          g.poly([-5.3, -7.5, -4.5 - Math.sin(ang) * L, -3 + Math.cos(ang) * L, -2.4, 0.8]).fill(C(mix(LEATHER, 0x000000, 0.35)));
+          g.poly([-2.5, -12, -7.2, -12.8, -10.8, -16.8, -6.4, -14.8, -4.6, -17.8]).fill(C(mix(LEATHER, 0xffffff, 0.1))); // the collar
+          line(g, [-7.2, -12.8, -10.8, -16.8], C(LEATHER_SHINE), 0.8, 0.8);
         } else if (layer === 'front') {
           shirtGap(HOT.light);
-          line(g, [1.8, -0.3, 4.6, -12], C(mix(LEATHER, HOT.main, 0.5)), 1); // the jacket's edge
-          line(g, [-2.6, -1.5, -5.6, -11.4], C(HOT.main), 1.2, 0.55); // shine on the leather
-          g.circle(-1.6, -9.6, 0.7).fill(C(HOT.core)).circle(-1, -6.6, 0.7).fill(C(HOT.core)); // studs
+          line(g, [1.8, -0.3, 4.6, -12], C(STUD), 0.9, 0.9); // the zip down the jacket's edge
+          line(g, [-2.6, -1.5, -5.6, -11.4], C(LEATHER_SHINE), 1.3, 0.75); // shine on the leather
+          line(g, [-4.6, -1.2, -6.2, -6], C(LEATHER_SHINE), 0.8, 0.5);
+          g.circle(-1.6, -9.6, 0.7).fill(C(STUD)).circle(-1, -6.6, 0.7).fill(C(STUD)); // studs
+          g.poly([-3.9, -1.9, 1.6, -1.9, 1.7, -0.2, -3.7, -0.2]).fill(C(0x141010)); // the belt under the hem
         }
         break;
       }
@@ -516,45 +509,6 @@ export class CharacterView extends Container {
           line(g, [-2.6, -1.2, -5.4, -11.6], C(HOT.core), 1.3); // side stripe
           line(g, [3.2, -12.2, 4.8, -10.2, 6.8, -12], C(HOT.core), 1.1); // the neck trim
           g.poly([-2.6, -8.2, -0.4, -10.2, 1.6, -10.2, 1.6, -3.2, -0.6, -3.2, -0.6, -7.8]).fill(C(HOT.core)); // number 1
-        }
-        break;
-      }
-      case 'explorer': {
-        // Temple explorer: a rust-brown vest with a pocket over a rolled-sleeve shirt, a belt, cargo trousers, tall
-        // boots, and a satchel on a strap that bounces on his hip with every step.
-        const bx = -8.5 - fl * 1.2, by = -4.5 - kb * 1.2;
-        if (layer === 'back') {
-          g.roundRect(bx - 2.8, by - 2.5, 5.6, 5.2, 1.2).fill(C(mix(HOT.dark, HOT.ink, 0.1)));
-          g.roundRect(bx - 2.8, by - 2.5, 5.6, 2.2, 1).fill(C(mix(HOT.dark, HOT.ink, 0.5))); // its flap
-          g.circle(bx, by - 0.3, 0.8).fill(C(HOT.light)); // the buckle
-        } else if (layer === 'front') {
-          shirtGap(fit.sleeve);
-          g.roundRect(-3.6, -9.8, 3.6, 3, 0.6).fill(C(mix(fit.top, HOT.main, 0.3))); // vest pocket
-          line(g, [6.6, -11.6, 1.5, -6.5, bx + 2, by - 1.5], C(BAND), 1.6); // the satchel strap, across his chest
-          g.poly([-3.9, -2.6, 4.2, -2.6, 3.6, 0, -3.6, 0]).fill(C(HOT.ink)); // belt
-          g.rect(1.4, -2.5, 1.9, 2.3).fill(C(HOT.light)); // buckle
-        }
-        break;
-      }
-      case 'armor': {
-        // Temple guardian armor: a golden-orange chest plate with a flame mark, spiky shoulder plates that jolt on every
-        // step, plates at the hips that swing stiffly back when he runs, and plated boots.
-        if (layer === 'back') {
-          g.poly(shift([-2.5, -13, -6, -16.5, -7.5, -13.8, -13, -15.5, -9.5, -10, -4, -9.5], 0, -kb)).fill(C(mix(PLATE, 0x000000, 0.3)))
-            .stroke({ width: 0.8, color: C(EDGE), join: 'round' });
-        } else if (layer === 'front') {
-          for (let i = 0; i < 3; i++) { // hip plates
-            const x = -2.4 + i * 2.6, sw = (fl * 1.8 + buzz * 5) * (1 + i * 0.15), j = kb * 0.4 * (i % 2 ? 1 : -1);
-            g.poly([x - 1.5, -1.8, x + 1.5, -1.8, x + 1.1 - sw, 4.2 - j, x - 1.1 - sw, 4.2 - j]).fill(C(i % 2 ? PLATE : mix(PLATE, HOT.main, 0.45)))
-              .stroke({ width: 0.7, color: C(EDGE), join: 'round' });
-          }
-          g.roundShape(pts([-2.6, -2.4, 3.3, -2.4, 7.4, -11.7, -6, -12.2]), 1.5).fill(C(PLATE)).stroke({ width: 0.8, color: C(EDGE) }); // chest plate
-          line(g, [-4.8, -11, 6, -10.6], C(HOT.core), 1, 0.8);
-          g.poly([-1.8, -4, 1, -4, 1.2, -7, 0.2, -6.1, -0.2, -9.6, -1, -6.3, -2, -7.3]).fill(C(HOT.main)); // flame mark
-        } else {
-          g.poly(shift([1.5, -12, 8.5, -13.4, 14.2, -15, 11.6, -10.2, 10.4, -6.8, 4, -7.6], 0, -kb)).fill(C(PLATE))
-            .stroke({ width: 0.8, color: C(EDGE), join: 'round' });
-          line(g, shift([3.5, -9.6, 10.6, -10.6], 0, -kb), C(HOT.main), 1.1);
         }
         break;
       }
@@ -668,30 +622,7 @@ export class CharacterView extends Container {
         }
         break;
       }
-      case 'robe': {
-        // Water robe: a long temple robe to her ankles with a crossed collar, a white sash whose long ends stream
-        // behind her, wide sleeves, and a wave pattern on the hem, which ripples like water as she moves.
-        if (layer === 'back') {
-          ribbon(-2.8, -6.6, 5, 2.4, 1.5, COOL.core, 0);
-          ribbon(-2.8, -6.6, 4, 2.3, 1.2, COOL.light, 1.6);
-        } else {
-          const yf = 12.4 - lf * 2.5, yb = 12 - lf * 4 - sw * 1.2;
-          const h = hem(Math.max(5.5, fwd + 2.6) - sw * 0.8, yf, Math.min(-6.5, bwd - 2.6) - sw * 3 - lf * 1.2, yb, 8, 0.6);
-          g.poly([-4, -12.2, 4, -12.2, 2.7, -6.5, ...h, -2.7, -6.5]).fill(C(COOL.main));
-          line(g, h.map((v, i) => (i % 2 ? v - 2.2 + Math.sin(i * 1.3 + (a ? p.time * 3 : 0)) * 0.5 : v)), C(COOL.light), 1.2, 0.8); // the waves
-          line(g, [-0.8, -12.2, 2.4, -7.2], C(COOL.core), 1.1); // crossed collar
-          line(g, [3.7, -12.1, 1.4, -8.8], C(COOL.core), 1.1);
-          g.rect(-2.9, -7.6, 5.8, 1.9).fill(C(COOL.core)); // sash
-        }
-        break;
-      }
     }
-  }
-
-  /** The robe's wide sleeve: a bell of cloth hanging under the forearm (elbow → hand), lagging behind like water. */
-  private robeSleeve(g: Graphics, ex: number, ey: number, hx: number, hy: number, col: number): void {
-    const sw = this.swish.y, mx = ex + (hx - ex) * 0.35, my = ey + (hy - ey) * 0.35;
-    g.poly([mx, my, hx, hy, hx - 1 - sw * 1.5, hy + 3.6 - this.lift.y * 2, mx - 1 - sw, my + 2.8]).fill(col);
   }
 
   // ------------------------------------------------------------------ Cool Girl
@@ -709,7 +640,6 @@ export class CharacterView extends Container {
     const ev = soft || dressed ? this.steps(p, run) : null;
     if (ev && dressed) this.coolFitMotion(p, dt, ev);
     const fit = COOL_FIT[this.outfit] ?? COOL_FIT.classic;
-    const robe = this.outfit === 'robe';
 
     const back = this.back.clear();
     const body = this.body.clear();
@@ -727,30 +657,24 @@ export class CharacterView extends Container {
     const hairCol = C(COOL.main);
     if (this.outfit !== 'classic') this.coolFit('back', g, C, p, legs);
     // back arm
-    const sleeveBack = C(fit.sleeveBack ?? mix(fit.sleeve, 0x000000, 0.2));
     if (hips) {
       hipsBack(g, C, fit.sleeveBack ?? mix(fit.sleeve, 0x000000, 0.2));
-      if (robe) this.robeSleeve(g, -8, -6.5, -4.6, -2.8, sleeveBack);
     } else {
       const hb = air ? { x: -8, y: p.vy < 0 ? -6 : -14 } : { x: -3 - swing, y: -0.5 };
       limb(g, -3.5, -10.5, hb.x, hb.y, C(fit.sleeveBack ?? mix(fit.sleeve, 0x000000, 0.25)), 3.2);
       g.circle(hb.x, hb.y, 2).fill(C(mix(COOL.light, 0x000000, 0.2)));
-      if (robe) this.robeSleeve(g, (-3.5 + hb.x) / 2, (-10.5 + hb.y) / 2, hb.x, hb.y, sleeveBack);
     }
     // torso: slim, flowing hourglass
     g.roundShape([{ x: -4.8, y: 0 }, { x: 4.8, y: 0 }, { x: 2.6, y: -6.5 }, { x: 4, y: -12 }, { x: -4, y: -12 }, { x: -2.6, y: -6.5 }], 2).fill(C(fit.top));
     if (fit.shine) g.poly([0.5, -1, 3.5, -1, 1.8, -6.5, 3, -11, 0.5, -11]).fill({ color: C(COOL.light), alpha: 0.55 });
     if (this.outfit !== 'classic') this.coolFit('front', g, C, p, legs);
     // front arm
-    const sleeve = C(mix(fit.sleeve, COOL.light, 0.45));
     if (hips) {
       hipsFront(g, C, mix(fit.sleeve, COOL.light, 0.45));
-      if (robe) this.robeSleeve(g, 8.6, -6.6, 5, -2.8, sleeve);
     } else {
       const hf = air ? { x: 8, y: p.vy < 0 ? -6 : -15 } : { x: 3 + swing, y: -0.5 };
       limb(g, 3.8, -10.5, hf.x, hf.y, C(fit.sleeve), 3.2);
       g.circle(hf.x, hf.y, 2.1).fill(C(COOL.light));
-      if (robe) this.robeSleeve(g, (3.8 + hf.x) / 2, (-10.5 + hf.y) / 2, hf.x, hf.y, C(fit.sleeve));
     }
 
     this.head.position.set(0.5, -23.5);

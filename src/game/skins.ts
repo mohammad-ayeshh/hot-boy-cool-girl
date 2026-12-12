@@ -14,7 +14,7 @@ export const ALL_SKINS_PRICE = '1 JD'; // shown until the store tells us the loc
 
 /** The names on the Skins screen. */
 export const HAIR_NAMES: Record<Elem, Record<string, string>> = {
-  fire: { classic: 'Flame crown', swept: 'Swept back', short: 'Short flames', curly: 'Curly', braid: 'Flame braid' },
+  fire: { classic: 'Flame crown', swept: 'Swept back', curly: 'Curly', braid: 'Flame braid' },
   water: { classic: 'Side sweep', ponytail: 'High ponytail', twintails: 'Twin tails', curly: 'Curly', straight: 'Long straight' },
 };
 

@@ -426,7 +426,7 @@ sheet in dev at `skins-preview.html`, picture `docs/skins/hairstyles.jpg`. **Pic
 | Hot Boy | Cool Girl |
 |---|---|
 | Swept back: every flame lies back, as if running into the wind | High ponytail: tied high, sticks out behind her |
-| Short flames: short, neat little flames close to his head | Twin tails: one lifts behind her, one hangs down, each with a tie |
+| ~~Short flames~~ (removed by the owner 2026-12-12: too close to the Flame braid) | Twin tails: one lifts behind her, one hangs down, each with a tie |
 | Curly: round fire curls, small flames on the top ones (brought back by the owner 2026-12-12 to judge in a level) | Curly: big water curls down to her shoulders |
 | Flame braid: one long braid of flame beads from the back of his head, a flame at its end | Long straight (kept by the owner 2026-12-12): a full, heavy sheet down her back with straight-cut bangs |
 
@@ -435,13 +435,12 @@ should match his character"). Hers is a slow wave that follows her; his is quick
 snap back (about a quarter of a second), bounces on his footsteps, and crackle:
 - **Swept back, "jet flames":** short and lifted when he stands, long and flat like a jet when he runs (the faster, the
   longer), with a fast buzz at the tips; when he stops they snap forward once and back.
-- **Short flames, "popcorn":** the little flames pop up one at a time like a crackling campfire, faster when he's excited.
 - **Curly, "springy curls":** the curls bounce on every step and widen a little as they land; sparks pop off the top while he runs.
 - **Flame braid:** a stiff whip: it lags behind when he starts, snaps back when he stops, flies up when he falls,
   and settles fast; the beads ripple at speed and the flame at its end flickers. (Added 2026-12-12 so he has as many
   styles as her.)
 - **All of them:** the flames stretch up when he jumps and squash, then spring back, when he lands. The normal crown keeps
-  only its own flicker. Try it on one device in the Feel Lab: `?lab=1-3&hot=curly` (or `swept`, `short`, `braid`).
+  only its own flicker. Try it on one device in the Feel Lab: `?lab=1-3&hot=curly` (or `swept`, `braid`).
 Picture of the motion in a real level: `docs/skins/hot-hair-motion.jpg`, `docs/skins/hot-braid-in-level.jpg`.
 
 **Her hair skins move like water** (asked by the owner 2026-12-12: "do the same for the girl"): soft, slow springs that
@@ -473,17 +472,29 @@ dress, with shoes as part of it) are the next set, later.
 - **Real money only in the Google Play app** (store billing, 12.6). On the website and iPhone the buy button isn't
   shown; skins are earned with gems. The button also stays hidden until the `all_skins` product exists in Play Console.
 
-**The Skins screen:** a 👕 Skins button on the main screen and on the level map. It shows your gem total (found, spent,
+**The Skins screen:** a 👕 Skins button on the main screen and on the "Who plays who?" screen in a room. It shows your gem total (found, spent,
 left), then Hot Boy's and Cool Girl's hairstyles as cards with their picture. Each card: **Wearing** / **Wear** (owned),
 or **Unlock · 100 💎** (greyed out with "need N more 💎" when you don't have enough). At the bottom, **Get all skins ·
 1 JD** (Play app only). You pick one hairstyle for each character; whichever one you play wears it. The main screen
-shows your picks.
+shows your picks. **Tap any card to try it on** (asked by the owner 2026-12-12): the big character behind the panel puts
+it on with a little hop; a locked one is only shown until you leave the screen, one you own is worn at once.
 
 **Your friend sees your skins:** your picks travel with the room's hello message and again whenever you change them
 (message `skin`). If you play Hot Boy, the room sees your Hot Boy hair; your friend's Cool Girl wears theirs. An older
 game that doesn't know skins just shows the normal look (nothing breaks).
 
-**Next set: outfits** (jacket or dress, shoes as part of the outfit): a helper draws ideas for the owner to pick.
+**Second set: outfits** (`CharacterView.outfit`, preview `outfits-preview.html`, pictures `docs/skins/outfits-hot.jpg`,
+`outfits-cool.jpg`). A helper drew five per character; **picked by the owner 2026-12-12:**
+
+| Hot Boy | Cool Girl |
+|---|---|
+| Hoodie: deep red-orange with a flame print, the hood hops on every step, strings fly back | Dress: flared skirt, white sash and bow; the skirt sways and floats up when she falls |
+| Sports jersey: sleeveless red jersey with a big "1", shorts, socks and sneakers; the back hem flicks | Raincoat: belted, glossy, to her shins, light rain boots; the tails sway behind her |
+| Leather jacket, redrawn **blackish** (owner's ask): dark charcoal leather over a yellow tee, silver studs and zip, a stiff back hem that kicks out when he runs | Hoodie: long sky-blue hoodie with a water-drop print, leggings, white sneakers |
+| | Sailor top: dark sailor collar that floats behind her, neckerchief, pleated skirt |
+
+Rejected: his Explorer and Temple armor, her Water robe. Not built yet: outfits on the Skins screen (same rules as hair:
+100 💎 each, part of "all skins") and sending them to your friend. The leather jacket's new look waits for the owner's yes.
 
 
 **ON HOLD: the game is free for now (owner's decision 2026-12-05).** The owner doesn't think selling is a good idea
@@ -1947,3 +1958,4 @@ We'll go through these in order and fill in a section for each.
 | 2026-12-12 | **Best-time records proposed (13.10):** the owner asked for a best time per level with the holder's name. Agreed so far: the holder is the pair, one name per phone (blank = Anonymous), English letters and numbers only, a bad-word filter, times accepted as sent (no robot limit), both phones must report the same run, sends limited per level (not per phone), records on the free stats Worker (L2 holds; 12.5 updated). The owner said yes and it was built the same day and tested locally (two tabs as two phones, the server's rules by hand). |
 | 2026-12-12 | **Skins (12.7):** the owner felt gems are meaningless and proposed skins (100 gems each, or bought with real money). Started with **hairstyles**: Claude drew options with the game's own figures, the owner picked **Hot Boy: Swept back, Short flames, Curly (brought back after first saying no); Cool Girl: High ponytail, Twin tails, Curly** (rejected: mohawk, wild spikes, quiff, top knot, her short bob). How skins are earned and sold is proposed, not decided; this softens 12.5 "no coins, shop" (looks only, never ads). |
 | 2026-12-12 | **Skins earned and sold (12.7):** both ways: 100 💎 unlocks one skin (each gem counts once, ever; official levels only; old 2+ star levels count) or one 1 JD purchase unlocks every skin (Play app only). A 👕 Skins screen; your friend sees your skins. Outfits are the next set. |
+| 2026-12-12 | **Skins screen and outfits (12.7):** tap a card to try a skin on the big character. Short flames removed (too close to the Flame braid). Outfits picked: Hot Boy Hoodie, Sports jersey, and the Leather jacket redrawn blackish; Cool Girl Dress, Raincoat, Hoodie, Sailor top. Rejected: Explorer, Temple armor, Water robe. |

@@ -6,8 +6,8 @@ import { CharacterView, COOL_OUTFITS, HOT_OUTFITS, type Outfit, type Pose } from
 import type { Elem } from '../game/level';
 
 const NAMES: Record<string, string> = {
-  classic: 'Today', hoodie: 'Hoodie', jacket: 'Leather jacket', jersey: 'Sports jersey', explorer: 'Explorer', armor: 'Temple armor',
-  dress: 'Dress', raincoat: 'Raincoat', sailor: 'Sailor top', robe: 'Water robe',
+  classic: 'Today', hoodie: 'Hoodie', jacket: 'Leather jacket', jersey: 'Sports jersey',
+  dress: 'Dress', raincoat: 'Raincoat', sailor: 'Sailor top',
 };
 type Act = 'stand' | 'run' | 'fall';
 const COL = 240, ROW = 520;

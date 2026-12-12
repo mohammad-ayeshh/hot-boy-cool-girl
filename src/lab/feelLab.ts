@@ -26,7 +26,7 @@ export async function startFeelLab(): Promise<void> {
   const room = which === 'vault' ? vaultLevel() : which === 'crumble' ? crumbleLevel() : which === 'timer' ? timerLevel() : which === 'tide' ? tideLevel() : official?.rows ? levelData(official, randomCode()) : labLevel();
   const stage = new Stage(app, settings, room, { sandbox: true });
   stage.setLocal({ fire: true, water: true });
-  // &hot=swept|short|curly: try his hairstyle skins in the room (12.7)
+  // &hot=swept|curly|braid: try his hairstyle skins in the room (12.7)
   const hot = new URLSearchParams(location.search).get('hot');
   if (hot && (HOT_HAIRS as readonly string[]).includes(hot)) stage.setHair('fire', hot as HairStyle);
   const cool = new URLSearchParams(location.search).get('cool'); // &cool=ponytail|twintails|curly: hers

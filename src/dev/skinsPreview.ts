@@ -4,7 +4,7 @@ import { CharacterView, COOL_HAIRS, HOT_HAIRS, type HairStyle, type Pose } from 
 import type { Elem } from '../game/level';
 
 const NAMES: Record<string, string> = {
-  classic: 'Today', swept: 'Swept back', short: 'Short flames', curly: 'Curly', braid: 'Flame braid',
+  classic: 'Today', swept: 'Swept back', curly: 'Curly', braid: 'Flame braid',
   ponytail: 'High ponytail', twintails: 'Twin tails', straight: 'Long straight',
 };
 const COL = 180, W = COL * 5 + 40;
