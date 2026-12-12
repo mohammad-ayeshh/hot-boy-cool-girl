@@ -82,6 +82,43 @@ const HOT = { core: 0xfff0c2, light: 0xffb02e, main: 0xff6a1a, dark: 0xb8320c, i
 const COOL = { core: 0xe4faff, light: 0x7adfff, main: 0x1fa3ff, dark: 0x0b57c9, ink: 0x06244f };
 const SHADES = 0x0a1211;
 
+/** Outfit skins (looks only, 12.7): drafts for the owner to pick from. 'classic' = the normal look.
+ *  His stay fire-colored and angular, hers water-colored and flowing; the headband, sunglasses and hitbox never change. */
+export const HOT_OUTFITS = ['classic', 'hoodie', 'jacket', 'jersey', 'explorer', 'armor'] as const;
+export const COOL_OUTFITS = ['classic', 'dress', 'raincoat', 'hoodie', 'sailor', 'robe'] as const;
+export type Outfit = (typeof HOT_OUTFITS)[number] | (typeof COOL_OUTFITS)[number];
+
+/** An outfit's base colors: torso, sleeves, legs, and optionally shoes (with boots up the shin, in px) and shorts;
+ *  shine = the light highlight down the front of the torso, as on the normal look. */
+interface Fit {
+  top: number; sleeve: number; legs: number; shoe?: number; boot?: number; shorts?: number; shine?: boolean;
+  /** her far arm's sleeve, where a darker sleeve would turn gray */
+  sleeveBack?: number;
+}
+const LEATHER = mix(HOT.dark, HOT.ink, 0.3);
+const HOT_SKIN = mix(HOT.light, HOT.main, 0.2);
+const PLATE = mix(HOT.light, HOT.main, 0.45);
+const HOODIE = mix(HOT.main, HOT.dark, 0.45);
+const EDGE = mix(HOT.dark, HOT.ink, 0.5); // the armor plates' dark rims
+const HOT_FIT: Record<string, Fit> = {
+  classic: { top: HOT.main, sleeve: HOT.main, legs: HOT.dark, shine: true },
+  hoodie: { top: HOODIE, sleeve: HOODIE, legs: mix(HOT.dark, HOT.ink, 0.5), shoe: HOT.core },
+  jacket: { top: LEATHER, sleeve: LEATHER, legs: mix(HOT.dark, HOT.ink, 0.15), shoe: HOT.ink, boot: 3 },
+  jersey: { top: mix(HOT.main, HOT.dark, 0.2), sleeve: HOT_SKIN, legs: HOT_SKIN, shoe: HOT.core, boot: 2.5, shorts: mix(HOT.dark, HOT.ink, 0.25) },
+  explorer: { top: mix(HOT.dark, HOT.ink, 0.3), sleeve: mix(HOT.light, HOT.main, 0.4), legs: mix(HOT.main, HOT.dark, 0.55), shoe: mix(HOT.ink, HOT.dark, 0.3), boot: 4.5 },
+  armor: { top: EDGE, sleeve: mix(HOT.dark, HOT.ink, 0.3), legs: mix(HOT.dark, HOT.ink, 0.3), shoe: PLATE, boot: 5.5 },
+};
+const COAT = mix(COOL.main, COOL.dark, 0.25);
+const SAILOR = mix(COOL.core, COOL.light, 0.35);
+const COOL_FIT: Record<string, Fit> = {
+  classic: { top: COOL.main, sleeve: COOL.main, legs: COOL.dark, shine: true },
+  dress: { top: COOL.main, sleeve: COOL.main, legs: COOL.dark, shoe: COOL.ink, shine: true },
+  raincoat: { top: COAT, sleeve: COAT, legs: COOL.dark, shoe: COOL.light, boot: 5 },
+  hoodie: { top: mix(COOL.light, COOL.main, 0.4), sleeve: mix(COOL.light, COOL.main, 0.55), legs: mix(COOL.dark, COOL.ink, 0.2), shoe: COOL.core },
+  sailor: { top: SAILOR, sleeve: SAILOR, sleeveBack: mix(SAILOR, COOL.main, 0.45), legs: mix(COOL.light, COOL.main, 0.3), shoe: COOL.ink, boot: 3.5 },
+  robe: { top: COOL.main, sleeve: mix(COOL.main, COOL.light, 0.2), legs: COOL.dark, shoe: COOL.ink },
+};
+
 /** A stiff, quick spring (his hair skins): it overshoots once or twice and settles in a fraction of a second. */
 interface Spring { y: number; v: number }
 function spring(sp: Spring, target: number, k: number, zeta: number, dt: number): void {
@@ -104,6 +141,8 @@ export class CharacterView extends Container {
   trailHair = false;
   /** Which hairstyle skin to draw (see HOT_HAIRS / COOL_HAIRS). */
   hair: HairStyle = 'classic';
+  /** Which outfit skin to draw (see HOT_OUTFITS / COOL_OUTFITS). */
+  outfit: Outfit = 'classic';
 
   private readonly back = new Graphics();
   private readonly body = new Graphics();
@@ -133,6 +172,15 @@ export class CharacterView extends Container {
   /** her curls lift when she falls and sink softly when she lands */
   private readonly drift: Spring = { y: 0, v: 0 };
   private dripAcc = 0;
+  // Outfits move like their wearer too: his cloth and plates snap and jolt, hers sways and floats.
+  /** a jolt on every step and landing (his hood, bag, plates) */
+  private readonly kick: Spring = { y: 0, v: 0 };
+  /** how far his loose cloth streams back: stiff, it overshoots and snaps */
+  private readonly flap: Spring = { y: 0, v: 0 };
+  /** how far her skirt, coat or sash trails behind: soft and slow */
+  private readonly swish: Spring = { y: 0, v: 0 };
+  /** her hem floats up when she falls and settles slowly when she lands */
+  private readonly lift: Spring = { y: 0, v: 0 };
 
   constructor(readonly elem: Elem) {
     super();
@@ -171,13 +219,24 @@ export class CharacterView extends Container {
     const run = a && p.grounded && p.speed > 0.05;
     const ph = p.runPhase;
     const hipY = -13 + (run ? -Math.abs(Math.sin(ph)) * 2.2 : a ? Math.sin(p.time * 3) * 0.4 : 0); // bouncy
+    // the skins' motion (the normal look keeps its own flicker only)
+    const dt = this.lastT < 0 ? 0 : Math.min(0.05, Math.max(0, p.time - this.lastT));
+    this.lastT = p.time;
+    const moving = a && this.hair !== 'classic';
+    const dressed = a && this.outfit !== 'classic';
+    if (moving || dressed) {
+      const ev = this.steps(p, run);
+      if (moving) this.hotHairMotion(p, dt, ev);
+      if (dressed) this.hotFitMotion(p, dt, ev);
+    }
+    const fit = HOT_FIT[this.outfit] ?? HOT_FIT.classic;
 
     // Legs (back leg first, darker)
     const back = this.back.clear();
     const body = this.body.clear();
     const legs = legPoses(p, run, ph, 7, 4.5, 'hot');
-    drawLeg(back, -2, hipY, legs[1], C(mix(HOT.dark, 0x000000, 0.25)), 4.5);
-    drawLeg(body, 2, hipY, legs[0], C(HOT.dark), 4.5);
+    drawLeg(back, -2, hipY, legs[1], C(mix(fit.legs, 0x000000, 0.25)), 4.5, legWear(fit, C, 0.25));
+    drawLeg(body, 2, hipY, legs[0], C(fit.legs), 4.5, legWear(fit, C, 0));
 
     // Upper body leans forward with speed: he's always in a hurry.
     this.upper.position.set(0, hipY);
@@ -185,20 +244,23 @@ export class CharacterView extends Container {
     const g = this.upperG.clear();
     const swing = run ? Math.sin(ph) * 7 : 0;
     const air = !p.grounded && a;
+    if (this.outfit !== 'classic') this.hotFit('back', g, C, p, run);
     // back arm
     const backHand = air ? { x: -7, y: p.vy < 0 ? -20 : -17 } : idleHot(p, -1) ?? { x: -4 - swing * 0.7, y: -1 + Math.abs(swing) * 0.15 };
-    limb(g, -4, -10, backHand.x, backHand.y, C(mix(HOT.main, 0x000000, 0.25)), 4);
+    limb(g, -4, -10, backHand.x, backHand.y, C(mix(fit.sleeve, 0x000000, 0.25)), 4);
     g.circle(backHand.x, backHand.y, 2.6).fill(C(mix(HOT.light, 0x000000, 0.2)));
     // torso: broad shoulders, narrow hips (triangle = sharp shape language)
-    g.roundShape([{ x: -3.5, y: 0 }, { x: 3.5, y: 0 }, { x: 8, y: -12 }, { x: -7, y: -12.5 }], 2.2).fill(C(HOT.main));
-    g.poly([1, -2, 4, -2, 6.5, -11, 1, -11.5]).fill({ color: C(HOT.light), alpha: 0.65 });
+    g.roundShape([{ x: -3.5, y: 0 }, { x: 3.5, y: 0 }, { x: 8, y: -12 }, { x: -7, y: -12.5 }], 2.2).fill(C(fit.top));
+    if (fit.shine) g.poly([1, -2, 4, -2, 6.5, -11, 1, -11.5]).fill({ color: C(HOT.light), alpha: 0.65 });
+    if (this.outfit !== 'classic') this.hotFit('front', g, C, p, run);
     // front arm
     const ign = a ? p.ignite ?? 0 : 0;
     const ignPump = ign > 0.05 && p.grounded && !run; // standing still he pumps his fist; walking or jumping only the flame shows
     const pump = p.victory >= 0 ? Math.abs(Math.sin(p.victory * 8)) : ignPump ? Math.abs(Math.sin(p.time * 9)) * ign : 0; // fist pump
     const frontHand = p.victory >= 0 ? { x: 7, y: -22 - pump * 4 } : ignPump ? { x: 16.5, y: -19 - pump * 3 } : air ? { x: 9, y: p.vy < 0 ? -22 : -18 } : idleHot(p, 1) ?? { x: 4 + swing, y: -1 + Math.abs(swing) * 0.15 };
-    limb(g, 5, -10.5, frontHand.x, frontHand.y, C(HOT.main), 4);
+    limb(g, 5, -10.5, frontHand.x, frontHand.y, C(fit.sleeve), 4);
     g.circle(frontHand.x, frontHand.y, 2.8).fill(C(HOT.light));
+    if (this.outfit !== 'classic') this.hotFit('top', g, C, p, run);
 
     // Head
     this.head.position.set(2.5, -22.5);
@@ -223,11 +285,6 @@ export class CharacterView extends Container {
       return i % 2 === 0 ? v * flame * sputter * flick : -4 + (v + 4) * flame * sputter * flick; // grows from the head's middle
     });
     const style = HOT_FLAMES[this.hair === 'braid' ? 'short' : this.hair]; // the braid sits under short flames
-    // the skins' motion (the normal crown keeps its own flicker only)
-    const dt = this.lastT < 0 ? 0 : Math.min(0.05, Math.max(0, p.time - this.lastT));
-    this.lastT = p.time;
-    const moving = a && this.hair !== 'classic';
-    if (moving) this.hotHairMotion(p, run, dt);
     const S = 1 + this.hop.y; // stretched up when jumping, squashed when landing
     const squash = (x: number, y: number): [number, number] => moving ? [x * (1 - this.hop.y * 0.35), -4 + (y + 4) * S] : [x, y];
     const shaped = (pts: number[], tips: boolean): number[] => {
@@ -336,18 +393,13 @@ export class CharacterView extends Container {
   }
 
   /** Steps his hair skins' springs and sparks (12.7): quick and snappy like fire, never a slow wave like hers. */
-  private hotHairMotion(p: Pose, run: boolean, dt: number): void {
-    if (!this.wasGrounded && p.grounded) { // landing: squash, then spring back
-      const hit = Math.min(1, 0.35 + this.airVy / 18);
+  private hotHairMotion(p: Pose, dt: number, ev: Steps): void {
+    if (ev.landed) { // landing: squash, then spring back
+      const hit = Math.min(1, 0.35 + ev.airVy / 18);
       this.hop.v -= 7 * hit;
       this.boing.v += 6 * hit;
     }
-    if (p.grounded) this.airVy = 0;
-    else this.airVy = Math.max(this.airVy, p.vy);
-    this.wasGrounded = p.grounded;
-    const idx = Math.floor(p.runPhase / Math.PI);
-    if (run && idx !== this.stepIdx) this.boing.v += 3.2; // a boing on every footstep
-    this.stepIdx = idx;
+    if (ev.step) this.boing.v += 3.2; // a boing on every footstep
     spring(this.hop, p.grounded ? 0 : p.vy < 0 ? 0.22 : 0.1, 500, 0.3, dt);
     spring(this.jet, 0.75 + 0.65 * (p.grounded || p.speed > 0.3 ? p.speed : 0.3), 320, 0.3, dt);
     spring(this.boing, 0, 600, 0.22, dt);
@@ -368,11 +420,8 @@ export class CharacterView extends Container {
   }
 
   /** Steps her hair skins' soft springs and drops (12.7): slow, smooth and floating, the opposite of his. */
-  private coolHairMotion(p: Pose, ang: number, dt: number): void {
-    if (!this.wasGrounded && p.grounded) this.drift.v += 2 + Math.min(10, this.airVy) * 0.5; // a soft landing
-    if (p.grounded) this.airVy = 0;
-    else this.airVy = Math.max(this.airVy, p.vy);
-    this.wasGrounded = p.grounded;
+  private coolHairMotion(p: Pose, ang: number, dt: number, ev: Steps): void {
+    if (ev.landed) this.drift.v += 2 + Math.min(10, ev.airVy) * 0.5; // a soft landing
     spring(this.sway, ang, 40, 0.45, dt); // lags behind, swings past and settles slowly
     spring(this.drift, p.grounded ? 0 : p.vy > 0 ? -2.5 : 1.2, 45, 0.5, dt);
     for (const d of this.sparks) { d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 160 * dt; d.life -= dt; }
@@ -389,6 +438,262 @@ export class CharacterView extends Container {
     }
   }
 
+  /** This frame's landing and footstep, shared by the hair and outfit motion. */
+  private steps(p: Pose, run: boolean): Steps {
+    const landed = !this.wasGrounded && p.grounded, airVy = this.airVy;
+    if (p.grounded) this.airVy = 0;
+    else this.airVy = Math.max(this.airVy, p.vy);
+    this.wasGrounded = p.grounded;
+    const idx = Math.floor(p.runPhase / Math.PI);
+    const step = run && idx !== this.stepIdx;
+    this.stepIdx = idx;
+    return { landed, airVy, step };
+  }
+
+  // ------------------------------------------------------------------ outfits (12.7)
+  /** Steps his outfit's springs: a jolt on every step and landing, cloth that snaps back like his hair skins. */
+  private hotFitMotion(p: Pose, dt: number, ev: Steps): void {
+    if (ev.landed) this.kick.v -= 5 * Math.min(1, 0.35 + ev.airVy / 18); // thrown down on landing, then up
+    if (ev.step) this.kick.v += 2.5;
+    spring(this.kick, 0, 600, 0.22, dt);
+    spring(this.flap, p.speed * 0.9 + (p.grounded ? 0 : p.vy < 0 ? -0.2 : 0.7), 300, 0.3, dt);
+  }
+
+  /** Steps her outfit's springs: slow and soft, the cloth lags, swings past and settles like her hair. */
+  private coolFitMotion(p: Pose, dt: number, ev: Steps): void {
+    if (ev.landed) this.lift.v -= 1 + Math.min(10, ev.airVy) * 0.2;
+    spring(this.swish, p.speed + (p.grounded ? 0 : 0.3), 40, 0.45, dt);
+    spring(this.lift, p.grounded ? 0 : p.vy > 0 ? 1 : -0.2, 45, 0.5, dt);
+  }
+
+  /** His outfit's own pieces, in upper-body space (origin = hips, +x = facing).
+   *  'back' is drawn behind his back arm, 'front' over the torso, 'top' over the front arm. */
+  private hotFit(layer: 'back' | 'front' | 'top', g: Graphics, C: (c: number) => number, p: Pose, run: boolean): void {
+    const fit = HOT_FIT[this.outfit];
+    const a = p.animate;
+    const kb = a ? this.kick.y * 8 : 0; // the jolt, in px (+ = up)
+    const fl = a ? this.flap.y : 0; // loose cloth: 0 hanging, 1 streaming back
+    const buzz = run ? Math.sin(p.time * 38) * 0.08 * p.speed : 0; // a fast flutter at speed
+    const shirtGap = (col: number) => g.poly([-0.6, -0.3, 1.8, -0.3, 4.6, -12, 0.6, -12.4]).fill(C(col)); // the shirt in an open front
+    switch (this.outfit) {
+      case 'hoodie': {
+        // Hoodie: a deep red-orange hoodie with a big flame print, the pointed hood down behind his neck (it hops on
+        // every step), drawstrings that fly back when he runs, dark joggers and bright sneakers.
+        const hood = mix(fit.top, HOT.dark, 0.35);
+        if (layer === 'back') {
+          g.roundShape(pts([-1.5, -11, -9, -9, -13, -12.5, -14.5, -19.5, -8.5, -17, -4, -16.5], 0, -kb), 1.6).fill(C(hood));
+          g.moveTo(-12, -15.5 - kb).quadraticCurveTo(-9, -11 - kb, -3.5, -11.5 - kb).stroke({ width: 1.3, color: C(mix(hood, HOT.ink, 0.55)), cap: 'round' });
+        } else if (layer === 'front') {
+          g.poly([-3.6, 0, 3.6, 0, 4.1, -1.8, -4, -1.8]).fill(C(mix(fit.top, HOT.dark, 0.6))); // the waistband
+          g.poly([-3.4, -3, 2, -3, 2.8, -6, 1.4, -5, 0.8, -9.8, -0.6, -6.2, -2.4, -10.8, -3, -6.2, -4.5, -7.6]).fill(C(HOT.light)); // flame print
+          g.poly([-2.2, -3, 1, -3, 1.2, -4.8, 0.2, -4.2, -0.8, -6.6, -1.7, -4.4]).fill(C(HOT.core));
+          const sw = -fl * 2.5 - buzz * 6 + kb * 0.5;
+          for (const [x0, len] of [[3.4, 5.5], [5.4, 4.5]]) line(g, [x0, -11.8, x0 + sw * 0.4, -11.8 + len * 0.5, x0 + sw, -11.8 + len], C(HOT.core), 1.2);
+        }
+        break;
+      }
+      case 'jacket': {
+        // Leather jacket: dark red leather open over a bright yellow tee, a popped collar, and a stiff back hem that
+        // kicks out when he runs, snaps back when he stops and flies up when he falls.
+        if (layer === 'back') {
+          const ang = 0.12 + fl * 0.95 + buzz, L = 6.5;
+          g.poly([-5.3, -7.5, -4.5 - Math.sin(ang) * L, -3 + Math.cos(ang) * L, -2.4, 0.8]).fill(C(mix(LEATHER, 0x000000, 0.25)));
+          g.poly([-2.5, -12, -7.2, -12.8, -10.8, -16.8, -6.4, -14.8, -4.6, -17.8]).fill(C(mix(LEATHER, HOT.main, 0.25))); // the collar
+        } else if (layer === 'front') {
+          shirtGap(HOT.light);
+          line(g, [1.8, -0.3, 4.6, -12], C(mix(LEATHER, HOT.main, 0.5)), 1); // the jacket's edge
+          line(g, [-2.6, -1.5, -5.6, -11.4], C(HOT.main), 1.2, 0.55); // shine on the leather
+          g.circle(-1.6, -9.6, 0.7).fill(C(HOT.core)).circle(-1, -6.6, 0.7).fill(C(HOT.core)); // studs
+        }
+        break;
+      }
+      case 'jersey': {
+        // Sports jersey: a sleeveless red jersey with a big number 1 (of course), white trim, dark shorts, socks and
+        // bright sneakers; the untucked back hem flicks with every step.
+        if (layer === 'back') {
+          g.poly([-5, -5, -2.6, 0.4, -5.2 - fl * 2.2 - buzz * 10, 1.6 - fl * 1.6 - kb * 0.4]).fill(C(mix(fit.top, 0x000000, 0.2)));
+        } else if (layer === 'front') {
+          line(g, [-2.6, -1.2, -5.4, -11.6], C(HOT.core), 1.3); // side stripe
+          line(g, [3.2, -12.2, 4.8, -10.2, 6.8, -12], C(HOT.core), 1.1); // the neck trim
+          g.poly([-2.6, -8.2, -0.4, -10.2, 1.6, -10.2, 1.6, -3.2, -0.6, -3.2, -0.6, -7.8]).fill(C(HOT.core)); // number 1
+        }
+        break;
+      }
+      case 'explorer': {
+        // Temple explorer: a rust-brown vest with a pocket over a rolled-sleeve shirt, a belt, cargo trousers, tall
+        // boots, and a satchel on a strap that bounces on his hip with every step.
+        const bx = -8.5 - fl * 1.2, by = -4.5 - kb * 1.2;
+        if (layer === 'back') {
+          g.roundRect(bx - 2.8, by - 2.5, 5.6, 5.2, 1.2).fill(C(mix(HOT.dark, HOT.ink, 0.1)));
+          g.roundRect(bx - 2.8, by - 2.5, 5.6, 2.2, 1).fill(C(mix(HOT.dark, HOT.ink, 0.5))); // its flap
+          g.circle(bx, by - 0.3, 0.8).fill(C(HOT.light)); // the buckle
+        } else if (layer === 'front') {
+          shirtGap(fit.sleeve);
+          g.roundRect(-3.6, -9.8, 3.6, 3, 0.6).fill(C(mix(fit.top, HOT.main, 0.3))); // vest pocket
+          line(g, [6.6, -11.6, 1.5, -6.5, bx + 2, by - 1.5], C(BAND), 1.6); // the satchel strap, across his chest
+          g.poly([-3.9, -2.6, 4.2, -2.6, 3.6, 0, -3.6, 0]).fill(C(HOT.ink)); // belt
+          g.rect(1.4, -2.5, 1.9, 2.3).fill(C(HOT.light)); // buckle
+        }
+        break;
+      }
+      case 'armor': {
+        // Temple guardian armor: a golden-orange chest plate with a flame mark, spiky shoulder plates that jolt on every
+        // step, plates at the hips that swing stiffly back when he runs, and plated boots.
+        if (layer === 'back') {
+          g.poly(shift([-2.5, -13, -6, -16.5, -7.5, -13.8, -13, -15.5, -9.5, -10, -4, -9.5], 0, -kb)).fill(C(mix(PLATE, 0x000000, 0.3)))
+            .stroke({ width: 0.8, color: C(EDGE), join: 'round' });
+        } else if (layer === 'front') {
+          for (let i = 0; i < 3; i++) { // hip plates
+            const x = -2.4 + i * 2.6, sw = (fl * 1.8 + buzz * 5) * (1 + i * 0.15), j = kb * 0.4 * (i % 2 ? 1 : -1);
+            g.poly([x - 1.5, -1.8, x + 1.5, -1.8, x + 1.1 - sw, 4.2 - j, x - 1.1 - sw, 4.2 - j]).fill(C(i % 2 ? PLATE : mix(PLATE, HOT.main, 0.45)))
+              .stroke({ width: 0.7, color: C(EDGE), join: 'round' });
+          }
+          g.roundShape(pts([-2.6, -2.4, 3.3, -2.4, 7.4, -11.7, -6, -12.2]), 1.5).fill(C(PLATE)).stroke({ width: 0.8, color: C(EDGE) }); // chest plate
+          line(g, [-4.8, -11, 6, -10.6], C(HOT.core), 1, 0.8);
+          g.poly([-1.8, -4, 1, -4, 1.2, -7, 0.2, -6.1, -0.2, -9.6, -1, -6.3, -2, -7.3]).fill(C(HOT.main)); // flame mark
+        } else {
+          g.poly(shift([1.5, -12, 8.5, -13.4, 14.2, -15, 11.6, -10.2, 10.4, -6.8, 4, -7.6], 0, -kb)).fill(C(PLATE))
+            .stroke({ width: 0.8, color: C(EDGE), join: 'round' });
+          line(g, shift([3.5, -9.6, 10.6, -10.6], 0, -kb), C(HOT.main), 1.1);
+        }
+        break;
+      }
+    }
+  }
+
+  /** Her outfit's own pieces, in upper-body space (origin = hips, +x = facing).
+   *  'back' is drawn behind her back arm, 'front' over the torso (under the front arm). */
+  private coolFit(layer: 'back' | 'front', g: Graphics, C: (c: number) => number, p: Pose, legs: [Foot, Foot]): void {
+    const fit = COOL_FIT[this.outfit];
+    const a = p.animate;
+    const sw = a ? this.swish.y : 0; // 0 hanging, 1 trailing behind her
+    const lf = a ? this.lift.y : 0; // 1 = the hem floats up (falling)
+    const fwd = Math.max(legs[0].x, legs[1].x), bwd = Math.min(legs[0].x, legs[1].x); // her feet: a long hem makes room for them
+    /** A hem from the front (xf, yf) to the back (xb, yb): slow waves run back along it like water. */
+    const hem = (xf: number, yf: number, xb: number, yb: number, n: number, amp: number): number[] => {
+      const out: number[] = [];
+      for (let i = 0; i <= n; i++) {
+        const u = i / n;
+        out.push(xf + (xb - xf) * u, yf + (yb - yf) * u + (a ? Math.sin(p.time * 3 - u * 7) * amp * Math.sin(u * Math.PI + 0.4) : 0));
+      }
+      return out;
+    };
+    /** Long ribbon ends from (x, y), trailing back and floating up like water. */
+    const ribbon = (x: number, y: number, n: number, seg: number, w: number, col: number, phase: number) => {
+      const out = [x, y];
+      for (let k = 1; k <= n; k++) {
+        const ang = 0.3 + sw * 0.9 + lf * 0.9 + (a ? Math.sin(p.time * 2.5 - k * 0.9 + phase) * (0.12 + sw * 0.18) : 0);
+        x -= Math.sin(ang) * seg; y += Math.cos(ang) * seg;
+        out.push(x, y);
+      }
+      line(g, out, C(col), w);
+    };
+    switch (this.outfit) {
+      case 'dress': {
+        // Dress: a knee-length dress with a flared skirt, a white sash and a bow at the back; the skirt sways softly,
+        // trails behind her when she runs and floats up when she falls.
+        if (layer === 'back') {
+          ribbon(-3, -6.4, 3, 2.2, 1.3, COOL.core, 0);
+          ribbon(-3, -6.4, 3, 1.9, 1.3, COOL.core, 1.4);
+          g.poly([-3, -6.4, -5.6, -8.4, -5.6, -4.6]).fill(C(COOL.core)); // the bow
+        } else {
+          const skirt = mix(COOL.main, COOL.light, 0.2);
+          const yf = 7.5 - lf * 2.5, yb = 7 - lf * 4 - sw * 1.2;
+          const h = hem(Math.max(6.2, fwd * 0.5 + 3.5) - sw * 1.2, yf, Math.min(-6.8, bwd * 0.5 - 3.5) - sw * 3.5 - lf, yb, 6, 0.7);
+          g.poly([2.9, -6.6, ...h, -2.9, -6.6]).fill(C(skirt));
+          line(g, [0.8, -5.5, h[4], h[5] - 0.8], C(mix(skirt, COOL.dark, 0.3)), 0.9, 0.8); // folds
+          line(g, [-1.4, -5.5, h[8], h[9] - 0.8], C(mix(skirt, COOL.dark, 0.3)), 0.9, 0.8);
+          line(g, h, C(COOL.core), 1.2, 0.85); // hem trim
+          g.rect(-3.1, -7.5, 6.2, 1.7).fill(C(COOL.core)); // the sash
+        }
+        break;
+      }
+      case 'raincoat': {
+        // Raincoat: a shiny belted coat down to her shins with buttons, the hood down on her back and glossy light
+        // rain boots; the coat tails sway slowly behind her and float up when she falls.
+        if (layer === 'back') {
+          g.roundShape(pts([-1, -11.8, -6.5, -9.5, -9.4, -13, -7.6, -17, -3, -16], -sw * 0.6, -lf * 1.2), 2.8).fill(C(mix(COAT, COOL.dark, 0.35)));
+          line(g, shift([-8.2, -14.4, -6.4, -11, -2, -11.4], -sw * 0.6, -lf * 1.2), C(COOL.light), 1, 0.8); // the hood's rim
+        } else {
+          const yf = 8.5 - lf * 2, yb = 8 - lf * 3.5 - sw * 1.5;
+          const xf = Math.max(5.6, fwd * 0.6 + 2.5) - sw, xb = Math.min(-6, bwd * 0.6 - 2.5) - sw * 3 - lf;
+          const h = hem(xf, yf, xb, yb, 6, 0.5);
+          g.poly([-4.3, -12.3, 4.3, -12.3, 3, -6.5, ...h, -3, -6.5]).fill(C(COAT));
+          line(g, [3.1, -5.5, xf - 1.3, yf - 0.3], C(COOL.dark), 1); // the front opening
+          line(g, [-2.4, -11, -2.1, -8.6], C(COOL.core), 1, 0.5); // gloss
+          line(g, [-2.7, -4.5, xb * 0.55, yb - 2], C(COOL.core), 1.3, 0.35);
+          g.rect(-3.3, -7.5, 6.6, 1.9).fill(C(COOL.dark)); // belt
+          g.rect(1.1, -7.7, 2.2, 2.3).stroke({ width: 0.8, color: C(COOL.core) }); // buckle
+          for (const [x, y] of [[2.4, -10.4], [3.7, -3], [4.4, 1.2]]) g.circle(x, y, 0.75).fill(C(COOL.core)); // buttons
+          g.poly([0.3, -12.4, 3.8, -12.4, 2.2, -10]).fill(C(COOL.dark)); // collar
+        }
+        break;
+      }
+      case 'hoodie': {
+        // Hoodie: a long, cozy sky-blue hoodie over her hips with a water-drop print, the hood down on her back, a big
+        // front pocket and drawstrings that sway slowly; dark leggings, white sneakers. The hood floats up when she falls.
+        const deep = mix(fit.top, COOL.dark, 0.4);
+        if (layer === 'back') {
+          g.roundShape(pts([-1, -11.8, -7, -9.5, -10, -13.5, -8, -17.5, -3, -16.5], -sw * 0.5, -lf * 1.5), 3).fill(C(deep));
+          line(g, shift([-8.6, -14, -6.5, -10.5, -2, -11.2], -sw * 0.5, -lf * 1.5), C(COOL.core), 1, 0.8); // the hood's rim
+        } else {
+          const hx = 4.9 + sw * 0.3, hy = 2.8 - lf;
+          g.roundShape(pts([-4.4, -12.2, 4.4, -12.2, 3.3, -6.5, hx, hy, -hx - sw * 0.8, hy - sw * 0.6, -3.3, -6.5]), 1.6).fill(C(fit.top));
+          g.poly([hx, hy, -hx - sw * 0.8, hy - sw * 0.6, -4.6 - sw * 0.8, hy - 1.6 - sw * 0.6, 4.6, hy - 1.6]).fill(C(deep)); // the hem band
+          g.roundShape(pts([-2.4, 0.6, 3.6, 0.6, 2.8, -3, -1.6, -3]), 1).fill(C(mix(fit.top, COOL.dark, 0.25))); // pocket
+          g.moveTo(-0.6, -11.4).bezierCurveTo(0.2, -9.6, 1.6, -8.6, 1.3, -7.2).bezierCurveTo(1, -5.8, -2.2, -5.8, -2.4, -7.2)
+            .bezierCurveTo(-2.6, -8.6, -1.2, -9.6, -0.6, -11.4).fill(C(COOL.core)); // water-drop print
+          const s = -sw * 1.8 - lf * 0.5 + (a ? Math.sin(p.time * 2.2) * 0.4 : 0);
+          for (const [x0, len] of [[1.8, 5], [3.4, 4.4]]) line(g, [x0, -12, x0 + s * 0.4, -12 + len * 0.5, x0 + s, -12 + len - lf], C(COOL.core), 1);
+        }
+        break;
+      }
+      case 'sailor': {
+        // Sailor top: a pale top with a big dark sailor collar on her back (it lifts and floats behind her), a
+        // neckerchief, a pleated skirt that sways, and dark shoes.
+        if (layer === 'front') {
+          // the collar lies on her back, over the far arm
+          const ang = 0.45 + sw * 0.55 + lf * 0.7 + (a ? Math.sin(p.time * 2.4) * 0.04 : 0), L = 6.5;
+          const dx = -Math.sin(ang) * L, dy = Math.cos(ang) * L;
+          g.poly([-0.8, -12.6, -4.3, -12.4, -4.3 + dx, -12.4 + dy, -0.8 + dx * 1.15, -12.6 + dy * 1.15]).fill(C(COOL.dark));
+          line(g, [-3.6 + dx * 0.85, -12.4 + dy * 0.85, -1.1 + dx * 0.97, -12.6 + dy * 0.97], C(COOL.core), 0.9); // its stripe
+          const skirt = COOL.dark;
+          const yf = 5.5 - lf * 2, yb = 5 - lf * 3 - sw;
+          const h = hem(Math.max(6.2, fwd * 0.4 + 3) - sw, yf, Math.min(-6.5, bwd * 0.4 - 3) - sw * 2.5 - lf, yb, 4, 0.4);
+          g.poly([3.7, -4, ...h, -3.7, -4]).fill(C(skirt));
+          for (let i = 1; i < 4; i++) line(g, [2.6 - i * 1.6, -3.5, h[i * 2], h[i * 2 + 1] - 0.3], C(mix(skirt, COOL.light, 0.35)), 0.8); // pleats
+          line(g, [-0.6, -12.2, 2.7, -8, 4.1, -12.1], C(COOL.dark), 1.5); // collar front
+          g.poly([1.5, -8.8, 3.9, -8.8, 2.9 - sw * 0.6, -4.8]).fill(C(COOL.main)); // neckerchief
+          g.circle(2.7, -8.6, 1).fill(C(COOL.main));
+        }
+        break;
+      }
+      case 'robe': {
+        // Water robe: a long temple robe to her ankles with a crossed collar, a white sash whose long ends stream
+        // behind her, wide sleeves, and a wave pattern on the hem, which ripples like water as she moves.
+        if (layer === 'back') {
+          ribbon(-2.8, -6.6, 5, 2.4, 1.5, COOL.core, 0);
+          ribbon(-2.8, -6.6, 4, 2.3, 1.2, COOL.light, 1.6);
+        } else {
+          const yf = 12.4 - lf * 2.5, yb = 12 - lf * 4 - sw * 1.2;
+          const h = hem(Math.max(5.5, fwd + 2.6) - sw * 0.8, yf, Math.min(-6.5, bwd - 2.6) - sw * 3 - lf * 1.2, yb, 8, 0.6);
+          g.poly([-4, -12.2, 4, -12.2, 2.7, -6.5, ...h, -2.7, -6.5]).fill(C(COOL.main));
+          line(g, h.map((v, i) => (i % 2 ? v - 2.2 + Math.sin(i * 1.3 + (a ? p.time * 3 : 0)) * 0.5 : v)), C(COOL.light), 1.2, 0.8); // the waves
+          line(g, [-0.8, -12.2, 2.4, -7.2], C(COOL.core), 1.1); // crossed collar
+          line(g, [3.7, -12.1, 1.4, -8.8], C(COOL.core), 1.1);
+          g.rect(-2.9, -7.6, 5.8, 1.9).fill(C(COOL.core)); // sash
+        }
+        break;
+      }
+    }
+  }
+
+  /** The robe's wide sleeve: a bell of cloth hanging under the forearm (elbow → hand), lagging behind like water. */
+  private robeSleeve(g: Graphics, ex: number, ey: number, hx: number, hy: number, col: number): void {
+    const sw = this.swish.y, mx = ex + (hx - ex) * 0.35, my = ey + (hy - ey) * 0.35;
+    g.poly([mx, my, hx, hy, hx - 1 - sw * 1.5, hy + 3.6 - this.lift.y * 2, mx - 1 - sw, my + 2.8]).fill(col);
+  }
+
   // ------------------------------------------------------------------ Cool Girl
   private drawCool(p: Pose): void {
     const w = p.whiten;
@@ -397,12 +702,20 @@ export class CharacterView extends Container {
     const run = a && p.grounded && p.speed > 0.05;
     const ph = p.runPhase;
     const hipY = -14 + (a && !run ? Math.sin(p.time * 2) * 0.35 : 0); // glides: no bounce
+    const dt = this.lastT < 0 ? 0 : Math.min(0.05, Math.max(0, p.time - this.lastT));
+    this.lastT = p.time;
+    const soft = a && this.hair !== 'classic';
+    const dressed = a && this.outfit !== 'classic';
+    const ev = soft || dressed ? this.steps(p, run) : null;
+    if (ev && dressed) this.coolFitMotion(p, dt, ev);
+    const fit = COOL_FIT[this.outfit] ?? COOL_FIT.classic;
+    const robe = this.outfit === 'robe';
 
     const back = this.back.clear();
     const body = this.body.clear();
     const legs = legPoses(p, run, ph, 8, 2, 'cool');
-    drawLeg(back, -1.5, hipY, legs[1], C(mix(COOL.dark, 0x000000, 0.25)), 3.6);
-    drawLeg(body, 1.5, hipY, legs[0], C(COOL.dark), 3.6);
+    drawLeg(back, -1.5, hipY, legs[1], C(mix(fit.legs, 0x000000, 0.25)), 3.6, legWear(fit, C, 0.25));
+    drawLeg(body, 1.5, hipY, legs[0], C(fit.legs), 3.6, legWear(fit, C, 0));
 
     this.upper.position.set(0, hipY);
     this.upper.rotation = a ? p.speed * 0.06 : 0; // stands upright
@@ -412,22 +725,32 @@ export class CharacterView extends Container {
     const hips = (a && p.grounded && !run) || p.victory >= 0; // hands on hips while waiting
     // hair ribbon flows behind her (drawn first so it's behind the body)
     const hairCol = C(COOL.main);
+    if (this.outfit !== 'classic') this.coolFit('back', g, C, p, legs);
     // back arm
-    if (hips) hipsBack(g, C);
-    else {
+    const sleeveBack = C(fit.sleeveBack ?? mix(fit.sleeve, 0x000000, 0.2));
+    if (hips) {
+      hipsBack(g, C, fit.sleeveBack ?? mix(fit.sleeve, 0x000000, 0.2));
+      if (robe) this.robeSleeve(g, -8, -6.5, -4.6, -2.8, sleeveBack);
+    } else {
       const hb = air ? { x: -8, y: p.vy < 0 ? -6 : -14 } : { x: -3 - swing, y: -0.5 };
-      limb(g, -3.5, -10.5, hb.x, hb.y, C(mix(COOL.main, 0x000000, 0.25)), 3.2);
+      limb(g, -3.5, -10.5, hb.x, hb.y, C(fit.sleeveBack ?? mix(fit.sleeve, 0x000000, 0.25)), 3.2);
       g.circle(hb.x, hb.y, 2).fill(C(mix(COOL.light, 0x000000, 0.2)));
+      if (robe) this.robeSleeve(g, (-3.5 + hb.x) / 2, (-10.5 + hb.y) / 2, hb.x, hb.y, sleeveBack);
     }
     // torso: slim, flowing hourglass
-    g.roundShape([{ x: -4.8, y: 0 }, { x: 4.8, y: 0 }, { x: 2.6, y: -6.5 }, { x: 4, y: -12 }, { x: -4, y: -12 }, { x: -2.6, y: -6.5 }], 2).fill(C(COOL.main));
-    g.poly([0.5, -1, 3.5, -1, 1.8, -6.5, 3, -11, 0.5, -11]).fill({ color: C(COOL.light), alpha: 0.55 });
+    g.roundShape([{ x: -4.8, y: 0 }, { x: 4.8, y: 0 }, { x: 2.6, y: -6.5 }, { x: 4, y: -12 }, { x: -4, y: -12 }, { x: -2.6, y: -6.5 }], 2).fill(C(fit.top));
+    if (fit.shine) g.poly([0.5, -1, 3.5, -1, 1.8, -6.5, 3, -11, 0.5, -11]).fill({ color: C(COOL.light), alpha: 0.55 });
+    if (this.outfit !== 'classic') this.coolFit('front', g, C, p, legs);
     // front arm
-    if (hips) hipsFront(g, C);
-    else {
+    const sleeve = C(mix(fit.sleeve, COOL.light, 0.45));
+    if (hips) {
+      hipsFront(g, C, mix(fit.sleeve, COOL.light, 0.45));
+      if (robe) this.robeSleeve(g, 8.6, -6.6, 5, -2.8, sleeve);
+    } else {
       const hf = air ? { x: 8, y: p.vy < 0 ? -6 : -15 } : { x: 3 + swing, y: -0.5 };
-      limb(g, 3.8, -10.5, hf.x, hf.y, C(COOL.main), 3.2);
+      limb(g, 3.8, -10.5, hf.x, hf.y, C(fit.sleeve), 3.2);
       g.circle(hf.x, hf.y, 2.1).fill(C(COOL.light));
+      if (robe) this.robeSleeve(g, (3.8 + hf.x) / 2, (-10.5 + hf.y) / 2, hf.x, hf.y, C(fit.sleeve));
     }
 
     this.head.position.set(0.5, -23.5);
@@ -439,10 +762,7 @@ export class CharacterView extends Container {
     const fv = p.victory >= 0 ? p.victory : a ? p.flip ?? -1 : -1; // the level's end, or a double tap on her (14.4)
     const flip = fv >= 0 ? Math.sin(Math.min(1, fv / 0.45) * Math.PI) * 1.3 : 0; // hair flip
     const ang = 0.35 + flip + (a ? p.speed * 0.95 + (p.grounded ? 0 : p.vy > 0 ? Math.min(1.4, p.vy / 9) : Math.max(-0.3, p.vy / 40)) : 0);
-    const dt = this.lastT < 0 ? 0 : Math.min(0.05, Math.max(0, p.time - this.lastT));
-    this.lastT = p.time;
-    const soft = a && this.hair !== 'classic';
-    if (soft) this.coolHairMotion(p, ang, dt);
+    if (soft && ev) this.coolHairMotion(p, ang, dt, ev);
     const tailAng = soft ? this.sway.y + (run ? Math.sin(ph) * 0.12 : 0) : ang; // the tails swing a little with her steps
     /** One flowing strand from (x0, y0): its outline as [top side, bottom side reversed]. */
     const strand = (x0: number, y0: number, N: number, seg: number, thick0: number, lift: number, phase: number, taper = 0.85): [number[], number[]] => {
@@ -564,16 +884,16 @@ const line = (g: Graphics, pts: number[], color: number, width: number, alpha = 
 };
 
 /** The back arm, behind her body (drawn before the torso): elbow out behind her, hand on her hip. */
-function hipsBack(g: Graphics, C: (c: number) => number): void {
-  line(g, [-3.5, -10.5, -8, -6.5, -4, -2.2], C(ARM_BACK), 3.2);
+function hipsBack(g: Graphics, C: (c: number) => number, arm = ARM_BACK): void {
+  line(g, [-3.5, -10.5, -8, -6.5, -4, -2.2], C(arm), 3.2);
   g.circle(-4, -2.2, 1.9).fill(C(ARM_BACK));
 }
 
 /** The front arm, with a thin dark edge: elbow out in front, hand on her hip. */
-function hipsFront(g: Graphics, C: (c: number) => number): void {
+function hipsFront(g: Graphics, C: (c: number) => number, arm = ARM): void {
   const pts = [3.8, -10.5, 8.6, -6.6, 4.2, -2.2];
   line(g, pts, C(COOL.ink), 4.6, 0.55);
-  line(g, pts, C(ARM), 3.2);
+  line(g, pts, C(arm), 3.2);
   g.circle(4.2, -2.2, 1.9).fill(C(COOL.light));
 }
 
@@ -609,11 +929,45 @@ function legPoses(p: Pose, run: boolean, ph: number, stride: number, liftAmt: nu
   return [{ x: 3.5, y: -tap, knee: 1 }, { x: -3, y: 0, knee: 1 }];
 }
 
-function drawLeg(g: Graphics, hipX: number, hipY: number, f: Foot, color: number, width: number): void {
+/** What an outfit puts on a leg besides its color: shoes, boots (px up the shin) and shorts over the thigh. */
+interface LegWear { shoe: number; boot: number; shorts?: number }
+
+/** The outfit's leg wear with colors ready to draw (darkened by k for the back leg), or nothing for plain legs. */
+function legWear(fit: Fit, C: (c: number) => number, k: number): LegWear | undefined {
+  if (fit.shoe === undefined && fit.shorts === undefined) return undefined;
+  return {
+    shoe: C(mix(fit.shoe ?? fit.legs, 0x000000, k)),
+    boot: fit.boot ?? 0,
+    shorts: fit.shorts === undefined ? undefined : C(mix(fit.shorts, 0x000000, k)),
+  };
+}
+
+function drawLeg(g: Graphics, hipX: number, hipY: number, f: Foot, color: number, width: number, wear?: LegWear): void {
   const kx = (hipX + f.x) / 2 + f.knee;
   const ky = (hipY + f.y) / 2;
   g.moveTo(hipX, hipY).lineTo(kx, ky).lineTo(f.x, f.y - 1).stroke({ width, color, cap: 'round', join: 'round' });
-  g.roundRect(f.x - 2.5, f.y - 2.6, 6, 2.8, 1.4).fill(color); // foot
+  if (wear?.shorts !== undefined) // shorts: a wider band over the top of the thigh
+    g.moveTo(hipX, hipY).lineTo(hipX + (kx - hipX) * 0.6, hipY + (ky - hipY) * 0.6).stroke({ width: width + 2.2, color: wear.shorts, cap: 'butt' });
+  if (wear && wear.boot > 0) { // boots: from the foot up the shin
+    const fy = f.y - 1, d = Math.hypot(kx - f.x, ky - fy) || 1, u = Math.min(1, wear.boot / d);
+    g.moveTo(f.x, fy).lineTo(f.x + (kx - f.x) * u, fy + (ky - fy) * u).stroke({ width: width + 0.8, color: wear.shoe, cap: 'butt' });
+  }
+  g.roundRect(f.x - 2.5, f.y - 2.6, 6, 2.8, 1.4).fill(wear?.shoe ?? color); // foot
+}
+
+/** One landing and footstep report per frame (CharacterView.steps). */
+interface Steps { landed: boolean; airVy: number; step: boolean }
+
+/** [x0, y0, x1, y1, …] moved by (dx, dy). */
+function shift(a: number[], dx: number, dy: number): number[] {
+  return a.map((v, i) => v + (i % 2 ? dy : dx));
+}
+
+/** [x0, y0, x1, y1, …] (moved by dx, dy) as points, for roundShape. */
+function pts(a: number[], dx = 0, dy = 0): { x: number; y: number }[] {
+  const out: { x: number; y: number }[] = [];
+  for (let i = 0; i < a.length; i += 2) out.push({ x: a[i] + dx, y: a[i + 1] + dy });
+  return out;
 }
 
 function limb(g: Graphics, x0: number, y0: number, x1: number, y1: number, color: number, width: number): void {
