@@ -25,8 +25,10 @@ export interface HairStyle {
 export const COOL_HAIR: HairStyle = { count: 13, seg: 3.4, gravity: 220, keep: 0.94, stiffness: 0.05, rest: [0.55, 1] };
 // Her hairstyle skins (12.7): the same slow, floating water physics as her long hair, just shorter.
 export const COOL_PONY: HairStyle = { count: 8, seg: 3.2, gravity: 200, keep: 0.94, stiffness: 0.08, rest: [1, 0.55] };
-export const COOL_TWIN: HairStyle = { count: 8, seg: 3, gravity: 220, keep: 0.94, stiffness: 0.06, rest: [0.45, 1] };
-export const COOL_TWIN_FAR: HairStyle = { count: 7, seg: 3, gravity: 200, keep: 0.94, stiffness: 0.08, rest: [1, 0.45], phase: 1.3 };
+export const COOL_TWIN: HairStyle = { count: 12, seg: 3, gravity: 220, keep: 0.94, stiffness: 0.06, rest: [0.45, 1] };
+export const COOL_TWIN_FAR: HairStyle = { count: 11, seg: 3, gravity: 200, keep: 0.94, stiffness: 0.08, rest: [1, 0.45], phase: 1.3 };
+// Long straight hair: a heavier sheet that hangs more and waves less.
+export const COOL_STRAIGHT: HairStyle = { count: 12, seg: 3.2, gravity: 260, keep: 0.92, stiffness: 0.07, rest: [0.3, 1], wave: [5, 0.5, 0.12, 0.35] };
 // His headband tails: cloth that whips and snaps (fast, short wave), shorter than her hair, one a little lower.
 export const HOT_BAND: HairStyle = { count: 9, seg: 3.3, gravity: 260, keep: 0.88, stiffness: 0.14, rest: [1, 0.3], wave: [13, 1.1, 0.12, 0.75] };
 export const HOT_BAND_LOW: HairStyle = { count: 8, seg: 3.1, gravity: 260, keep: 0.88, stiffness: 0.14, rest: [1, 0.65], wave: [13, 1.1, 0.12, 0.75], phase: 1.3 };

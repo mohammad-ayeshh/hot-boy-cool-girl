@@ -428,6 +428,7 @@ sheet in dev at `skins-preview.html`, picture `docs/skins/hairstyles.jpg`. **Pic
 | Swept back: every flame lies back, as if running into the wind | High ponytail: tied high, sticks out behind her |
 | Short flames: short, neat little flames close to his head | Twin tails: one lifts behind her, one hangs down, each with a tie |
 | Curly: round fire curls, small flames on the top ones (brought back by the owner 2026-12-12 to judge in a level) | Curly: big water curls down to her shoulders |
+| | *Trying (2026-12-12, owner unsure):* Long straight: a full, heavy sheet down her back with straight-cut bangs |
 
 **His hair skins move like fire, not like her water hair** (asked by the owner 2026-12-12: "not floaty and smooth, it
 should match his character"). Hers is a slow wave that follows her; his is quick, stiff springs that overshoot once and
@@ -448,7 +449,9 @@ lag behind, swing past and settle, the same floating feel as her long hair:
   her head and swing a little with her steps.
 - **Curly:** the curls ripple gently like water, lift when she falls and sink softly when she lands, and drops fall
   from them while she runs.
-- Feel Lab: `?lab=1-3&cool=ponytail` (or `twintails`, `curly`; tap Q to control her). Picture: `docs/skins/cool-hair-motion.jpg`.
+- **Twin tails made longer** (owner 2026-12-12). **Long straight** (trying): one wide, heavy chain that hangs more and
+  waves less than her normal hair.
+- Feel Lab: `?lab=1-3&cool=ponytail` (or `twintails`, `curly`, `straight`; tap Q to control her). Picture: `docs/skins/cool-hair-motion.jpg`.
 
 Rejected: Hot Boy flame mohawk, wild spikes, flame quiff, top knot; Cool Girl short bob. Outfits (jacket or
 dress, with shoes as part of it) are the next set, later.

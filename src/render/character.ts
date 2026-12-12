@@ -51,7 +51,7 @@ const BAND = 0x7a1d08;
 
 /** Hairstyle skins, picked by the owner 2026-12-12 (design doc 12.7). 'classic' = the normal look. */
 export const HOT_HAIRS = ['classic', 'swept', 'short', 'curly'] as const;
-export const COOL_HAIRS = ['classic', 'ponytail', 'twintails', 'curly'] as const;
+export const COOL_HAIRS = ['classic', 'ponytail', 'twintails', 'curly', 'straight'] as const;
 export type HairStyle = (typeof HOT_HAIRS)[number] | (typeof COOL_HAIRS)[number];
 
 /** His flame hairstyles (head space, same rules as CROWN: every odd point is a flame tip): [outer, inner]. */
@@ -419,7 +419,7 @@ export class CharacterView extends Container {
     if (soft) this.coolHairMotion(p, ang, dt);
     const tailAng = soft ? this.sway.y + (run ? Math.sin(ph) * 0.12 : 0) : ang; // the tails swing a little with her steps
     /** One flowing strand from (x0, y0): its outline as [top side, bottom side reversed]. */
-    const strand = (x0: number, y0: number, N: number, seg: number, thick0: number, lift: number, phase: number): [number[], number[]] => {
+    const strand = (x0: number, y0: number, N: number, seg: number, thick0: number, lift: number, phase: number, taper = 0.85): [number[], number[]] => {
       const top: number[] = [];
       const bot: number[] = [];
       let hx = x0, hy = y0;
@@ -427,7 +427,7 @@ export class CharacterView extends Container {
         const u = k / N;
         const wave = a ? Math.sin(p.time * 5.5 - k * 0.8 + phase) * (0.05 + p.speed * 0.12) : 0;
         const dir = Math.min(2.6, (this.hair === 'classic' ? ang : tailAng) + lift + wave + u * 0.15 * flow);
-        const thick = thick0 * (1 - u * 0.85);
+        const thick = thick0 * (1 - u * taper);
         const nx = Math.cos(dir), ny = -Math.sin(dir); // normal to the strand
         top.push(hx + nx * thick / 2, hy + ny * thick / 2);
         bot.unshift(hx - nx * thick / 2, hy - ny * thick / 2);
@@ -449,7 +449,7 @@ export class CharacterView extends Container {
       }
     } else if (st === 'twintails') {
       if (tails) {
-        const [t2, b2] = strand(-5, -9.5, 6, 2.5, 7.5, 0.55, 1.3); // the far tail, behind her head
+        const [t2, b2] = strand(-5, -9.5, 9, 2.5, 7.5, 0.55, 1.3); // the far tail, behind her head
         h.poly([0, -10, ...t2, ...b2, -4, -6]).fill(C(mix(COOL.main, COOL.dark, 0.45)));
       }
     } else if (st === 'curly') {
@@ -463,6 +463,12 @@ export class CharacterView extends Container {
         const u = d.life / d.max;
         h.circle(d.x, d.y, 0.6 + 0.9 * u).fill({ color: C(u > 0.5 ? COOL.core : COOL.light), alpha: Math.min(1, u * 1.8) });
       }
+    } else if (st === 'straight') {
+      // long straight hair: a full, heavy sheet hanging down her back (it barely tapers)
+      if (tails) {
+        const [top, bot] = strand(-8, -4, 10, 2.8, 12, -0.15, 0, 0.45);
+        h.poly([5, -11, -4, -11.5, -10, -7, ...top, ...bot, -5, 8]).fill(hairCol);
+      } else h.poly([5, -11, -4, -11.5, -11, -6, -12.5, 4, -9, 10, -4, 8]).fill(hairCol); // the root; the stage draws the rest
     } else {
       const [top, bot] = strand(-7.5, -3, 9, 2.7, 7, 0, 0);
       if (this.trailHair) h.poly([4, -10, -3, -11, -10, -4, -9.5, 5, -10.5, -1]).fill(hairCol); // root only
@@ -470,13 +476,15 @@ export class CharacterView extends Container {
     }
     h.circle(0, 0, 10.2).fill(C(COOL.light)); // head
     h.ellipse(3, 1.5, 6.5, 6.5).fill({ color: C(COOL.core), alpha: 0.5 });
+    if (st === 'straight') // straight-cut bangs across her forehead, her raised brow just over their edge
+      h.poly([-10.5, 6, -10.6, -3, -7, -9, 0, -11.3, 6.5, -9.5, 10.2, -6, 10, -5.2, 3, -5.6, -3, -5.4, -6.5, -4, -7, 7]).fill(hairCol);
     // hair cap swept over one eye
-    h.poly([-10.5, 2, -10, -5, -5, -10, 3, -11, 9, -7.5, 10.5, -3, 6, -4.5, 2.5, -3, 0.5, 2.5, -2.5, 6, -6, 7]).fill(hairCol);
+    else h.poly([-10.5, 2, -10, -5, -5, -10, 3, -11, 9, -7.5, 10.5, -3, 6, -4.5, 2.5, -3, 0.5, 2.5, -2.5, 6, -6, 7]).fill(hairCol);
     h.moveTo(-7, -7).quadraticCurveTo(0, -11, 7, -7.5).stroke({ width: 1.2, color: C(COOL.core), alpha: 0.8, cap: 'round' });
     if (st === 'ponytail') tie(-8, -8);
     else if (st === 'twintails') {
       if (tails) {
-        const [t1, b1] = strand(-8, -3, 7, 2.6, 8.5, -0.3, 0); // the near tail, over the side of her head
+        const [t1, b1] = strand(-8, -3, 10, 2.6, 8.5, -0.3, 0); // the near tail, over the side of her head
         h.poly([-3, -8, ...t1, ...b1, -8, -2]).fill(hairCol);
       }
       tie(-7.5, -4);

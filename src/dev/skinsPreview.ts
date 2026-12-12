@@ -5,7 +5,7 @@ import type { Elem } from '../game/level';
 
 const NAMES: Record<string, string> = {
   classic: 'Today', swept: 'Swept back', short: 'Short flames', curly: 'Curly',
-  ponytail: 'High ponytail', twintails: 'Twin tails',
+  ponytail: 'High ponytail', twintails: 'Twin tails', straight: 'Long straight (new)',
 };
 const COL = 200, W = COL * 5 + 40;
 
