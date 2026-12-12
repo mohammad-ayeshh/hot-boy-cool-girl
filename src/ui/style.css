@@ -781,3 +781,4 @@ button.danger { background: var(--danger); border-color: transparent; }
 @keyframes record-pop { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
 .map-node small.map-rec { color: var(--muted); font-size: 9px; letter-spacing: 0; }
 .temple-map.tall .map-node small.map-rec { font-size: 7px; }
+.record-new small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 2px; }

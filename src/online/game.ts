@@ -89,6 +89,8 @@ export async function startGame(): Promise<void> {
   let verifiedNow = false;
   /** This finish beat the world record we knew (13.10): the results screen celebrates it. */
   let newRecord = false;
+  /** The record this finish beat, if it had a name on it (shown as "You beat …"). */
+  let beaten: BestTime | undefined;
   let gemElems: Elem[] = [];
   // Don't touch (16.7, T2): when each phone last saw a clear overlap; both must see one within TOUCH_AGREE ms
   let myTouchT = -Infinity, partnerTouchT = -Infinity, touchSentT = -Infinity;
@@ -890,6 +892,7 @@ export async function startGame(): Promise<void> {
     const stars = starsFor(data.got === data.total, data.time, level.targetTime);
     const official = !isCustomId(level.id);
     newRecord = official && beatsRecord(level.id, data.time);
+    beaten = newRecord ? getRecord(level.id) : undefined; // read before the claim replaces it on this phone
     // both phones claim the same run: the room code and round are the same on both, and so is the host's time
     if (official) claimRecord({ lv: level.id, run: `${session.code}:${round}`, time: data.time, elem: myElem, me: myName, friend: partnerName });
     recordResult(level.id, stars, data.time); // saved on both phones (12.3)
@@ -1006,7 +1009,10 @@ export async function startGame(): Promise<void> {
     if (!finish) return '';
     const best = loadProgress()[level.id]?.bestTime;
     const mine = best !== undefined && Number.isFinite(best) ? ` · your best ${best.toFixed(1)} s` : '';
-    if (newRecord) return `<div class="status ok record-new">🏆 NEW WORLD RECORD! ${finish.time.toFixed(1)} s</div>`;
+    if (newRecord) {
+      const who = beaten && (beaten.fire || beaten.water) ? `<small>You beat ${pairNames(beaten)} (${beaten.time.toFixed(1)} s)</small>` : '';
+      return `<div class="status ok record-new">🏆 NEW WORLD RECORD! ${finish.time.toFixed(1)} s${who}</div>`;
+    }
     const r = getRecord(level.id);
     return r ? `<div class="record-line">🏆 Record ${r.time.toFixed(1)} s by ${pairNames(r)}${mine}</div>` : '';
   }
