@@ -50,7 +50,7 @@ const CROWN_IN = [-8, -5, -12, -14, -5, -11, -3, -17, 0, -11, 5, -16, 5, -9, 9, 
 const BAND = 0x7a1d08;
 
 /** Hairstyle skins, picked by the owner 2026-12-12 (design doc 12.7). 'classic' = the normal look. */
-export const HOT_HAIRS = ['classic', 'swept', 'short'] as const;
+export const HOT_HAIRS = ['classic', 'swept', 'short', 'curly'] as const;
 export const COOL_HAIRS = ['classic', 'ponytail', 'twintails', 'curly'] as const;
 export type HairStyle = (typeof HOT_HAIRS)[number] | (typeof COOL_HAIRS)[number];
 
@@ -67,6 +67,11 @@ const HOT_FLAMES: Record<string, [number[], number[]]> = {
     [-8, -5, -10, -8, -6, -8, -5, -11, -1, -10, 2, -12, 3, -9, 7, -10, 7, -6],
   ],
 };
+/** His curly flame hair: puffs (x, y, r) around the top and back of his head, outer layer first. */
+const HOT_CURLS = [
+  [-14, -2, 4.2], [-13, -9, 4.2], [-8, -14.5, 4.2], [0, -16, 4.2], [7, -13.5, 4],
+  [-11, 2, 4.5], [-11.5, -4, 4.5], [-9, -9.5, 4.5], [-4, -12.5, 4.5], [2.5, -12.5, 4.5], [8, -9.5, 4.2], [11, -5, 3.5],
+];
 /** Her curly hair: big curls around the back of her head down to her shoulders (x, y, r). */
 const COOL_CURLS = [
   [-13, 9, 4.3], [-8, 12, 4.3], [-14, 2.5, 4.5], [-12, -4, 4.5], [-9, -9.5, 4.5], [-3.5, -12, 4.3], [3, -11.5, 4.2],
@@ -190,8 +195,27 @@ export class CharacterView extends Container {
       return i % 2 === 0 ? v * flame * sputter * flick : -4 + (v + 4) * flame * sputter * flick; // grows from the head's middle
     });
     const style = HOT_FLAMES[this.hair];
-    h.poly(crown(style ? style[0] : CROWN)).fill(C(HOT.main));
-    h.poly(crown(style ? style[1] : CROWN_IN)).fill(C(HOT.light));
+    if (this.hair === 'curly') {
+      // curly fire: round puffs that grow from the head's middle like the crown, a small flame on the top ones
+      const f = flame * sputter;
+      const at = (x: number, y: number): [number, number] => [x * f, -4 + (y + 4) * f];
+      HOT_CURLS.forEach(([x, y, r], k) => {
+        const [cx, cy] = at(x, y);
+        if (k < 5) {
+          const flick = a ? 1 + Math.sin(p.time * (11 + k * 2.3) + k * 1.7) * 0.12 : 1;
+          h.poly([cx - r * 0.6, cy - r * 0.3, cx + r * 0.2, cy - r * 2.1 * flick, cx + r * 0.7, cy - r * 0.2]).fill(C(HOT.main));
+        }
+        h.circle(cx, cy, r * f).fill(C(k < 5 ? HOT.main : mix(HOT.main, HOT.light, 0.35)));
+      });
+      HOT_CURLS.forEach(([x, y, r]) => { // the curl inside every puff
+        const [cx, cy] = at(x, y);
+        const rr = r * f * 0.5;
+        h.moveTo(cx + rr, cy).arc(cx, cy, rr, 0, Math.PI * 1.4).stroke({ width: 1.2, color: C(HOT.core), alpha: 0.85, cap: 'round' });
+      });
+    } else {
+      h.poly(crown(style ? style[0] : CROWN)).fill(C(HOT.main));
+      h.poly(crown(style ? style[1] : CROWN_IN)).fill(C(HOT.light));
+    }
     // head shape: slightly angular
     h.roundShape([{ x: -10, y: -6 }, { x: 0, y: -10.5 }, { x: 10.5, y: -5 }, { x: 10.5, y: 5 }, { x: 4, y: 10.5 }, { x: -6, y: 9.5 }, { x: -10.5, y: 3 }], 4.5).fill(C(HOT.light));
     h.ellipse(4, 2, 6.5, 6).fill({ color: C(HOT.core), alpha: 0.55 });
