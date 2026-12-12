@@ -29,7 +29,12 @@ independent and may run at the same time), tick it, add a one-line note below it
   answers in `docs/store/google-play.md` updated. 2026-12-10: site `mohammad-ayeshh.github.io` added in
   Cloudflare Web Analytics (owner's account); its public token is in the script in `about.html` and
   `public/privacy.html` (not in `index.html`, so the app never loads it).
-- [ ] **Step 4:** test everything together, then deploy and push (owner).
+- [x] **Step 4:** test everything together, then deploy and push (owner).
+  2026-12-12: the owner checked `/stats` and Web Analytics: it works. Real phone in the browser game seen
+  (Dec 11, a Galaxy A55 in Germany, Chapters 8-12). **Not working yet: the Android app.** The website's "Download
+  APK" button gives the v1.0.0 release (2026-12-01), which is older than the tracker, so app players send nothing
+  (the owner's S23 played 1-3 in it on 2026-12-12 and only its website visit and APK tap arrived). Fix: a new
+  site APK release (tag `v1.0.1`, `android-site-apk.yml`), with the owner's yes; then check `app: app` rows arrive.
   Local tests all done 2026-12-09 (see the Step 4 list below). 2026-12-10 live: D1 `hbcg-stats` made (region
   EEUR, id in `stats/wrangler.toml`), `schema.sql` applied with `--remote`, Worker deployed to
   `https://hbcg-stats.mohammad-ayeshh.workers.dev` (cron 04:00 UTC), the owner set `STATS_KEY` in the

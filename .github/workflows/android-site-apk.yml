@@ -2,7 +2,10 @@ name: Android APK for the website
 
 # Builds the APK that the website's "Download for Android" button gives out (docs/WEBSITE_DESIGN.md section 8):
 #   https://github.com/mohammad-ayeshh/hot-boy-cool-girl/releases/latest/download/hot-boy-cool-girl.apk
-# Runs when a version tag is pushed (git tag v1.0.0 && git push origin v1.0.0) or by hand from the Actions tab.
+# Runs on every push to main that changes the game (owner, 2026-12-12: the website must always give the newest
+# version), picking the next tag itself (v1.0.0 -> v1.0.1 -> ...). Also when a version tag is pushed by hand
+# (git tag v1.1.0 && git push origin v1.1.0) or from the Actions tab. Built with VITE_SITE_APK=1, so the app's
+# "Update needed" button downloads the newest APK from here instead of opening Google Play.
 # Unlike the test APK (android-apk.yml) it is a normal release build: no solo test, not debuggable. It is signed with
 # the project's test key (ANDROID_TEST_KEYSTORE), NOT the Google Play upload key, so a phone must uninstall it before
 # installing the game from Google Play (owner's choice Q3; the page says so).
@@ -11,6 +14,9 @@ name: Android APK for the website
 on:
   push:
     tags: ['v*']
+    branches: [main]
+    # only changes that end up inside the app (path filters are not used for tag pushes)
+    paths: ['src/**', 'android/**', 'index.html', 'package.json', 'package-lock.json', 'vite.config.ts', 'capacitor.config.*']
   workflow_dispatch:
     inputs:
       tag:
@@ -28,9 +34,19 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     env:
-      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      TAG: ${{ github.event.inputs.tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || '' }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # all tags, to pick the next version number
+
+      - name: Pick the next version (push to main)
+        if: env.TAG == ''
+        run: |
+          last=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1)
+          last=${last:-v1.0.0}
+          IFS=. read -r major minor patch <<< "${last#v}"
+          echo "TAG=v$major.$minor.$((patch + 1))" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -43,6 +59,8 @@ jobs:
       - run: npm ci
       # no VITE_TEST_BUILD: players get the real game, without the owner's solo test
       - run: npm run app:sync
+        env:
+          VITE_SITE_APK: '1'
 
       - run: ./gradlew assembleRelease --no-daemon
         working-directory: android

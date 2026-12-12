@@ -14,6 +14,22 @@ export const STORE_URL = `https://play.google.com/store/apps/details?id=${APP_ID
  * The store link tagged with where the player came from. Google Play Console counts installs per `utm_source` in its
  * acquisition reports, so we can see which places bring players (our own anonymous play stats, doc 13.9, can't see installs).
  */
+/**
+ * Where an installed app gets its update. Copies from the website (built with VITE_SITE_APK=1 by
+ * android-site-apk.yml) and the owner's test APK (VITE_TEST_BUILD=1) are not from a store: they download the newest
+ * APK again (same signing key, so it installs over the old one and keeps progress). The Google Play build sets
+ * neither and goes to the store.
+ */
+const REPO = 'https://github.com/mohammad-ayeshh/hot-boy-cool-girl/releases';
+export const appUpdateLink = (): string =>
+  import.meta.env.VITE_TEST_BUILD === '1' ? `${REPO}/download/apk/hot-boy-cool-girl.apk` :
+  import.meta.env.VITE_SITE_APK === '1' ? `${REPO}/latest/download/hot-boy-cool-girl.apk` :
+  STORE_URL;
+
+/** True in an app that came from the website or GitHub rather than a store. */
+export const isSideloadedBuild = (): boolean =>
+  import.meta.env.VITE_TEST_BUILD === '1' || import.meta.env.VITE_SITE_APK === '1';
+
 export const storeLink = (source: string): string =>
   `${STORE_URL}&referrer=${encodeURIComponent(`utm_source=${source}&utm_medium=game`)}`;
 

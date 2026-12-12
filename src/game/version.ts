@@ -11,7 +11,8 @@ let cached = '';
 /** "<protocol>-<fingerprint of every official level and the default physics>": the same on both phones = can play. */
 export function playVersion(): string {
   if (cached) return cached;
-  const text = JSON.stringify(CHAPTERS) + JSON.stringify(defaults());
+  // Star times (targetTime) are left out: each phone gives its own stars, so tuning them must not split friends.
+  const text = JSON.stringify(CHAPTERS, (k, v) => (k === 'targetTime' ? undefined : v)) + JSON.stringify(defaults());
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) {
     h ^= text.charCodeAt(i);

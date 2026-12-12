@@ -17,7 +17,7 @@ import { isCode, loadCode, phoneId, randomCode, saveCode } from '../game/teamCod
 import { loadPrefs, savePrefs, type PrefKey } from '../game/prefs';
 import { playVersion } from '../game/version';
 import { FREE_CHAPTERS, canPlay, ownsGame, paywallOn, setOwned } from '../game/unlock';
-import { STORE_URL, SUPPORT_EMAIL, WEB_URL, feedbackLink, storeLink } from '../game/links';
+import { SUPPORT_EMAIL, WEB_URL, appUpdateLink, feedbackLink, isSideloadedBuild, storeLink } from '../game/links';
 import { buy, canBuy, initBilling, priceText, restore } from '../shop/billing';
 import { askForReview } from '../shop/review';
 import type { Animal } from '../game/mechanisms';
@@ -569,7 +569,7 @@ export async function startGame(): Promise<void> {
     else if (act === 'menu') openMenu();
     else if (act === 'resume') closeMenu();
     else if (act === 'home') { leaveRoom(); lostEl.classList.add('hidden'); }
-    else if (act === 'update') { if (device.isNativeApp()) window.open(STORE_URL, '_blank'); else location.reload(); }
+    else if (act === 'update') { if (device.isNativeApp()) window.open(appUpdateLink(), '_blank'); else location.reload(); }
     else if (act === 'net') toast(netText());
     else if (act === 'fullscreen') fullscreenTapped();
     else if (act === 'pref') togglePref(el.dataset.k as PrefKey, el);
@@ -1235,7 +1235,7 @@ export async function startGame(): Promise<void> {
     lostEl.innerHTML = `<div class="panel">
       <h2>Update needed</h2>
       <p>Your friend has a newer version of the game.</p>
-      <button class="primary big" data-act="update">${device.isNativeApp() ? 'Update in the store' : 'Tap to update'}</button>
+      <button class="primary big" data-act="update">${!device.isNativeApp() ? 'Tap to update' : isSideloadedBuild() ? 'Download the new version' : 'Update in the store'}</button>
     </div>`;
     lostEl.classList.remove('hidden');
   }
