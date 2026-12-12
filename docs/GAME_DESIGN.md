@@ -406,10 +406,40 @@ The path from opening the link to playing must take **under 30 seconds** (P5).
 
 ### 12.5 Not included (on purpose)
 - No online leaderboards: they need a server (L2). *2026-12-12: one exception is planned, the per-level best-time records (13.10), which run on the free stats Worker, so L2 holds.*
-- No coins, shop or ads (P5).
-- *Later idea:* cosmetic rewards for stars (hats, trail colors) that never change gameplay.
+- No coins, shop or ads (P5). *2026-12-12: skins (12.7) are planned, unlocked with gems or bought; still never ads, and nothing that changes gameplay.*
+- *Later idea:* cosmetic rewards for stars (hats, trail colors) that never change gameplay. *(Now planned as skins, 12.7.)*
 
-### 12.6 Making money 🔒
+### 12.7 Skins (planned 2026-12-12)
+**Why:** gems only decide the 2nd and 3rd star, so they feel meaningless (owner). Skins give them a use, and give the
+game a fair way to earn money: **looks only, never stronger.**
+
+**Rules (so the game still plays the same):**
+- **His hair is always fire, hers is always water:** a skin changes the *style*, never the element color (section 4).
+- **The shapes stay apart:** his stay spiky and sharp, hers stay flowing (section 7, tell them apart without color).
+- **His headband and her sunglasses stay on** every skin: they're their signature items.
+- **Your friend sees your skin** (sent over the connection when the room starts).
+
+**First set: hairstyles** (the head is about half of the 48 px figure, so hair is what you see; shoes would be 2–3 px
+and are left out). Drawn with the game's own figure code (`CharacterView.hair` in `src/render/character.ts`); preview
+sheet in dev at `skins-preview.html`, picture `docs/skins/hairstyles.jpg`. **Picked by the owner 2026-12-12:**
+
+| Hot Boy | Cool Girl |
+|---|---|
+| Swept back: every flame lies back, as if running into the wind | High ponytail: tied high, sticks out behind her |
+| Short flames: short, neat little flames close to his head | Twin tails: one lifts behind her, one hangs down, each with a tie |
+| | Curly: big water curls down to her shoulders |
+
+Rejected: Hot Boy flame mohawk, wild spikes, curly, flame quiff, top knot; Cool Girl short bob. Outfits (jacket or
+dress, with shoes as part of it) are the next set, later.
+
+**How you get them: proposed, not decided yet.** The owner's idea: **100 gems buy one skin, or buy it with real money.**
+Claude's recommended rules for it:
+- **Each gem counts once, ever** (the first time you pick it up), so nobody farms gems on 1-1. There are 436 gems in
+  the game, so finding them all earns about 4 skins.
+- **Never sell gems,** only skins (or one "Supporter Pack" with all of them, 12.6).
+- **Real money only in the Google Play app** (the purchase code exists, 12.6); website and iPhone players earn skins with gems.
+
+
 **ON HOLD: the game is free for now (owner's decision 2026-12-05).** The owner doesn't think selling is a good idea
 yet and will decide later. Every chapter is open to everyone, on the website and in the app; there's nothing to buy and
 no offer screen (`PAYWALL_LIVE` stays off in `src/game/unlock.ts`; the purchase code stays in place, switched off).
@@ -1869,3 +1899,4 @@ We'll go through these in order and fill in a section for each.
 | 2026-12-12 | **The last look-alike levels (D14, 16.7 "The remake"):** the owner kept 1-4 "Going Up" and 5-1 "Invisible Bridge" and asked for new rooms for their cousins. **4-2 Counterweight** is now a cave with two far-apart lift shafts up to a door hall (same idea: one rune, one lift up and the other down; 16.6). **5-5 Blind Trust** is now a split room with a stepped mound and a shrine holding the doors, where each player guides the other past hidden stones, buttons and pools (16.8). Same ids, so saved progress keeps working. `check:unique` passes for all 100 levels (new rooms 63% and 48% at most). Star times 45 s and 60 s are first guesses. |
 | 2026-12-12 | **Star times tightened (12.1, D12):** the first real pair from `/stats` (Dec 11) got ⭐⭐⭐ on almost every level of Chapters 8–12, often in half the time, so the owner asked for shorter 3-star times. Rule used: where that pair got 3 stars, the new time is their winning time + 25%, rounded up to 5 s; where they missed the third star, the time stays; Chapters 3–7 (no data yet) are about 25% shorter; Chapters 1–2 (first impression) and 12-10 / Chapter 13 (not played yet) stay; a time is never raised and never below 1.5x the robot's time. 68 levels changed (new 4-2: 35 s, new 5-5: 45 s). Stars already earned are kept (`recordResult` never lowers them), and star times no longer count in the play version (`version.ts`), so tuning them never splits friends. Retune when more players show up in `/stats`. |
 | 2026-12-12 | **Best-time records proposed (13.10):** the owner asked for a best time per level with the holder's name. Agreed so far: the holder is the pair, one name per phone (blank = Anonymous), English letters and numbers only, a bad-word filter, times accepted as sent (no robot limit), both phones must report the same run, sends limited per level (not per phone), records on the free stats Worker (L2 holds; 12.5 updated). The owner said yes and it was built the same day and tested locally (two tabs as two phones, the server's rules by hand). |
+| 2026-12-12 | **Skins (12.7):** the owner felt gems are meaningless and proposed skins (100 gems each, or bought with real money). Started with **hairstyles**: Claude drew options with the game's own figures, the owner picked **Hot Boy: Swept back, Short flames; Cool Girl: High ponytail, Twin tails, Curly** (rejected: mohawk, wild spikes, his curly, quiff, top knot, her short bob). How skins are earned and sold is proposed, not decided; this softens 12.5 "no coins, shop" (looks only, never ads). |
