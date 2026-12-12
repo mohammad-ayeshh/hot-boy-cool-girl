@@ -998,9 +998,9 @@ export async function startGame(): Promise<void> {
   }
 
   // ---------------------------------------------------------------- best-time records (13.10)
-  /** "Hot Boy name 🇯🇴 & Cool Girl name 🇩🇪" (empty = Anonymous). */
-  function pairNames(r: BestTime): string {
-    const one = (n: string, cc: string) => `${n ? esc(n) : 'Anonymous'}${cc ? ` ${flag(cc)}` : ''}`;
+  /** "Hot Boy name 🇯🇴 & Cool Girl name 🇩🇪" (empty = Anonymous); `flags: false` leaves the countries out. */
+  function pairNames(r: BestTime, flags = true): string {
+    const one = (n: string, cc: string) => `${n ? esc(n) : 'Anonymous'}${flags && cc ? ` ${flag(cc)}` : ''}`;
     return `${one(r.fire, r.fireCc)} &amp; ${one(r.water, r.waterCc)}`;
   }
 
@@ -1010,7 +1010,7 @@ export async function startGame(): Promise<void> {
     const best = loadProgress()[level.id]?.bestTime;
     const mine = best !== undefined && Number.isFinite(best) ? ` · your best ${best.toFixed(1)} s` : '';
     if (newRecord) {
-      const who = beaten && (beaten.fire || beaten.water) ? `<small>You beat ${pairNames(beaten)} (${beaten.time.toFixed(1)} s)</small>` : '';
+      const who = beaten && (beaten.fire || beaten.water) ? `<small>You beat ${pairNames(beaten, false)} (${beaten.time.toFixed(1)} s)</small>` : '';
       return `<div class="status ok record-new">🏆 NEW WORLD RECORD! ${finish.time.toFixed(1)} s${who}</div>`;
     }
     const r = getRecord(level.id);
