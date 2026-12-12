@@ -782,3 +782,19 @@ button.danger { background: var(--danger); border-color: transparent; }
 .map-node small.map-rec { color: var(--muted); font-size: 9px; letter-spacing: 0; }
 .temple-map.tall .map-node small.map-rec { font-size: 7px; }
 .record-new small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+
+/* Skins (design doc 12.7) */
+.skins .gem-line { font-size: 16px; color: #fff; }
+.skins .gem-line b { color: var(--gold); font-size: 20px; }
+.skin-who { margin: 6px 0 0; font-size: 15px; }
+.skin-who.hot { color: var(--fire); }
+.skin-who.cool { color: var(--water); }
+.skin-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.skin-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); }
+.skin-card.on { border-color: var(--gold); background: rgba(255, 211, 106, 0.08); }
+.skin-card img { width: 68px; height: 70px; object-fit: contain; }
+.skin-card b { font-size: 12px; text-align: center; line-height: 1.2; min-height: 2.4em; display: flex; align-items: center; }
+.skin-card button, .skin-tag { font-size: 12px; padding: 6px 4px; width: 100%; }
+.skin-tag { color: var(--gold); text-align: center; font-weight: 600; }
+@media (max-width: 560px) { .skin-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

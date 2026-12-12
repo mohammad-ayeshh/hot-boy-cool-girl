@@ -5,8 +5,8 @@
 import { BlurFilter, Container, Filter, GlProgram, Graphics, Sprite, Texture, type Application } from 'pixi.js';
 import { COLS, ROWS, type Elem } from '../game/level';
 import * as sfx from '../engine/sfx';
-import { CharacterView, IGNITE_S, igniteFlare, type Pose } from './character';
-import { COOL_HAIR, HOT_BAND, HOT_BAND_LOW, HairChain, drawBand } from './hair';
+import { CharacterView, IGNITE_S, igniteFlare, type HairStyle, type Pose } from './character';
+import { COOL_HAIR, HOT_BAND, HOT_BAND_LOW, HairChain, coolHairChains, drawBand, drawCoolHair } from './hair';
 import { ParticleSystem, makeGlowTexture } from './particles';
 import { themeFor, type Theme } from './themes';
 import { T, airParticle, drawBackground, drawScenery } from './world';
@@ -190,6 +190,14 @@ export class TitleScene {
   }
 
   /** The temple area behind the title (9.3): the furthest chapter this phone has reached. */
+  /** Show a hairstyle skin (12.7) on the main screen. */
+  setHair(elem: Elem, hair: HairStyle): void {
+    const h = this.heroes[elem];
+    if (h.view.hair === hair) return;
+    h.view.hair = h.shadowView.hair = hair;
+    if (elem === 'water') { [h.hair, h.hair2] = coolHairChains(hair); h.hairReset = true; }
+  }
+
   setChapter(n: number): void {
     const th = themeFor(n);
     if (th === this.theme) return;
@@ -399,15 +407,7 @@ export class TitleScene {
     }
     // hair: simulated in the holder's world px, drawn on the character and again in the shadow
     if (h.elem === 'water') {
-      const root = h.view.headPoint(-7.5, -2.5);
-      if (h.hairReset) h.hair.reset(root.x, root.y, h.view.facing);
-      h.hair.update(root.x, root.y, h.view.facing, dt, h.time, 0);
-      for (const g of [h.hairG, h.shadowHairG]) {
-        g.clear();
-        h.hair.ribbon(g, 7.5, 1.6, 0x1fa3ff);
-        h.hair.ribbon(g, 3, 0.6, 0x7adfff, 0.55);
-        h.hair.line(g, 1, 8, 1.1, 0xe4faff, 0.7, 1.5);
-      }
+      drawCoolHair(h.view.hair, h.hair, h.hair2, h.view, h.hairReset, dt, h.time, 0, [h.hairG, h.shadowHairG]);
     } else if (h.hair2) {
       drawBand(h.hair, h.hair2, h.view, h.hairReset, dt, h.time, 0, h.hairG.clear());
       h.shadowHairG.clear();
@@ -418,7 +418,7 @@ export class TitleScene {
     // floating embers from his flame hair (thick while he ignites) / droplets from her hair's tip (14.5)
     h.auraT -= dt;
     if (h.auraT > 0) return;
-    const tip = h.elem === 'fire' ? h.view.headPoint((Math.random() - 0.5) * 14, -14 - ignite * 14) : h.hair.tip();
+    const tip = h.elem === 'fire' ? h.view.headPoint((Math.random() - 0.5) * 14, -14 - ignite * 14) : h.view.hair === 'curly' ? h.view.headPoint(-12, 8) : h.hair.tip();
     const x = (h.holder.x + tip.x * this.k) / this.k, y = (h.holder.y + tip.y * this.k) / this.k;
     if (h.elem === 'fire') {
       h.auraT = ignite > 0 ? 0.03 : 0.11;

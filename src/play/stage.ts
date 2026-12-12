@@ -16,7 +16,7 @@ import { ParticleSystem, makeGlowTexture } from '../render/particles';
 import { CharacterView, FLIP_S, IGNITE_S, igniteFlare, type HairStyle, type Pose } from '../render/character';
 import { Pools, T, airParticle, drawBackground, drawScenery, drawTiles, lerpColor } from '../render/world';
 import { THEMES, themeFor, type Theme } from '../render/themes';
-import { COOL_HAIR, COOL_PONY, COOL_STRAIGHT, COOL_TWIN, COOL_TWIN_FAR, HOT_BAND, HOT_BAND_LOW, HairChain, drawBand } from '../render/hair';
+import { COOL_HAIR, HOT_BAND, HOT_BAND_LOW, HairChain, coolHairChains, drawBand, drawCoolHair } from '../render/hair';
 
 const FIRE_FX = [0xfff0c2, 0xffb02e, 0xff6a1a];
 const WATER_FX = [0xe4faff, 0x7adfff, 0x1fa3ff];
@@ -440,10 +440,10 @@ export class Stage {
   /** A character's hairstyle skin (12.7). */
   setHair(elem: Elem, hair: HairStyle): void {
     const h = this.heroes[elem];
+    if (h.view.hair === hair) return;
     h.view.hair = hair;
     if (elem === 'water') { // her trailing hair follows the style: long hair, a ponytail, two tails, or none (curly)
-      h.hair = new HairChain(hair === 'ponytail' ? COOL_PONY : hair === 'twintails' ? COOL_TWIN : hair === 'straight' ? COOL_STRAIGHT : COOL_HAIR);
-      h.hair2 = hair === 'twintails' ? new HairChain(COOL_TWIN_FAR) : null;
+      [h.hair, h.hair2] = coolHairChains(hair);
       h.hairReset = true;
     }
   }
@@ -1275,27 +1275,7 @@ export class Stage {
     const v = h.view;
     const C = (c: number) => lerpColor(c, 0xffffff, h.whiten);
     if (h.elem === 'water') {
-      if (v.hair === 'curly') { h.hairReset = false; return; } // her curls are drawn on her head
-      const tail = (c: HairChain, hx: number, hy: number, w0: number, col: number, w1 = 1.4) => {
-        const root = v.headPoint(hx, hy);
-        if (h.hairReset) c.reset(root.x, root.y, v.facing);
-        c.update(root.x, root.y, v.facing, dt, h.time, p.speed);
-        c.ribbon(g, w0, w1, C(col));
-        c.ribbon(g, w0 * 0.4, 0.5, C(0x7adfff), 0.55);
-      };
-      if (v.hair === 'ponytail') tail(h.hair, -8.5, -8, 9, 0x1fa3ff);
-      else if (v.hair === 'straight') tail(h.hair, -8, -1, 12, 0x1fa3ff, 6); // a wide sheet that barely tapers
-      else if (v.hair === 'twintails') {
-        if (h.hair2) tail(h.hair2, -5, -9.5, 7, 0x1580e4); // the far tail, a little darker
-        tail(h.hair, -7.5, -4, 8, 0x1fa3ff);
-      } else {
-        const root = v.headPoint(-7.5, -2.5);
-        if (h.hairReset) h.hair.reset(root.x, root.y, v.facing);
-        h.hair.update(root.x, root.y, v.facing, dt, h.time, p.speed);
-        h.hair.ribbon(g, 7.5, 1.6, C(0x1fa3ff));
-        h.hair.ribbon(g, 3, 0.6, C(0x7adfff), 0.55);
-        h.hair.line(g, 1, 8, 1.1, C(0xe4faff), 0.7, 1.5);
-      }
+      drawCoolHair(v.hair, h.hair, h.hair2, v, h.hairReset, dt, h.time, p.speed, [g], C);
     } else if (h.hair2) {
       drawBand(h.hair, h.hair2, v, h.hairReset, dt, h.time, p.speed, g, C);
     }

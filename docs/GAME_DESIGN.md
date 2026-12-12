@@ -459,12 +459,31 @@ lag behind, swing past and settle, the same floating feel as her long hair:
 Rejected: Hot Boy flame mohawk, wild spikes, flame quiff, top knot, flame mane, flame locks; Cool Girl short bob. Outfits (jacket or
 dress, with shoes as part of it) are the next set, later.
 
-**How you get them: proposed, not decided yet.** The owner's idea: **100 gems buy one skin, or buy it with real money.**
-Claude's recommended rules for it:
-- **Each gem counts once, ever** (the first time you pick it up), so nobody farms gems on 1-1. There are 436 gems in
-  the game, so finding them all earns about 4 skins.
-- **Never sell gems,** only skins (or one "Supporter Pack" with all of them, 12.6).
-- **Real money only in the Google Play app** (the purchase code exists, 12.6); website and iPhone players earn skins with gems.
+**How you get them (decided by the owner 2026-12-12): both ways.**
+- **100 💎 unlock one skin** of your choice. **Or one purchase of 1 JD unlocks every skin** (product `all_skins`,
+  one-time, priced 1.000 JOD in Play Console; Google shows the matching price in other countries). It includes skins
+  added later, so nobody pays twice.
+- **Each gem counts once, ever:** a gem joins your gem total the first time you finish a level with it collected
+  (finished = both reached their doors). Replaying 1-1 earns nothing new, and homemade levels never count, so nobody
+  can farm gems. Both players earn the gems the team found.
+- **Players who already played keep their gems:** every level with 2 or more stars (which means all its gems were
+  found) counts all its gems from the start.
+- There are 436 gems in the game: finding them all unlocks 4 skins. Spending gems never takes away stars.
+- **Never sell gems,** only skins. No ads, no timers, nothing that changes gameplay.
+- **Real money only in the Google Play app** (store billing, 12.6). On the website and iPhone the buy button isn't
+  shown; skins are earned with gems. The button also stays hidden until the `all_skins` product exists in Play Console.
+
+**The Skins screen:** a 👕 Skins button on the main screen and on the level map. It shows your gem total (found, spent,
+left), then Hot Boy's and Cool Girl's hairstyles as cards with their picture. Each card: **Wearing** / **Wear** (owned),
+or **Unlock · 100 💎** (greyed out with "need N more 💎" when you don't have enough). At the bottom, **Get all skins ·
+1 JD** (Play app only). You pick one hairstyle for each character; whichever one you play wears it. The main screen
+shows your picks.
+
+**Your friend sees your skins:** your picks travel with the room's hello message and again whenever you change them
+(message `skin`). If you play Hot Boy, the room sees your Hot Boy hair; your friend's Cool Girl wears theirs. An older
+game that doesn't know skins just shows the normal look (nothing breaks).
+
+**Next set: outfits** (jacket or dress, shoes as part of the outfit): a helper draws ideas for the owner to pick.
 
 
 **ON HOLD: the game is free for now (owner's decision 2026-12-05).** The owner doesn't think selling is a good idea
@@ -1927,3 +1946,4 @@ We'll go through these in order and fill in a section for each.
 | 2026-12-12 | **Star times tightened (12.1, D12):** the first real pair from `/stats` (Dec 11) got ⭐⭐⭐ on almost every level of Chapters 8–12, often in half the time, so the owner asked for shorter 3-star times. Rule used: where that pair got 3 stars, the new time is their winning time + 25%, rounded up to 5 s; where they missed the third star, the time stays; Chapters 3–7 (no data yet) are about 25% shorter; Chapters 1–2 (first impression) and 12-10 / Chapter 13 (not played yet) stay; a time is never raised and never below 1.5x the robot's time. 68 levels changed (new 4-2: 35 s, new 5-5: 45 s). Stars already earned are kept (`recordResult` never lowers them), and star times no longer count in the play version (`version.ts`), so tuning them never splits friends. Retune when more players show up in `/stats`. |
 | 2026-12-12 | **Best-time records proposed (13.10):** the owner asked for a best time per level with the holder's name. Agreed so far: the holder is the pair, one name per phone (blank = Anonymous), English letters and numbers only, a bad-word filter, times accepted as sent (no robot limit), both phones must report the same run, sends limited per level (not per phone), records on the free stats Worker (L2 holds; 12.5 updated). The owner said yes and it was built the same day and tested locally (two tabs as two phones, the server's rules by hand). |
 | 2026-12-12 | **Skins (12.7):** the owner felt gems are meaningless and proposed skins (100 gems each, or bought with real money). Started with **hairstyles**: Claude drew options with the game's own figures, the owner picked **Hot Boy: Swept back, Short flames, Curly (brought back after first saying no); Cool Girl: High ponytail, Twin tails, Curly** (rejected: mohawk, wild spikes, quiff, top knot, her short bob). How skins are earned and sold is proposed, not decided; this softens 12.5 "no coins, shop" (looks only, never ads). |
+| 2026-12-12 | **Skins earned and sold (12.7):** both ways: 100 💎 unlocks one skin (each gem counts once, ever; official levels only; old 2+ star levels count) or one 1 JD purchase unlocks every skin (Play app only). A 👕 Skins screen; your friend sees your skins. Outfits are the next set. |

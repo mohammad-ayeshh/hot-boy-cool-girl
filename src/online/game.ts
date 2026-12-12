@@ -18,7 +18,9 @@ import { loadPrefs, savePrefs, type PrefKey } from '../game/prefs';
 import { playVersion } from '../game/version';
 import { FREE_CHAPTERS, canPlay, ownsGame, paywallOn, setOwned } from '../game/unlock';
 import { SUPPORT_EMAIL, WEB_URL, appUpdateLink, feedbackLink, isSideloadedBuild, storeLink } from '../game/links';
-import { buy, canBuy, initBilling, priceText, restore } from '../shop/billing';
+import { buy, canBuy, canBuySkins, initBilling, priceText, restore, skinsPriceText } from '../shop/billing';
+import { ALL_SKINS_ID, HAIR_NAMES, SKIN_COST, cleanHair, gemsFound, gemsLeft, hairsFor, mySkins, ownsAllSkins, ownsHair, pickHair, pickedHair, recordGems, unlockHair } from '../game/skins';
+import { CharacterView, type HairStyle } from '../render/character';
 import { askForReview } from '../shop/review';
 import type { Animal } from '../game/mechanisms';
 import { defaults } from '../game/settings';
@@ -29,8 +31,9 @@ import { beatsRecord, claimRecord, flag, getRecord, initRecords, namesShown, ref
 import { typedName } from '../game/names';
 import { Stage, createApp, type HeroEvent, type Snapshot } from '../play/stage';
 import { TitleScene } from '../render/title';
+import { Container, Rectangle } from 'pixi.js';
 
-type Screen = 'home' | 'coop' | 'settings' | 'invite' | 'lobby' | 'map' | 'play' | 'results' | 'designer' | 'editor' | 'import';
+type Screen = 'home' | 'coop' | 'settings' | 'skins' | 'invite' | 'lobby' | 'map' | 'play' | 'results' | 'designer' | 'editor' | 'import';
 type Choice = 'next' | 'retry' | 'map';
 interface Finish { time: number; got: number; total: number; deaths: number }
 
@@ -60,6 +63,11 @@ export async function startGame(): Promise<void> {
   let myElem: Elem = 'fire';
   let myName = loadName();
   let partnerName = '';
+  /** The friend's hairstyles (12.7), from their hello / skin messages. */
+  let partnerSkins: Record<Elem, HairStyle> = { fire: 'classic', water: 'classic' };
+  let skinsBack: Screen = 'home';
+  /** A skin waiting for its second tap ("Tap again: unlock"), so 100 💎 are never spent by accident. */
+  let pendingUnlock = '';
   let partnerDone: string[] = [];
   /** The partner phone's hidden ID: picks which saved team code to use (16.7, G12). */
   let partnerId = '';
@@ -121,7 +129,7 @@ export async function startGame(): Promise<void> {
   stage.setLocal({ fire: true, water: true });
   // The main screen's own scene (11.1): the characters drawn big over the furthest chapter's temple.
   const title = new TitleScene(app);
-  const titleScreen = (s: Screen) => s === 'home' || s === 'coop' || s === 'settings';
+  const titleScreen = (s: Screen) => s === 'home' || s === 'coop' || s === 'settings' || s === 'skins';
   /** The furthest chapter this phone has reached: its temple area is the title's background. */
   const furthestChapter = () => {
     const mine = Object.keys(loadProgress());
@@ -261,6 +269,7 @@ export async function startGame(): Promise<void> {
     if (screen === 'home') scr.innerHTML = homeHtml();
     else if (screen === 'coop') scr.innerHTML = coopHtml();
     else if (screen === 'settings') scr.innerHTML = settingsHtml();
+    else if (screen === 'skins') scr.innerHTML = skinsHtml();
     else if (screen === 'invite') scr.innerHTML = inviteHtml();
     else if (screen === 'lobby') scr.innerHTML = lobbyHtml();
     else if (screen === 'map') {
@@ -294,6 +303,7 @@ export async function startGame(): Promise<void> {
       <button class="mode mode-big" data-act="coop"><span class="mode-ico">▶</span><span class="mode-txt"><b>Co-op</b><small>${CHAPTERS.length} chapters · ${BUILT_LEVELS.length} levels</small></span></button>
       <div class="mode-row">
         <button class="mode" data-act="designer"><span class="mode-ico">🛠</span><b>Level designer</b></button>
+        <button class="mode" data-act="skins"><span class="mode-ico">👕</span><b>Skins</b></button>
         ${soon('versus', '⚔', 'Versus race')}
       </div>
       <div class="status" id="status"></div>
@@ -372,9 +382,98 @@ export async function startGame(): Promise<void> {
       <h2>Who plays who?</h2>
       <div class="duo">${card('fire')}<button data-act="swap" title="Swap characters">⇄ Swap</button>${card('water')}</div>
       <p class="small">Either of you can swap. Hot Boy walks through lava, Cool Girl through water.</p>
-      <button class="primary big" data-act="tomap">Level map →</button>
+      <div class="row"><button class="secondary" data-act="skins">👕 Skins</button><button class="primary big" data-act="tomap">Level map →</button></div>
       ${versionProblem ? `<div class="status err">${versionProblem}</div>` : ''}
       <div class="row small-row"><span class="small">Room ${session.code}</span><button data-act="leave">Leave room</button></div>
+    </div>`;
+  }
+
+  // ---------------------------------------------------------------- skins (12.7)
+  const readSkins = (raw: unknown): Record<Elem, HairStyle> => {
+    const r = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+    return { fire: cleanHair('fire', r.fire), water: cleanHair('water', r.water) };
+  };
+
+  /** Everyone wears the right hairstyle: mine on the character I play (and on the main screen), my friend's on theirs. */
+  function applySkins(): void {
+    const mine = mySkins();
+    title.setHair('fire', mine.fire);
+    title.setHair('water', mine.water);
+    const partner = other(myElem);
+    stage.setHair(myElem, mine[myElem]);
+    stage.setHair(partner, session.connected ? partnerSkins[partner] : mine[partner]);
+  }
+
+  function skinsChanged(): void {
+    applySkins();
+    if (session.connected) send({ t: 'skin', skin: mySkins() });
+  }
+
+  function wearSkin(e: Elem, h: HairStyle): void {
+    pendingUnlock = '';
+    if (pickHair(e, h)) skinsChanged();
+    render();
+  }
+
+  function unlockSkin(e: Elem, h: HairStyle): void {
+    const id = `${e}:${h}`;
+    if (pendingUnlock !== id) { pendingUnlock = id; render(); return; } // first tap: ask to tap again
+    pendingUnlock = '';
+    if (unlockHair(e, h)) {
+      pickHair(e, h);
+      skinsChanged();
+      sfx.chime([523.25, 783.99, 1046.5]);
+      toast(`✨ ${HAIR_NAMES[e][h]} unlocked!`);
+    }
+    render();
+  }
+
+  async function doBuySkins(): Promise<void> {
+    try { await buy(ALL_SKINS_ID); } catch { toast('The purchase didn’t go through. Nothing was charged.', 4000); }
+  }
+
+  /** A hairstyle's picture for its card: the real figure, drawn once and kept. */
+  const thumbs = new Map<string, string>();
+  function hairThumb(e: Elem, h: HairStyle): string {
+    const key = `${e}:${h}`;
+    const done = thumbs.get(key);
+    if (done) return done;
+    const v = new CharacterView(e);
+    v.hair = h;
+    v.facing = e === 'fire' ? 1 : -1;
+    v.draw({ time: 1, speed: 0, grounded: true, vy: 0, runPhase: 0, idle: 0, animate: false, danger: 0, whiten: 0, excite: 0, victory: -1 });
+    const box = new Container();
+    box.addChild(v);
+    const c = app.renderer.extract.canvas({ target: box, frame: new Rectangle(-34, -66, 68, 70), resolution: 3 }) as HTMLCanvasElement;
+    const url = c.toDataURL('image/png');
+    box.destroy({ children: true });
+    thumbs.set(key, url);
+    return url;
+  }
+
+  /** The Skins screen (12.7): your gems, each character's hairstyles, and every skin at once (Play app only). */
+  function skinsHtml(): string {
+    const left = gemsLeft(), found = gemsFound(), all = ownsAllSkins();
+    const row = (e: Elem) => {
+      const cards = hairsFor(e).map((h) => {
+        const wearing = pickedHair(e) === h, id = `${e}:${h}`;
+        const btn = wearing ? '<span class="skin-tag">Wearing ✓</span>'
+          : ownsHair(e, h) ? `<button data-act="skin-wear" data-e="${e}" data-h="${h}">Wear</button>`
+          : left >= SKIN_COST ? `<button class="primary" data-act="skin-unlock" data-e="${e}" data-h="${h}">${pendingUnlock === id ? 'Tap again to unlock' : `Unlock · ${SKIN_COST} 💎`}</button>`
+          : `<button disabled>🔒 ${SKIN_COST} 💎</button>`;
+        return `<div class="skin-card ${wearing ? 'on' : ''}"><img src="${hairThumb(e, h)}" alt=""><b>${HAIR_NAMES[e][h]}</b>${btn}</div>`;
+      }).join('');
+      return `<h3 class="skin-who ${e === 'fire' ? 'hot' : 'cool'}">${NAMES[e]}</h3><div class="skin-grid">${cards}</div>`;
+    };
+    const next = all || left >= SKIN_COST ? '' : ` · ${SKIN_COST - left} more for the next one`;
+    const shop = all ? '<p class="small">✨ You have every skin. Thank you for supporting the game!</p>'
+      : canBuySkins() ? `<button class="primary big" data-act="skin-buyall">Get every skin · ${skinsPriceText()}</button>` : '';
+    return `<div class="panel wide skins">
+      <div class="map-head"><button data-act="skins-back">← Back</button><h2>👕 Skins</h2><span></span></div>
+      <p class="gem-line">💎 <b>${left}</b> to spend <span class="small">(${found} found${next})</span></p>
+      <p class="small">Each gem counts once: finish levels with gems you haven't found before. Skins only change the look.</p>
+      ${row('fire')}${row('water')}
+      ${shop}
     </div>`;
   }
 
@@ -561,6 +660,11 @@ export async function startGame(): Promise<void> {
     if (act === 'create') void create();
     else if (act === 'coop') show('coop');
     else if (act === 'settings') show('settings');
+    else if (act === 'skins') { skinsBack = screen === 'lobby' ? 'lobby' : 'home'; pendingUnlock = ''; show('skins'); }
+    else if (act === 'skins-back') show(skinsBack === 'lobby' && session.code ? 'lobby' : 'home');
+    else if (act === 'skin-wear') wearSkin(el.dataset.e as Elem, el.dataset.h as HairStyle);
+    else if (act === 'skin-unlock') unlockSkin(el.dataset.e as Elem, el.dataset.h as HairStyle);
+    else if (act === 'skin-buyall') void doBuySkins();
     else if (act === 'soon') toast('⚔ Versus race: coming in a future update.');
     else if (act === 'join') void join(normalizeRoomCode(($<HTMLInputElement>('#code')).value));
     else if (act === 'share') void shareLink();
@@ -714,6 +818,7 @@ export async function startGame(): Promise<void> {
   function swapRoles(): void {
     if (session.isHost) {
       myElem = other(myElem);
+      applySkins();
       send({ t: 'roles', host: myElem });
       render();
     } else send({ t: 'swap' });
@@ -895,6 +1000,7 @@ export async function startGame(): Promise<void> {
     beaten = newRecord ? getRecord(level.id) : undefined; // read before the claim replaces it on this phone
     // both phones claim the same run: the room code and round are the same on both, and so is the host's time
     if (official) claimRecord({ lv: level.id, run: `${session.code}:${round}`, time: data.time, elem: myElem, me: myName, friend: partnerName });
+    if (official) recordGems(level.id, collected); // each gem counts once, ever, toward skins (12.7)
     recordResult(level.id, stars, data.time); // saved on both phones (12.3)
     deaths = data.deaths;
     endLevel('win', data.time, stars);
@@ -1099,7 +1205,7 @@ export async function startGame(): Promise<void> {
     if (s === 'connected') {
       if (pairedRoom !== session.code) { pairedRoom = session.code; track('paired', { s: session.isHost ? 'host' : 'guest' }); }
       lostEl.classList.add('hidden');
-      send({ t: 'hello', v: __BUILD__, pv: playVersion(), own: ownsGame() ? 1 : 0, name: myName, done: Object.keys(loadProgress()), id: phoneId() });
+      send({ t: 'hello', v: __BUILD__, pv: playVersion(), own: ownsGame() ? 1 : 0, name: myName, done: Object.keys(loadProgress()), id: phoneId(), skin: mySkins() });
       sfx.chime([523.25, 783.99]); // "partner joined" (15.5)
       if (settings.haptics) device.haptic(30);
       if (titleScreen(screen) || screen === 'invite') show('lobby');
@@ -1141,6 +1247,8 @@ export async function startGame(): Promise<void> {
         partnerDone = Array.isArray(m.done) ? (m.done as string[]) : [];
         partnerId = typeof m.id === 'string' ? m.id.slice(0, 24) : '';
         partnerOwns = m.own === 1;
+        partnerSkins = readSkins(m.skin); // their hairstyles (12.7); an older game sends none: the normal look
+        applySkins();
         // Tell the host which codes this phone remembers for this partner; the host settles them (G3, G12).
         if (partnerId && !session.isHost) send({ t: 'mycodes', codes: Object.fromEntries(CODE_CHAPTERS.map((ch) => [ch, loadCode(ch, partnerId)])) });
         const v = Number(m.v);
@@ -1157,8 +1265,13 @@ export async function startGame(): Promise<void> {
         if (screen === 'lobby' || screen === 'map') render();
         break;
       }
+      case 'skin': // the friend changed their hairstyles (12.7)
+        partnerSkins = readSkins(m.skin);
+        applySkins();
+        break;
       case 'roles':
         if (m.host === 'fire' || m.host === 'water') myElem = other(m.host);
+        applySkins();
         readyMe = readyPartner = false;
         if (screen === 'lobby' || screen === 'map') render();
         break;
@@ -1333,7 +1446,12 @@ export async function startGame(): Promise<void> {
     if (!ownsGame()) toast('No purchase found for this Google account.', 4000);
   }
 
-  initBilling((owned) => { if (owned) ownedNow(); });
+  applySkins(); // this phone's hairstyles on the main screen (12.7)
+  initBilling((owned) => { if (owned) ownedNow(); }, () => {
+    toast('✨ Every skin unlocked. Thank you!', 4000);
+    sfx.chime([523.25, 659.25, 783.99, 1046.5]);
+    if (screen === 'skins') render();
+  });
 
   // Store app: Android's back button goes one step back, like the screen's own back button (closes a popup,
   // pauses or resumes a level, results → map → characters → leave the room → co-op → main screen). On the main screen it
@@ -1345,6 +1463,7 @@ export async function startGame(): Promise<void> {
     invite: '[data-act="leave"]',
     coop: '[data-act="tohome"]',
     settings: '[data-act="tohome"]',
+    skins: '[data-act="skins-back"]',
     designer: '[data-act="tohome"]',
     import: '[data-act="tohome"]',
     editor: '[data-ed="done"]', // saves first, like tapping Done

@@ -181,3 +181,47 @@ export function drawBand(upper: HairChain, lower: HairChain, v: { facing: number
   lower.tail(g, 2.6, 2, C(0x7a1d08), C(0xb33a12));
   upper.tail(g, 3, 2.3, C(0x7a1d08), C(0xb33a12));
 }
+
+/** Her trailing hair chains for a hairstyle skin (12.7): [main, second tail or null]. Curly has none (drawn on her head). */
+export function coolHairChains(style: string): [HairChain, HairChain | null] {
+  const main = style === 'ponytail' ? COOL_PONY : style === 'twintails' ? COOL_TWIN : style === 'straight' ? COOL_STRAIGHT : COOL_HAIR;
+  return [new HairChain(main), style === 'twintails' ? new HairChain(COOL_TWIN_FAR) : null];
+}
+
+/**
+ * Simulates her trailing hair for her hairstyle skin and draws it into every graphics in `gs` (the level, or the
+ * title scene and its shadow). Returns false for curly, which has no trailing hair.
+ */
+export function drawCoolHair(
+  style: string, hair: HairChain, hair2: HairChain | null,
+  v: { facing: number; headPoint(x: number, y: number): { x: number; y: number } },
+  reset: boolean, dt: number, time: number, speed: number, gs: Graphics[], C: (c: number) => number = (c) => c,
+): boolean {
+  for (const g of gs) g.clear();
+  if (style === 'curly') return false;
+  const tail = (c: HairChain, hx: number, hy: number, w0: number, w1: number, col: number) => {
+    const root = v.headPoint(hx, hy);
+    if (reset) c.reset(root.x, root.y, v.facing);
+    c.update(root.x, root.y, v.facing, dt, time, speed);
+    for (const g of gs) {
+      c.ribbon(g, w0, w1, C(col));
+      c.ribbon(g, w0 * 0.4, Math.min(w1, 0.6), C(0x7adfff), 0.55);
+    }
+  };
+  if (style === 'ponytail') tail(hair, -8.5, -8, 9, 1.4, 0x1fa3ff);
+  else if (style === 'straight') tail(hair, -8, -1, 12, 6, 0x1fa3ff); // a wide sheet that barely tapers
+  else if (style === 'twintails') {
+    if (hair2) tail(hair2, -5, -9.5, 7, 1.4, 0x1580e4); // the far tail, a little darker
+    tail(hair, -7.5, -4, 8, 1.4, 0x1fa3ff);
+  } else { // her normal long hair
+    const root = v.headPoint(-7.5, -2.5);
+    if (reset) hair.reset(root.x, root.y, v.facing);
+    hair.update(root.x, root.y, v.facing, dt, time, speed);
+    for (const g of gs) {
+      hair.ribbon(g, 7.5, 1.6, C(0x1fa3ff));
+      hair.ribbon(g, 3, 0.6, C(0x7adfff), 0.55);
+      hair.line(g, 1, 8, 1.1, C(0xe4faff), 0.7, 1.5);
+    }
+  }
+  return true;
+}
