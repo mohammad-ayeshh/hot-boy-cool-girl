@@ -82,6 +82,13 @@ const HOT = { core: 0xfff0c2, light: 0xffb02e, main: 0xff6a1a, dark: 0xb8320c, i
 const COOL = { core: 0xe4faff, light: 0x7adfff, main: 0x1fa3ff, dark: 0x0b57c9, ink: 0x06244f };
 const SHADES = 0x0a1211;
 
+/** A stiff, quick spring (his hair skins): it overshoots once or twice and settles in a fraction of a second. */
+interface Spring { y: number; v: number }
+function spring(sp: Spring, target: number, k: number, zeta: number, dt: number): void {
+  sp.v += (-k * (sp.y - target) - 2 * zeta * Math.sqrt(k) * sp.v) * dt;
+  sp.y += sp.v * dt;
+}
+
 function mix(a: number, b: number, t: number): number {
   if (t <= 0) return a;
   const ch = (s: number) => Math.round(((a >> s) & 255) + (((b >> s) & 255) - ((a >> s) & 255)) * t);
@@ -105,6 +112,19 @@ export class CharacterView extends Container {
   private readonly head = new Container();
   private readonly headG = new Graphics();
   private blinkAt = 2 + Math.random() * 3;
+  // His hair skins move like fire, not water (12.7): snappy springs, popping flames, bounces on every step.
+  private lastT = -1;
+  private wasGrounded = true;
+  private airVy = 0;
+  private stepIdx = 0;
+  private sparkAcc = 0;
+  /** stretch up when jumping, squash when landing */
+  private readonly hop: Spring = { y: 0, v: 0 };
+  /** Swept back: how long the flames are (short standing, long like a jet when running) */
+  private readonly jet: Spring = { y: 0.75, v: 0 };
+  /** a boing on every step (curls, short flames) */
+  private readonly boing: Spring = { y: 0, v: 0 };
+  private readonly sparks: { x: number; y: number; vx: number; vy: number; life: number; max: number }[] = [];
 
   constructor(readonly elem: Elem) {
     super();
@@ -195,26 +215,66 @@ export class CharacterView extends Container {
       return i % 2 === 0 ? v * flame * sputter * flick : -4 + (v + 4) * flame * sputter * flick; // grows from the head's middle
     });
     const style = HOT_FLAMES[this.hair];
+    // the skins' motion (the normal crown keeps its own flicker only)
+    const dt = this.lastT < 0 ? 0 : Math.min(0.05, Math.max(0, p.time - this.lastT));
+    this.lastT = p.time;
+    const moving = a && this.hair !== 'classic';
+    if (moving) this.hotHairMotion(p, run, dt);
+    const S = 1 + this.hop.y; // stretched up when jumping, squashed when landing
+    const squash = (x: number, y: number): [number, number] => moving ? [x * (1 - this.hop.y * 0.35), -4 + (y + 4) * S] : [x, y];
+    const shaped = (pts: number[], tips: boolean): number[] => {
+      const out: number[] = [];
+      for (let i = 0; i < pts.length; i += 2) {
+        let x = pts[i], y = pts[i + 1];
+        const k = i >> 1, tip = tips && k % 2 === 1;
+        if (moving && this.hair === 'swept' && x < 0) {
+          // jet flames: longer and flatter the faster he runs, short and lifted when he stands
+          const L = this.jet.y;
+          y += (L - 1) * -x * 0.5;
+          x *= L;
+          if (tip && run) y += Math.sin(p.time * 41 + k * 2.3) * 0.9 * p.speed; // a fast buzz at the tips
+        }
+        if (moving && this.hair === 'short' && tip) {
+          // popcorn: each little flame pops up on its own, faster when he's excited
+          const pop = Math.max(0, Math.sin(p.time * (5 + p.excite * 7) * (1 + k * 0.13) + k * 2.1)) ** 12;
+          const dx = x, dy = y + 4, d = Math.hypot(dx, dy) || 1;
+          x += (dx / d) * pop * 4.5;
+          y += (dy / d) * pop * 4.5 + this.boing.y * 3;
+        }
+        [x, y] = squash(x, y);
+        out.push(x, y);
+      }
+      return out;
+    };
     if (this.hair === 'curly') {
       // curly fire: round puffs that grow from the head's middle like the crown, a small flame on the top ones
       const f = flame * sputter;
-      const at = (x: number, y: number): [number, number] => [x * f, -4 + (y + 4) * f];
-      HOT_CURLS.forEach(([x, y, r], k) => {
-        const [cx, cy] = at(x, y);
+      const at = (x0: number, y0: number, k = 0): [number, number] => {
+        const [x, y] = squash(x0, y0 + (moving ? this.boing.y * 4 * (1 + k * 0.04) : 0)); // the curls bounce on every step
+        return [x * f, -4 + (y + 4) * f];
+      };
+      const rs = moving ? 1 + this.boing.y * 0.12 : 1; // and widen a little as they land
+      HOT_CURLS.forEach(([x, y, r0], k) => {
+        const r = r0 * rs;
+        const [cx, cy] = at(x, y, k);
         if (k < 5) {
           const flick = a ? 1 + Math.sin(p.time * (11 + k * 2.3) + k * 1.7) * 0.12 : 1;
           h.poly([cx - r * 0.6, cy - r * 0.3, cx + r * 0.2, cy - r * 2.1 * flick, cx + r * 0.7, cy - r * 0.2]).fill(C(HOT.main));
         }
         h.circle(cx, cy, r * f).fill(C(k < 5 ? HOT.main : mix(HOT.main, HOT.light, 0.35)));
       });
-      HOT_CURLS.forEach(([x, y, r]) => { // the curl inside every puff
-        const [cx, cy] = at(x, y);
-        const rr = r * f * 0.5;
+      HOT_CURLS.forEach(([x, y, r], k) => { // the curl inside every puff
+        const [cx, cy] = at(x, y, k);
+        const rr = r * rs * f * 0.5;
         h.moveTo(cx + rr, cy).arc(cx, cy, rr, 0, Math.PI * 1.4).stroke({ width: 1.2, color: C(HOT.core), alpha: 0.85, cap: 'round' });
       });
+      for (const sp of this.sparks) { // sparks popping off the top while he runs
+        const u = sp.life / sp.max;
+        h.circle(sp.x, sp.y, 0.5 + 1.3 * u).fill({ color: C(u > 0.5 ? HOT.core : HOT.light), alpha: Math.min(1, u * 1.6) });
+      }
     } else {
-      h.poly(crown(style ? style[0] : CROWN)).fill(C(HOT.main));
-      h.poly(crown(style ? style[1] : CROWN_IN)).fill(C(HOT.light));
+      h.poly(crown(shaped(style ? style[0] : CROWN, true))).fill(C(HOT.main));
+      h.poly(crown(shaped(style ? style[1] : CROWN_IN, false))).fill(C(HOT.light));
     }
     // head shape: slightly angular
     h.roundShape([{ x: -10, y: -6 }, { x: 0, y: -10.5 }, { x: 10.5, y: -5 }, { x: 10.5, y: 5 }, { x: 4, y: 10.5 }, { x: -6, y: 9.5 }, { x: -10.5, y: 3 }], 4.5).fill(C(HOT.light));
@@ -242,6 +302,37 @@ export class CharacterView extends Container {
     h.moveTo(5, -3.4).lineTo(10, -5.6 - worried).stroke({ width: 2, color: ink, cap: 'round' });
     h.moveTo(1.5, 4.8).quadraticCurveTo(6, 7.5, 9.5, 3.6).stroke({ width: 1.6, color: ink, cap: 'round' });
     h.restore();
+  }
+
+  /** Steps his hair skins' springs and sparks (12.7): quick and snappy like fire, never a slow wave like hers. */
+  private hotHairMotion(p: Pose, run: boolean, dt: number): void {
+    if (!this.wasGrounded && p.grounded) { // landing: squash, then spring back
+      const hit = Math.min(1, 0.35 + this.airVy / 18);
+      this.hop.v -= 7 * hit;
+      this.boing.v += 6 * hit;
+    }
+    if (p.grounded) this.airVy = 0;
+    else this.airVy = Math.max(this.airVy, p.vy);
+    this.wasGrounded = p.grounded;
+    const idx = Math.floor(p.runPhase / Math.PI);
+    if (run && idx !== this.stepIdx) this.boing.v += 3.2; // a boing on every footstep
+    this.stepIdx = idx;
+    spring(this.hop, p.grounded ? 0 : p.vy < 0 ? 0.22 : 0.1, 500, 0.3, dt);
+    spring(this.jet, 0.75 + 0.65 * (p.grounded || p.speed > 0.3 ? p.speed : 0.3), 320, 0.3, dt);
+    spring(this.boing, 0, 600, 0.22, dt);
+    // sparks off the curls while he runs
+    for (const sp of this.sparks) { sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vy -= 25 * dt; sp.life -= dt; }
+    for (let i = this.sparks.length - 1; i >= 0; i--) if (this.sparks[i].life <= 0) this.sparks.splice(i, 1);
+    if (this.hair === 'curly' && p.speed > 0.2) {
+      this.sparkAcc += dt * 12 * p.speed;
+      while (this.sparkAcc >= 1 && this.sparks.length < 12) {
+        this.sparkAcc -= 1;
+        const [x, y] = HOT_CURLS[Math.floor(Math.random() * 5)];
+        const max = 0.3 + Math.random() * 0.3;
+        this.sparks.push({ x: x + (Math.random() - 0.5) * 4, y: y - 4, vx: -15 - Math.random() * 25, vy: -35 - Math.random() * 35, life: max, max });
+      }
+      if (this.sparkAcc >= 1) this.sparkAcc = 0;
+    }
   }
 
   // ------------------------------------------------------------------ Cool Girl

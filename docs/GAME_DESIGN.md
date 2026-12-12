@@ -429,6 +429,17 @@ sheet in dev at `skins-preview.html`, picture `docs/skins/hairstyles.jpg`. **Pic
 | Short flames: short, neat little flames close to his head | Twin tails: one lifts behind her, one hangs down, each with a tie |
 | Curly: round fire curls, small flames on the top ones (brought back by the owner 2026-12-12 to judge in a level) | Curly: big water curls down to her shoulders |
 
+**His hair skins move like fire, not like her water hair** (asked by the owner 2026-12-12: "not floaty and smooth, it
+should match his character"). Hers is a slow wave that follows her; his is quick, stiff springs that overshoot once and
+snap back (about a quarter of a second), bounces on his footsteps, and crackle:
+- **Swept back, "jet flames":** short and lifted when he stands, long and flat like a jet when he runs (the faster, the
+  longer), with a fast buzz at the tips; when he stops they snap forward once and back.
+- **Short flames, "popcorn":** the little flames pop up one at a time like a crackling campfire, faster when he's excited.
+- **Curly, "springy curls":** the curls bounce on every step and widen a little as they land; sparks pop off the top while he runs.
+- **All three:** the flames stretch up when he jumps and squash, then spring back, when he lands. The normal crown keeps
+  only its own flicker. Try it on one device in the Feel Lab: `?lab=1-3&hot=curly` (or `swept`, `short`).
+Picture of the motion in a real level: `docs/skins/hot-hair-motion.jpg`.
+
 Rejected: Hot Boy flame mohawk, wild spikes, flame quiff, top knot; Cool Girl short bob. Outfits (jacket or
 dress, with shoes as part of it) are the next set, later.
 

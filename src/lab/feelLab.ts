@@ -11,6 +11,7 @@ import { findLevel, levelData } from '../game/levels';
 import { randomCode } from '../game/teamCode';
 import { load, save, type Key } from '../game/settings';
 import { Stage, createApp } from '../play/stage';
+import { HOT_HAIRS, type HairStyle } from '../render/character';
 import { Panel } from './panel';
 
 const NAMES: Record<Elem, string> = { fire: '🔥 Hot Boy', water: '💧 Cool Girl' };
@@ -25,6 +26,9 @@ export async function startFeelLab(): Promise<void> {
   const room = which === 'vault' ? vaultLevel() : which === 'crumble' ? crumbleLevel() : which === 'timer' ? timerLevel() : which === 'tide' ? tideLevel() : official?.rows ? levelData(official, randomCode()) : labLevel();
   const stage = new Stage(app, settings, room, { sandbox: true });
   stage.setLocal({ fire: true, water: true });
+  // &hot=swept|short|curly: try his hairstyle skins in the room (12.7)
+  const hot = new URLSearchParams(location.search).get('hot');
+  if (hot && (HOT_HAIRS as readonly string[]).includes(hot)) stage.setHair('fire', hot as HairStyle);
   stage.hintZones();
 
   const ui = $('ui');
