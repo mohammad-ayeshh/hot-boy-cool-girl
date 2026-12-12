@@ -179,10 +179,10 @@ export const ROUTES: Record<string, Route | (() => Route)> = {
       to(24.5), say('she holds the button'), heard('he holds the button'), gateOpen(1), to(30.5)],
   },
   '4-2': {
-    fire: [to(8.4), jump(10.5), say('he is on the left lift'), platAt(0, 1), jump(16.0), to(17.5), say('he holds the top button'), heard('she is on the right lift'),
-      to(18.3), platAt(1, 0), jump(20.4, { at: 18.3 }), to(25.5)],
-    water: [heard('he is on the left lift'), to(5.5), heard('he holds the top button'), to(11.4), jump(13.6, { at: 11.4 }), say('she is on the right lift'),
-      platAt(1, 0), to(20.4), jump(22.4, { at: 20.4 }), to(27.5)],
+    fire: [to(8.0), jump(5.5), say('he is on the left lift'), platAt(0, 1), to(15.5), say('he holds the top button'), heard('she is on the right lift'),
+      to(17.5), platAt(1, 0), to(29.5), to(13.5)],
+    water: [heard('he is on the left lift'), to(16.5), heard('he holds the top button'), to(24.0), jump(26.5), say('she is on the right lift'),
+      platAt(1, 0), to(8.4), jump(3.5, { at: 8.4 }), to(1.6), jump(8.5, { at: 3.2 }), to(18.5)],
   },
   '4-3': {
     fire: [to(11.5), to(7.5), to(11.5), say('he holds the button'), heard('she holds the button'), gateOpen(0), to(14.5)],
@@ -223,11 +223,11 @@ export const ROUTES: Record<string, Route | (() => Route)> = {
     water: [heard('he holds the button'), gateOpen(0), to(2.5)],
   },
   '5-5': {
-    fire: [to(7.4), jump(10.6, { at: 7.4 }), to(11.4), jump(14.6, { at: 11.4 }), to(15.4), jump(18.6, { at: 15.4 }), to(21.3), jump(24.7, { at: 21.3 }),
-      to(29.4), say('he is on the trapdoor'), until('he is down', (w) => w.body.fire.y > 13.9), to(26.5), say('he holds the button'),
-      until('she is at her door', (w) => w.body.water.x > 29.2), to(27.5)],
-    water: [to(7.5), heard('he is on the trapdoor'), until('he is down', (w) => w.body.fire.y > 13.9), to(10.3), jump(13.7, { at: 10.3 }), to(14.4),
-      jump(17.6, { at: 14.4 }), to(18.4), jump(20.6, { at: 18.4 }), to(21.4), jump(23.6, { at: 21.4 }), to(24.4), heard('he holds the button'), gateOpen(1), to(29.5)],
+    fire: [to(2.5), jump(2.5), to(5.6), jump(9.8, { at: 6.2 }), jump(11.8), jump(13.8), jump(15.8), jump(17.5), to(18.9), say('he is on the trapdoor'),
+      until('he is down', (w) => w.body.fire.y > 14.9), to(15.5), say('he holds the button'),
+      until('she is in', (w) => w.body.water.x < 19.7 && w.body.water.y < 15.1), to(17.5)],
+    water: [to(24.8), jump(26.8), jump(28.6), to(29.5), to(30.5), heard('he is on the trapdoor'), until('he is down', (w) => w.body.fire.y > 14.9),
+      to(27.6), to(25.8), heard('he holds the button'), gateOpen(1), jump(22.0, { at: 25.4 }), to(19.5)],
   },
 
   // ---- Chapter 6 (played with TEST_CODE: the real code is random per team, 16.7)

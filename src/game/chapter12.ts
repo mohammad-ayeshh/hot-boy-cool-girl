@@ -13,7 +13,7 @@ export const CHAPTER_12: LevelDef[] = [
     id: '12-1',
     name: 'Three Ledges',
     idea: 'one stair of long ledges for two: hold the gate below, then be let up from above, with the poison behind',
-    targetTime: 40,
+    targetTime: 30,
     tide: { from: 15, to: 6.6, speed: 0.31 },
     rows: [
       '################################',
@@ -53,7 +53,7 @@ export const CHAPTER_12: LevelDef[] = [
     id: '12-2',
     name: 'Spent Stones',
     idea: 'he holds her climb from just above the poison, then runs stairs and a bridge of dust; she must go back down for him',
-    targetTime: 30,
+    targetTime: 25,
     tide: { from: 15, to: 5.6, speed: 0.4 },
     rows: [
       '################################',
@@ -97,7 +97,7 @@ export const CHAPTER_12: LevelDef[] = [
     id: '12-3',
     name: 'The Well',
     idea: 'one lift up the well, sent from below and called from above; the last one down opens the doors on a clock',
-    targetTime: 35,
+    targetTime: 25,
     tide: { from: 15, to: 6.6, speed: 0.38 },
     rows: [
       '################################',
@@ -134,7 +134,7 @@ export const CHAPTER_12: LevelDef[] = [
     id: '12-4',
     name: 'Islands in the Dark',
     idea: 'cross the low islands the other way round, guided, and hold the gate from just above the poison',
-    targetTime: 25,
+    targetTime: 20,
     tide: { from: 15, to: 5.6, speed: 0.35 },
     rows: [
       '################################',
@@ -189,7 +189,7 @@ export const CHAPTER_12: LevelDef[] = [
     id: '12-5',
     name: 'Twin Chimneys',
     idea: 'two chimneys, each blocked for the one who starts in it: swap through the window without touching, then let each other up three times',
-    targetTime: 22,
+    targetTime: 15,
     apart: true,
     tide: { from: 15, to: 5.6, speed: 0.36 },
     rows: [
@@ -227,7 +227,7 @@ export const CHAPTER_12: LevelDef[] = [
     id: '12-6',
     name: 'The Pyramid',
     idea: 'a stepped pyramid with a tunnel through it: she climbs on the right but must open his gates on the left',
-    targetTime: 22,
+    targetTime: 20,
     tide: { from: 15.6, to: 5.6, speed: 0.6 },
     rows: [
       '################################',
@@ -269,7 +269,7 @@ export const CHAPTER_12: LevelDef[] = [
     id: '12-7',
     name: 'Two Lanes of Dust',
     idea: 'sideways first: two long lanes of dust run at the same moment on one clock, and steps only the partner can see',
-    targetTime: 20,
+    targetTime: 15,
     tide: { from: 16.4, to: 6.6, speed: 0.45 },
     rows: [
       '################################',
@@ -326,7 +326,7 @@ export const CHAPTER_12: LevelDef[] = [
     id: '12-8',
     name: 'The Diamond',
     idea: 'cross on the middle landing without touching, then open each other\'s door gate on two short clocks at once',
-    targetTime: 25,
+    targetTime: 15,
     apart: true,
     tide: { from: 15, to: 4.6, speed: 0.37 },
     rows: [
@@ -362,7 +362,7 @@ export const CHAPTER_12: LevelDef[] = [
     id: '12-9',
     name: 'Single File',
     idea: 'one spiral path for two who must not touch: a dust tunnel in single file, steps only one of you sees, and one leap at the doors',
-    targetTime: 30,
+    targetTime: 20,
     apart: true,
     tide: { from: 16.4, to: 6.6, speed: 0.34 },
     rows: [

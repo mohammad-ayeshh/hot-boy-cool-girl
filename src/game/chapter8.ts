@@ -11,7 +11,7 @@ export const CHAPTER_8: LevelDef[] = [
     id: '8-1',
     name: 'Keep Apart',
     idea: 'if you touch, you both burst into steam: swap places without meeting',
-    targetTime: 35,
+    targetTime: 20,
     apart: true,
     rows: [
       '################################',
@@ -46,7 +46,7 @@ export const CHAPTER_8: LevelDef[] = [
     id: '8-2',
     name: 'One at a Time',
     idea: 'the cable car fits only one: take turns riding it over the pool, and the first one up takes the far door',
-    targetTime: 45,
+    targetTime: 35,
     apart: true,
     rows: [
       '################################',
@@ -144,7 +144,7 @@ export const CHAPTER_8: LevelDef[] = [
     id: '8-5',
     name: 'The Steam Halls',
     idea: 'everything from Chapter 8 together',
-    targetTime: 60,
+    targetTime: 35,
     apart: true,
     rows: [
       '################################',
@@ -182,7 +182,7 @@ export const CHAPTER_8: LevelDef[] = [
     id: '8-6',
     name: 'The Burrow',
     idea: 'the tunnels are too low to leap over a friend: one ducks into the cellar and holds its button while the other passes above',
-    targetTime: 50,
+    targetTime: 30,
     apart: true,
     rows: [
       '################################',
@@ -291,7 +291,7 @@ export const CHAPTER_8: LevelDef[] = [
     id: '8-9',
     name: 'The Zigzag',
     idea: 'three floors and a hidden button for each: one sees it, the other stands on it; in the low hall, pass by the dip',
-    targetTime: 35,
+    targetTime: 30,
     apart: true,
     rows: [
       '################################',

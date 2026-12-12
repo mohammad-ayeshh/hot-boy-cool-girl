@@ -10,7 +10,7 @@ export const CHAPTER_10: LevelDef[] = [
     id: '10-1',
     name: 'Crumbling Stairs',
     idea: 'single stones up over poison, no stopping; hold the top gate for your friend',
-    targetTime: 30,
+    targetTime: 25,
     rows: [
       '################################',
       '#..............................#',
@@ -94,7 +94,7 @@ export const CHAPTER_10: LevelDef[] = [
     id: '10-3',
     name: 'Leapfrog on Dust',
     idea: 'halls too low to pass: one stands a second on the stone, one leaps over',
-    targetTime: 16,
+    targetTime: 15,
     apart: true,
     rows: [
       '################################',
@@ -130,7 +130,7 @@ export const CHAPTER_10: LevelDef[] = [
     id: '10-4',
     name: 'Blind Tower',
     idea: 'climb stones only your partner sees; take turns holding gates up the tower',
-    targetTime: 30,
+    targetTime: 25,
     rows: [
       '################################',
       '#..............................#',
@@ -215,7 +215,7 @@ export const CHAPTER_10: LevelDef[] = [
     id: '10-6',
     name: 'Run for the Gate',
     idea: 'she lets him through, then must run to open the door gate before he gets there',
-    targetTime: 45,
+    targetTime: 30,
     apart: true,
     rows: [
       '################################',
@@ -258,7 +258,7 @@ export const CHAPTER_10: LevelDef[] = [
     id: '10-7',
     name: 'The Low Shelf',
     idea: 'too low to leap over each other: one waits a second on the shelf, one runs under',
-    targetTime: 30,
+    targetTime: 25,
     apart: true,
     rows: [
       '################################',
@@ -304,7 +304,7 @@ export const CHAPTER_10: LevelDef[] = [
     id: '10-8',
     name: 'Blind Islands',
     idea: 'hidden stepping stones called out loud; on and off the button for the lift',
-    targetTime: 36,
+    targetTime: 25,
     rows: [
       '################################',
       '#..............................#',
@@ -380,7 +380,7 @@ export const CHAPTER_10: LevelDef[] = [
     id: '10-10',
     name: 'The Crumbling Exam',
     idea: 'the exam: blind stones, two lifts, the shelf in a low hall, two blind climbs',
-    targetTime: 50,
+    targetTime: 40,
     apart: true,
     rows: [
       '################################',

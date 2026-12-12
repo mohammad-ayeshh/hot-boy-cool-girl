@@ -103,7 +103,22 @@ check('4-tile ledge is a warning', checkLevel(ledge).some((x) => !x.error && /4-
 // Password gates in homemade levels (16.3, G14).
 // Fingerprints of levels without password things must never change (their ✅ would fall off): these are frozen.
 check('old fingerprints stay the same (1-3)', levelHash(asCustom(2)) === '667ad3e4', levelHash(asCustom(2)));
-check('old fingerprints stay the same (5-5, hidden things)', levelHash(asCustom(24)) === 'f0f0580b', levelHash(asCustom(24)));
+// the old 5-5 room (before its 2026-12-12 remake), frozen here as a sample level with hidden things
+const OLD_5_5: Pick<CustomLevel, 'rows' | 'mechs' | 'seen' | 'pattern'> = {
+  rows: ['################################', '#..............................#', '#..............................#', '#..............................#',
+    '#.............r.........r......#', '#..h...........................#', '########..##..##..####WW####...#', '########PPPPPPPPPP##########...#',
+    '############################...#', '#..............................#', '#..............................#', '#..............................#',
+    '#.......b...........b..........#', '#....c.....................H.C.#', '###########LL##..##.##.#########', '###############PPPPPPPP#########',
+    '################################', '################################'],
+  seen: ['................................', '................................', '................................', '................................',
+    '..............c.................', '................................', '..........cc..cc......cc........', '................................',
+    '................................', '................................', '................................', '................................',
+    '....................h...........', '................................', '...........hh....hh.hh..........', '................................',
+    '................................', '................................'],
+  mechs: [{ kind: 'button', x: 7, y: 13, rune: 'triangle', seen: 'fire' }, { kind: 'gate', x: 28, y: 8, w: 3, h: 1, rune: 'triangle' },
+    { kind: 'gate', x: 25, y: 9, w: 1, h: 5, rune: 'circle' }, { kind: 'button', x: 26, y: 13, rune: 'circle', seen: 'water' }],
+};
+check('old fingerprints stay the same (5-5, hidden things)', levelHash(OLD_5_5) === 'f0f0580b', levelHash(OLD_5_5));
 const vaultIdx = ALL_LEVELS.findIndex((l) => l.id === '6-10');
 const pw: CustomLevel = { ...asCustom(vaultIdx), pattern: { code: ['frog', 'bat', 'frog'], rune: 'star' } };
 pw.mechs = [...pw.mechs, { kind: 'carving', x: 2, y: 3, animal: 'frog', dots: 1 }, { kind: 'carving', x: 5, y: 3, animal: 'bat', dots: 2, seen: 'water' }];

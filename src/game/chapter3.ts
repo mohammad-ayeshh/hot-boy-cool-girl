@@ -7,7 +7,7 @@ export const CHAPTER_3: LevelDef[] = [
     id: '3-1',
     name: 'Going Down',
     idea: 'a lift that goes down: hold a button at the top or the bottom',
-    targetTime: 35,
+    targetTime: 30,
     rows: [
       '################################',
       '#................###############',
@@ -38,7 +38,7 @@ export const CHAPTER_3: LevelDef[] = [
     id: '3-2',
     name: 'Stairway',
     idea: 'a button and a lever with the same rune: hold it, then lock it',
-    targetTime: 40,
+    targetTime: 30,
     rows: [
       '################################',
       '#..............................#',
@@ -71,7 +71,7 @@ export const CHAPTER_3: LevelDef[] = [
     id: '3-3',
     name: 'Gem Run',
     idea: 'a breather: grab every gem, beat the clock',
-    targetTime: 25,
+    targetTime: 20,
     rows: [
       '################################',
       '#..................#...........#',
@@ -102,7 +102,7 @@ export const CHAPTER_3: LevelDef[] = [
     id: '3-4',
     name: 'Three Seals',
     idea: 'flooded tunnels: only the right element gets through',
-    targetTime: 50,
+    targetTime: 40,
     rows: [
       '################################',
       '###########......#.#.#.........#',
@@ -137,7 +137,7 @@ export const CHAPTER_3: LevelDef[] = [
     id: '3-5',
     name: 'The Deep Machine',
     idea: 'everything from Chapter 3 together',
-    targetTime: 110,
+    targetTime: 85,
     rows: [
       '################################',
       '######.......#....##...........#',

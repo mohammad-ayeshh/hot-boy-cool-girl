@@ -10,7 +10,7 @@ export const CHAPTER_9: LevelDef[] = [
     id: '9-1',
     name: 'The Long Way Back',
     idea: 'old friends: swapped levers, a trapdoor and a lift',
-    targetTime: 45,
+    targetTime: 35,
     teamCode: 9,
     rows: [
       '################################',
@@ -50,7 +50,7 @@ export const CHAPTER_9: LevelDef[] = [
     id: '9-2',
     name: 'Steam and Shadows',
     idea: 'cross on stones your partner sees, one at a time',
-    targetTime: 40,
+    targetTime: 25,
     teamCode: 9,
     apart: true,
     rows: [
@@ -98,7 +98,7 @@ export const CHAPTER_9: LevelDef[] = [
     id: '9-3',
     name: 'The Last Rest',
     idea: 'a breather: hidden gems, and a leap over your friend',
-    targetTime: 30,
+    targetTime: 25,
     teamCode: 9,
     apart: true,
     rows: [
@@ -150,7 +150,7 @@ export const CHAPTER_9: LevelDef[] = [
     id: '9-4',
     name: 'The Turning Gears',
     idea: 'one lift rises as the other sinks; pop up through the trapdoor beside your friend',
-    targetTime: 60,
+    targetTime: 55,
     teamCode: 9,
     apart: true,
     rows: [
@@ -282,7 +282,7 @@ export const CHAPTER_9: LevelDef[] = [
     id: '9-7',
     name: 'The Floating Floor',
     idea: 'ride up on opposite sides, then pass on a floor of hidden pools',
-    targetTime: 30,
+    targetTime: 25,
     teamCode: 9,
     apart: true,
     rows: [
@@ -338,7 +338,7 @@ export const CHAPTER_9: LevelDef[] = [
     id: '9-8',
     name: 'Three Floors Down',
     idea: 'zigzag down three floors: hidden pools, a hidden lever and button',
-    targetTime: 45,
+    targetTime: 35,
     teamCode: 9,
     rows: [
       '################################',
@@ -397,7 +397,7 @@ export const CHAPTER_9: LevelDef[] = [
     id: '9-9',
     name: 'The Crossroads',
     idea: 'a ferry only she sees, a blind drop, and a leap at the end',
-    targetTime: 35,
+    targetTime: 25,
     teamCode: 9,
     apart: true,
     rows: [

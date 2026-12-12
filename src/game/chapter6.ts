@@ -12,7 +12,7 @@ export const CHAPTER_6: LevelDef[] = [
     id: '6-1',
     name: 'The First Mark',
     idea: 'a carving shows its animal only when you come close: look around, and remember it',
-    targetTime: 30,
+    targetTime: 25,
     teamCode: 6,
     rows: [
       '################################',
@@ -46,7 +46,7 @@ export const CHAPTER_6: LevelDef[] = [
     id: '6-2',
     name: 'The Hanging Tower',
     idea: 'his lever sends her lift up; from the top she holds the button that brings his',
-    targetTime: 35,
+    targetTime: 30,
     teamCode: 6,
     rows: [
       '################################',
@@ -81,7 +81,7 @@ export const CHAPTER_6: LevelDef[] = [
     id: '6-3',
     name: 'Resting Hall',
     idea: 'a breather: gems all around',
-    targetTime: 25,
+    targetTime: 20,
     teamCode: 6,
     rows: [
       '################################',
@@ -113,7 +113,7 @@ export const CHAPTER_6: LevelDef[] = [
     id: '6-4',
     name: 'Behind the Seal',
     idea: 'a sealed room: open it for each other',
-    targetTime: 40,
+    targetTime: 30,
     teamCode: 6,
     rows: [
       '################################',
@@ -147,7 +147,7 @@ export const CHAPTER_6: LevelDef[] = [
     id: '6-5',
     name: 'Crossed Keys',
     idea: 'the lever for your gate is in the other lane: then climb through the trapdoor together',
-    targetTime: 45,
+    targetTime: 35,
     teamCode: 6,
     rows: [
       '################################',
@@ -185,7 +185,7 @@ export const CHAPTER_6: LevelDef[] = [
     id: '6-6',
     name: 'The Balance Hall',
     idea: 'one rune lifts the low lift and sinks the high one: hold it, and let go, for each other',
-    targetTime: 50,
+    targetTime: 40,
     teamCode: 6,
     rows: [
       '################################',
@@ -223,7 +223,7 @@ export const CHAPTER_6: LevelDef[] = [
     id: '6-7',
     name: 'Three Gates',
     idea: 'a relay through three gates: hold on until your friend is through',
-    targetTime: 40,
+    targetTime: 30,
     teamCode: 6,
     rows: [
       '################################',
@@ -262,7 +262,7 @@ export const CHAPTER_6: LevelDef[] = [
     id: '6-8',
     name: 'The Twin Wells',
     idea: 'she holds his trapdoor open; down in the wells, each lever opens the gate of the other',
-    targetTime: 20,
+    targetTime: 15,
     teamCode: 6,
     rows: [
       '################################',
@@ -301,7 +301,7 @@ export const CHAPTER_6: LevelDef[] = [
     id: '6-9',
     name: 'Steps from the Pit',
     idea: 'raise the steps out of the poison and lock them up; then hold the trapdoor and lock it open from below',
-    targetTime: 40,
+    targetTime: 30,
     teamCode: 6,
     rows: [
       '################################',
@@ -341,7 +341,7 @@ export const CHAPTER_6: LevelDef[] = [
     id: '6-10',
     name: 'The Vault',
     idea: 'enter the four animals in order, taking turns',
-    targetTime: 90,
+    targetTime: 70,
     teamCode: 6,
     rows: [
       '################################',

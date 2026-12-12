@@ -52,7 +52,7 @@ export const CHAPTER_11: LevelDef[] = [
     id: '11-2',
     name: 'The Sinking Bridge',
     idea: 'two hatches over the doors, two clocks: one of them also sinks the bridge your friend must cross',
-    targetTime: 25,
+    targetTime: 15,
     rows: [
       '################################',
       '#..............................#',
@@ -91,7 +91,7 @@ export const CHAPTER_11: LevelDef[] = [
     id: '11-3',
     name: 'The Pit',
     idea: 'over crumbling stones to the islands on three, then her clock lets him climb while his lifts her',
-    targetTime: 18,
+    targetTime: 10,
     rows: [
       '################################',
       '#..............................#',
@@ -202,7 +202,7 @@ export const CHAPTER_11: LevelDef[] = [
     id: '11-5',
     name: 'The Steam Stair',
     idea: 'up a stair over poison in single file without touching, then a lift: who goes up first decides who can reach the far door',
-    targetTime: 38,
+    targetTime: 35,
     apart: true,
     rows: [
       '################################',
@@ -240,7 +240,7 @@ export const CHAPTER_11: LevelDef[] = [
     id: '11-6',
     name: 'Pillar Hop',
     idea: 'one-wide switch pillars over poison: each pillar opens the gate after the next, so you hop past each other in turn',
-    targetTime: 20,
+    targetTime: 15,
     apart: true,
     rows: [
       '################################',
@@ -421,7 +421,7 @@ export const CHAPTER_11: LevelDef[] = [
     id: '11-10',
     name: 'The Hourglass',
     idea: 'the exam: switches you cannot see, two hatches in the neck of an hourglass, dust below, and you must not touch',
-    targetTime: 24,
+    targetTime: 20,
     apart: true,
     rows: [
       '################################',

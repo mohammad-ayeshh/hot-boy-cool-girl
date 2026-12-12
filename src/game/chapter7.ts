@@ -12,7 +12,7 @@ export const CHAPTER_7: LevelDef[] = [
     id: '7-1',
     name: 'Half a Secret',
     idea: 'only one of you sees the carving, and only up close: look around, then say it out loud',
-    targetTime: 30,
+    targetTime: 25,
     teamCode: 7,
     rows: [
       '################################',
@@ -48,7 +48,7 @@ export const CHAPTER_7: LevelDef[] = [
     id: '7-2',
     name: 'The Unseen Bridge',
     idea: 'cross on stones only your partner sees',
-    targetTime: 30,
+    targetTime: 25,
     teamCode: 7,
     rows: [
       '################################',
@@ -97,7 +97,7 @@ export const CHAPTER_7: LevelDef[] = [
     id: '7-3',
     name: 'Quiet Hall',
     idea: 'a breather: some gems only your partner can see',
-    targetTime: 30,
+    targetTime: 25,
     teamCode: 7,
     rows: [
       '################################',
@@ -149,7 +149,7 @@ export const CHAPTER_7: LevelDef[] = [
     id: '7-4',
     name: 'The Quiet Lift',
     idea: 'she sees the button that sends the lift up to the door room: guide him onto it',
-    targetTime: 50,
+    targetTime: 40,
     teamCode: 7,
     // Remade 2026-11-17 (D14). Two floors and a lift shaft: the doors are up in the loft. The lift's button is on
     // the steps past the lava (only he gets there) and only she sees it. She rides up and holds the loft's own
@@ -189,7 +189,7 @@ export const CHAPTER_7: LevelDef[] = [
     id: '7-5',
     name: 'One Bridge, Two Halves',
     idea: 'one row of stones over the lake, and each of you sees only half of them',
-    targetTime: 35,
+    targetTime: 30,
     teamCode: 7,
     // Remade 2026-11-17 (D14). Two cliffs and a poison lake. Four stepping stones cross it, up and down: she sees
     // the 1st and 3rd, he the 2nd and 4th. The gate on the far cliff opens from a button at the end of the little
@@ -246,7 +246,7 @@ export const CHAPTER_7: LevelDef[] = [
     id: '7-6',
     name: 'Two Stairs, One Tower',
     idea: 'climb your own stair to the tower: the lever on your stair is one only your partner sees, and it opens their gate',
-    targetTime: 25,
+    targetTime: 20,
     teamCode: 7,
     // Remade 2026-11-17 (D14). A tower in the middle with both doors on top, a stair on each side. Each stair has a
     // lever in a corner that only the partner sees, and it opens the partner's gate into the tower: each guides the
@@ -286,7 +286,7 @@ export const CHAPTER_7: LevelDef[] = [
     id: '7-7',
     name: 'The Switchback',
     idea: 'three floors, and each hides pools only your partner sees: let them call your jump',
-    targetTime: 30,
+    targetTime: 25,
     teamCode: 7,
     // Remade 2026-11-17 (D14). Three long floors stacked like a switchback. He walks the top floor and drops through a
     // trapdoor she holds open from the bottom floor; she walks the bottom and rides a lift he sends with a lever.
@@ -344,7 +344,7 @@ export const CHAPTER_7: LevelDef[] = [
     id: '7-8',
     name: 'The Blind Well',
     idea: 'he sees every ledge in the well and talks her up; up top she stands where he says, to bring him across',
-    targetTime: 35,
+    targetTime: 30,
     teamCode: 7,
     // Remade 2026-11-17 (D14). A wide well over poison between his high shelf and the doors' rim. Only he sees the
     // ledges in the well and the button on the rim; she sees neither. He opens her way into the well with his lever
@@ -404,7 +404,7 @@ export const CHAPTER_7: LevelDef[] = [
     id: '7-9',
     name: 'The Ring of Trust',
     idea: 'this time she sees almost everything: trust her eyes all the way round, and keep her off the one thing only you see',
-    targetTime: 40,
+    targetTime: 30,
     teamCode: 7,
     // Remade 2026-11-17 (D14). A ring of corridors round a big block, with the doors on top. She sees the button that
     // sends her lift up, the stepping ledges up his shaft and the water on his path; he sees only the lava on top.
@@ -464,7 +464,7 @@ export const CHAPTER_7: LevelDef[] = [
     id: '7-10',
     name: 'The Whispering Vault',
     idea: 'enter the code together: some stones only your partner sees',
-    targetTime: 100,
+    targetTime: 75,
     teamCode: 7,
     rows: [
       '################################',

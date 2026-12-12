@@ -805,6 +805,17 @@ These sketches are a starting point. The real levels are built and tuned in the 
 
 **Star times** for Chapters 2–4 are first guesses (D12): tune them after real playthroughs.
 
+#### The remake (2026-12-12, D14)
+4-2 was a close cousin of 1-4 "Going Up" (85% the same room: a tall pit on the left and a lift up to a ledge with the doors on the right). The owner chose to keep 1-4 as it is and give 4-2 a new room. The idea and its place in the chapter stay the same; the table above describes the old room. 4-1, 4-3, 4-4 and 4-5 did not change. Picture, old and new side by side: [`docs/levels/remake-4-2.png`](levels/remake-4-2.png).
+
+| # | Name | The room | What each player does |
+|---|---|---|---|
+| 2 | **Counterweight** | A cave at the bottom where both start, a thick band of rock, and a hall on top with the two doors. Two lift shafts go up through the rock, far apart: his on the left (a lava puddle on his way to it) and hers on the right (a water puddle on hers). One rune moves both lifts: while it is on, his lift is up and hers is down. One button is in the middle of the cave, one between the doors. | He steps onto his lift and she holds the cave button: he rides up while, at the same moment, her lift comes down. Up top he holds the button between the doors, so her lift stays down while she leaves her button and steps on. He lets go: her lift carries her up and his sinks. (The other way round also works: he holds the cave button so her lift comes down, lets go to send her up, and she holds the top button to bring him up.) |
+
+Gems: one in each shaft (taken while riding), one in each puddle, and one at each far end of the top hall, past the other player's shaft (a small jump over the hole when that lift is down).
+
+**Proven winnable:** the route robot wins in 16.5 s with all 6 gems. Star time 45 s (a first guess, D12). The look-alike robot puts the new room at 63% (closest: 12-9).
+
 
 ### 16.7 Ideas for future chapters 💬
 *Proposed 2026-10-24 by the owner; none decided yet.* Rule for all of them: **introduce each new mechanic alone, in its simplest form, before mixing it with others** (D2, D3).
@@ -938,7 +949,7 @@ First level ideas (they will change while building):
 - **12:** Higher Ground · Burning Bridges (crumbling) · Last Breath (timed) · Trust Fall (eyes, Don't touch) · The Last Trial (everything).
 
 #### The remake: every level its own room 💬
-*Started 2026-11-16. The rules are agreed (D14, "What HARD means" above). Chapters 6–12 were remade on 2026-11-20 and Chapter 13 on 2026-11-21; left: the old cousins 1-4/4-2 and 5-1/5-5 (the owner decides).*
+*Started 2026-11-16. The rules are agreed (D14, "What HARD means" above). Chapters 6–12 were remade on 2026-11-20 and Chapter 13 on 2026-11-21. The last cousins were done on 2026-12-12: the owner kept 1-4 and 5-1, and 4-2 and 5-5 got new rooms (16.6, 16.8). `check:unique` now passes: every level is its own room.*
 
 The owner played the 100 levels and found that many look the same: on the road to 100, most new levels were an older room mirrored or with a mechanic added. The look-alike robot (`npm run check:unique`) agrees. Each family below keeps its first room; the others get a new room under the same id, so saved progress and the map stay as they are.
 
@@ -1087,6 +1098,25 @@ How to sell the game: see [`docs/MARKETING.md`](MARKETING.md).
 | 5 | **Blind Trust** | **Final exam** | Hidden platforms, buttons and dangers for **both** players at once, plus hidden gems for the stars. Each player must guide and be guided. |
 
 **Star times** are first guesses (D12): tune them after real playthroughs.
+
+#### The remake (2026-12-12, D14)
+5-5 was a close cousin of 5-1 "Invisible Bridge" (80% the same room: the same two floors with hidden stepping stones over poison; 5-5 only added buttons and gates). The owner chose to keep 5-1 as it is and give 5-5 a new room. It is still the chapter's final exam, "guide and be guided". 5-1 to 5-4 did not change. Picture, old and new side by side: [`docs/levels/remake-5-5.png`](levels/remake-5-5.png).
+
+**The room:** a wall from the ceiling splits the room in two. On the left (Hot Boy's side) a stepped mound climbs to a small shrine; the shrine, with both doors, is inside the mound. On the right (Cool Girl's side) there is a high shelf on the far wall. The shrine has two ways in: a trapdoor in its roof (his) and a gate in its right wall (hers).
+
+**Who sees what** (each one sees what the other needs):
+- Only Cool Girl sees: the water pool in his floor, the button inside the shrine, and a fire gem high in his corner.
+- Only Hot Boy sees: the stone that leads up to her shelf, the button at the end of her shelf, the lava pool in front of her gate, and a water gem above that stone.
+
+**How a pair solves it:**
+1. He walks right and she shouts "jump!" at the hidden water. He climbs the mound and waits on the trapdoor.
+2. He talks her up: "jump onto the stone above you, then onto the shelf, walk to the end". The end of the shelf is the button that opens his trapdoor, and he drops into the shrine.
+3. She talks him onto the button inside the shrine ("left, all the way to the wall"). It opens her gate.
+4. She comes down and he shouts "jump!" at the hidden lava in front of her gate. She walks in and both stand in their doors.
+
+It uses hidden stones (5-1), hidden buttons (5-2) and hidden pools (5-3); he guides her three times and she guides him twice. The order can't be skipped: only he can reach the trapdoor and only she can reach her gate, and each button is hidden from the one who must stand on it. Every hidden pool has at least 2 tiles of floor before it (E3). A mistake kills (a hidden pool, or a trapdoor or gate closing on you), so the room restarts instead of shutting anyone in.
+
+**Proven winnable:** the route robot wins in 6.9 s with all 4 gems (the robot doesn't need to talk). Star time 60 s (the old room had 70; this room is smaller, but every step needs talking; a first guess, D12). The look-alike robot puts the new room at 48% (closest: 3-4).
 
 ### 16.9 Chapter 6: The Sealed Vault 🔒
 *Planned and built 2026-10-24.* Sketches: [`docs/levels/chapter6.png`](levels/chapter6.png) (a carving shows **?**, because its animal comes from the team's code). Teaches **Password gates** (16.7, G1–G14). Levels 1–4 each carry one animal carving on the main path (G9), with 1–4 dots for its place in the code (G6). Both players see every carving (G10). The symbol stones appear only in level 5 (G13).
@@ -1805,3 +1835,5 @@ We'll go through these in order and fill in a section for each.
 | 2026-12-05 | **The game is free for now (12.6 on hold):** the owner decided selling isn't a good idea yet; money will be decided later. Every chapter stays open to everyone (website and app), `PAYWALL_LIVE` stays off, the purchase code stays in place but unused. The website, privacy page, link previews and the GitHub README say "free"; the "Only one of you pays" picture is off the website. Still no ads. |
 | 2026-12-09 | **Play stats (13.9):** after the game was posted, the owner wants to see how many people play, when, on what phone and where they stop. Chosen: Cloudflare Web Analytics for the website plus our own anonymous tracker for the game (random player id, no names, no IP kept, country only) on a separate Cloudflare Worker with a D1 database and a password-protected stats page; a Settings switch turns it off, Global Privacy Control / Do Not Track are respected, data is deleted after 12 months. Google Analytics was rejected (cookies, would scare players). The privacy page's "no tracking" promise is rewritten honestly before it goes live. The website's main button becomes "Play in your browser" for everyone (some people were scared to install the APK). Plan and progress: `docs/PLAY_STATS.md`. |
 | 2026-12-12 | **Money direction (12.6):** the owner needs income but nothing may hurt the fun (still no ads). Agreed: money follows players, so **the Google Play closed test comes first**, then clips. The game stays free; money comes from an optional supporter option (a tip link on the website, and later a one-time "Supporter Pack" of looks-only extras in the app) rather than a locked game. Steam is the bigger bet for later. Details are decided one at a time when we get there. |
+| 2026-12-12 | **The last look-alike levels (D14, 16.7 "The remake"):** the owner kept 1-4 "Going Up" and 5-1 "Invisible Bridge" and asked for new rooms for their cousins. **4-2 Counterweight** is now a cave with two far-apart lift shafts up to a door hall (same idea: one rune, one lift up and the other down; 16.6). **5-5 Blind Trust** is now a split room with a stepped mound and a shrine holding the doors, where each player guides the other past hidden stones, buttons and pools (16.8). Same ids, so saved progress keeps working. `check:unique` passes for all 100 levels (new rooms 63% and 48% at most). Star times 45 s and 60 s are first guesses. |
+| 2026-12-12 | **Star times tightened (12.1, D12):** the first real pair from `/stats` (Dec 11) got ⭐⭐⭐ on almost every level of Chapters 8–12, often in half the time, so the owner asked for shorter 3-star times. Rule used: where that pair got 3 stars, the new time is their winning time + 25%, rounded up to 5 s; where they missed the third star, the time stays; Chapters 3–7 (no data yet) are about 25% shorter; Chapters 1–2 (first impression) and 12-10 / Chapter 13 (not played yet) stay; a time is never raised and never below 1.5x the robot's time. 68 levels changed (new 4-2: 35 s, new 5-5: 45 s). Stars already earned are kept (`recordResult` never lowers them), and star times no longer count in the play version (`version.ts`), so tuning them never splits friends. Retune when more players show up in `/stats`. |
