@@ -173,6 +173,30 @@ export function pickOutfit(elem: Elem, fit: Outfit): boolean {
   return true;
 }
 
+/** Is there still a skin this phone doesn't own? */
+function skinLeftToUnlock(): boolean {
+  if (ownsAllSkins()) return false;
+  return (['fire', 'water'] as const).some((e) => hairsFor(e).some((h) => !ownsHair(e, h)) || outfitsFor(e).some((f) => !ownsOutfit(e, f)));
+}
+
+const NOTICE_KEY = 'hbcg.skinNotice.v1';
+
+/**
+ * The "you can unlock a skin" notice (12.7, owner 2026-12-13): true once, on the finish that brings the gems left to
+ * 100 or more. It shows again only after the gems left dropped under 100 (a skin was unlocked) and climbed back.
+ * A player who already has 100+ when this arrives sees it once at their next finish. Nothing left to unlock: never.
+ */
+export function takeSkinNotice(): boolean {
+  const armed = read<{ armed?: boolean }>(NOTICE_KEY, {}).armed !== false;
+  if (gemsLeft() < SKIN_COST) {
+    if (!armed) write(NOTICE_KEY, { armed: true });
+    return false;
+  }
+  if (!armed || !skinLeftToUnlock()) return false;
+  write(NOTICE_KEY, { armed: false });
+  return true;
+}
+
 export interface SkinPicks { fire: HairStyle; water: HairStyle; fit: { fire: Outfit; water: Outfit } }
 
 /** What the other phone is told: this phone's picks for each character (an older game reads only the hair). */

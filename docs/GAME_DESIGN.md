@@ -479,6 +479,12 @@ or **Unlock · 100 💎** (greyed out with "need N more 💎" when you don't hav
 shows your picks. **Tap any card to try it on** (asked by the owner 2026-12-12): the big character behind the panel puts
 it on with a little hop; a locked one is only shown until you leave the screen, one you own is worn at once.
 
+**"You can unlock a skin" notice** (owner 2026-12-13): when finishing an official level brings your gems left
+(found minus spent) to 100 or more, the results screen adds one line: "💎 You have N gems: enough to unlock a skin!
+Find 👕 Skins on the main screen." It shows once; it comes back only after a skin was unlocked (gems left fell under 100)
+and the gems climbed back to 100. A player who already had 100+ when it arrived sees it once at their next finish.
+If every skin is already owned, it never shows. Saved on the phone (`takeSkinNotice()` in `src/game/skins.ts`).
+
 **Your friend sees your skins:** your picks travel with the room's hello message and again whenever you change them
 (message `skin`). If you play Hot Boy, the room sees your Hot Boy hair; your friend's Cool Girl wears theirs. An older
 game that doesn't know skins just shows the normal look (nothing breaks).
@@ -1964,3 +1970,5 @@ We'll go through these in order and fill in a section for each.
 | 2026-12-12 | **Skins earned and sold (12.7):** both ways: 100 💎 unlocks one skin (each gem counts once, ever; official levels only; old 2+ star levels count) or one 1 JD purchase unlocks every skin (Play app only). A 👕 Skins screen; your friend sees your skins. Outfits are the next set. |
 | 2026-12-13 | **Outfits kept and built (12.7):** after seeing them in a level the owner kept all seven outfits (blackish leather jacket included); the Skins screen got a Hair / Outfits switch, outfits cost 100 💎 like hair and your friend sees them. |
 | 2026-12-12 | **Skins screen and outfits (12.7):** tap a card to try a skin on the big character. Short flames removed (too close to the Flame braid). Outfits picked: Hot Boy Hoodie, Sports jersey, and the Leather jacket redrawn blackish; Cool Girl Dress, Raincoat, Hoodie, Sailor top. Rejected: Explorer, Temple armor, Water robe. |
+| 2026-12-13 | **Best-time records turned on (13.10):** the records tables were added to the live stats database and the stats Worker redeployed, so the 🏆 times show in the live game. |
+| 2026-12-13 | **"You can unlock a skin" notice (12.7):** the owner asked to tell players when they reach 100 gems. One line on the results screen when the gems left reach 100; once, and again only after a skin was unlocked and the gems climbed back; never when every skin is owned. |

@@ -19,7 +19,7 @@ import { playVersion } from '../game/version';
 import { FREE_CHAPTERS, canPlay, ownsGame, paywallOn, setOwned } from '../game/unlock';
 import { SUPPORT_EMAIL, WEB_URL, appUpdateLink, feedbackLink, isSideloadedBuild, storeLink } from '../game/links';
 import { buy, canBuy, canBuySkins, initBilling, priceText, restore, skinsPriceText } from '../shop/billing';
-import { ALL_SKINS_ID, HAIR_NAMES, OUTFIT_NAMES, SKIN_COST, cleanHair, cleanOutfit, gemsFound, gemsLeft, hairsFor, mySkins, outfitsFor, ownsAllSkins, ownsHair, ownsOutfit, pickHair, pickOutfit, pickedHair, pickedOutfit, recordGems, unlockHair, unlockOutfit, type SkinPicks } from '../game/skins';
+import { ALL_SKINS_ID, HAIR_NAMES, OUTFIT_NAMES, SKIN_COST, cleanHair, cleanOutfit, gemsFound, gemsLeft, hairsFor, mySkins, outfitsFor, ownsAllSkins, ownsHair, ownsOutfit, pickHair, pickOutfit, pickedHair, pickedOutfit, recordGems, takeSkinNotice, unlockHair, unlockOutfit, type SkinPicks } from '../game/skins';
 import { CharacterView, type HairStyle, type Outfit } from '../render/character';
 import { askForReview } from '../shop/review';
 import type { Animal } from '../game/mechanisms';
@@ -102,6 +102,8 @@ export async function startGame(): Promise<void> {
   let newRecord = false;
   /** The record this finish beat, if it had a name on it (shown as "You beat …"). */
   let beaten: BestTime | undefined;
+  /** This finish brought the gems left to 100+ (12.7): the results screen says a skin can be unlocked. */
+  let skinNotice = false;
   let gemElems: Elem[] = [];
   // Don't touch (16.7, T2): when each phone last saw a clear overlap; both must see one within TOUCH_AGREE ms
   let myTouchT = -Infinity, partnerTouchT = -Infinity, touchSentT = -Infinity;
@@ -599,6 +601,7 @@ export async function startGame(): Promise<void> {
         <span>💀 ${finish.deaths}</span>
       </div>
       ${custom ? '' : recordHtml()}
+      ${skinNotice ? `<div class="status ok skin-notice">💎 You have ${gemsLeft()} gems: enough to unlock a skin! Find <b>👕 Skins</b> on the main screen.</div>` : ''}
       ${isFinale() ? '<div class="status ok">🔥💧 You made it through the whole temple, together.</div>' : ''}
       ${custom && verifiedNow ? `<div class="status ok">✅ Level verified with ${esc(partnerName || 'your friend')}! It can be shared by link now.</div>` : ''}
       ${custom && canKeep(custom) ? `<button data-act="keep">💾 ${getMyLevel(custom.id) ? 'Update my copy' : 'Keep a copy of this level'}</button>` : ''}
@@ -1045,6 +1048,7 @@ export async function startGame(): Promise<void> {
     if (official) claimRecord({ lv: level.id, run: `${session.code}:${round}`, time: data.time, elem: myElem, me: myName, friend: partnerName });
     if (official) recordGems(level.id, collected); // each gem counts once, ever, toward skins (12.7)
     recordResult(level.id, stars, data.time); // saved on both phones (12.3)
+    skinNotice = official && takeSkinNotice(); // after both saves: 2+ stars count a level's gems in full
     deaths = data.deaths;
     endLevel('win', data.time, stars);
     // Finishing a password chapter's vault level: the host picks the team's next code (G3, changed 2026-10-24).
