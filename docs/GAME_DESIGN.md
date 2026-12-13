@@ -507,6 +507,19 @@ your friend sees your outfit (the `skin` message carries `fit`; an older game re
 `docs/skins/skins-screen-outfits.jpg`.
 
 
+**THE MONEY DECISIONS IN ONE PLACE (confirmed by the owner 2026-12-13; the text below is the history):**
+1. The game is free: every chapter open to everyone; no paywall, no `full_game` (`PAYWALL_LIVE` stays off).
+2. No ads, ever.
+3. Money follows players: Google Play first (closed test), grow players, then money.
+4. The only thing for sale: `all_skins`, one in-app purchase, 1 JD, once, every skin including later ones.
+5. Skins can also be earned: 100 💎 unlocks one skin; each gem counts once, ever.
+6. Never sell gems; nothing for sale changes gameplay (looks only).
+7. Real money only in the Google Play app; nothing is bought on the website or iPhone.
+8. A tip link on the website (Ko-fi or similar) is agreed in principle (2026-12-12 "supporter option") but not decided
+   in detail and not built: there is no payment link anywhere yet.
+9. Steam is the bigger bet for later; not decided.
+10. Your friend sees your skins in the room.
+
 **ON HOLD: the game is free for now (owner's decision 2026-12-05).** The owner doesn't think selling is a good idea
 yet and will decide later. Every chapter is open to everyone, on the website and in the app; there's nothing to buy and
 no offer screen (`PAYWALL_LIVE` stays off in `src/game/unlock.ts`; the purchase code stays in place, switched off).
@@ -1971,4 +1984,5 @@ We'll go through these in order and fill in a section for each.
 | 2026-12-13 | **Outfits kept and built (12.7):** after seeing them in a level the owner kept all seven outfits (blackish leather jacket included); the Skins screen got a Hair / Outfits switch, outfits cost 100 💎 like hair and your friend sees them. |
 | 2026-12-12 | **Skins screen and outfits (12.7):** tap a card to try a skin on the big character. Short flames removed (too close to the Flame braid). Outfits picked: Hot Boy Hoodie, Sports jersey, and the Leather jacket redrawn blackish; Cool Girl Dress, Raincoat, Hoodie, Sailor top. Rejected: Explorer, Temple armor, Water robe. |
 | 2026-12-13 | **Best-time records turned on (13.10):** the records tables were added to the live stats database and the stats Worker redeployed, so the 🏆 times show in the live game. |
+| 2026-12-13 | **Money decisions confirmed (12.7, "the money decisions in one place"):** the owner asked for the full list and confirmed it: free game, no ads, money follows players, one purchase `all_skins` (1 JD, Play app only), skins also for 100 💎, never sell gems, tip link agreed in principle but not built, Steam later. |
 | 2026-12-13 | **"You can unlock a skin" notice (12.7):** the owner asked to tell players when they reach 100 gems. One line on the results screen when the gems left reach 100; once, and again only after a skin was unlocked and the gems climbed back; never when every skin is owned. |
