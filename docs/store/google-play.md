@@ -50,7 +50,7 @@ other games' names). The click-by-click order is in [`../PLAY_CONSOLE_STEPS.md`]
 > Three stars per level for finishing, collecting every gem and beating the clock, earned as a team.
 
 **Category:** Game › Puzzle. **Tags to pick:** co-op, multiplayer, platformer, puzzle, casual.
-**Contact email (required, shown publicly):** make a free Gmail just for the game (MARKETING_PLAN M6) and use it here.
+**Contact email (required, shown publicly):** `aayeshgamess@gmail.com`, the game's own Gmail (made 2026-12-13, MARKETING_PLAN M6).
 Don't use your personal email.
 **Website:** https://mohammad-ayeshh.github.io/hot-boy-cool-girl/about.html
 **Privacy policy URL:** https://mohammad-ayeshh.github.io/hot-boy-cool-girl/privacy.html
@@ -82,7 +82,7 @@ No other product. **Not** `full_game`.
 - **Privacy policy:** https://mohammad-ayeshh.github.io/hot-boy-cool-girl/privacy.html
 - **App access:** "All functionality in my app is available without any access restrictions" (no login, no account).
 - **Ads:** "No, my app does not contain ads."
-- **Content rating** (IARC questionnaire): email = the game's Gmail; category **Game**. Answer:
+- **Content rating** (IARC questionnaire): email = `aayeshgamess@gmail.com`; category **Game**. Answer:
   - Violence: **Yes, but only cartoon/fantasy**: the heroes are cartoon figures who dissolve into steam or sparks when
     they touch the wrong element or a trap. No blood, no fighting, no weapons, no realistic violence. Pick the mildest
     options (unrealistic, not against humans).

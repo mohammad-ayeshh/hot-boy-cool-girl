@@ -90,7 +90,7 @@ In the order to go through them. Each has one recommendation.
 | M4 | ✅ The invite says "Play Hot Boy & Cool Girl with me: a co-op puzzle game, you on your phone and me on mine. Free, no download, no account. Room ABCD". |
 | — | ✅ **Bug found and fixed:** inside the Android app, "Share link" (and homemade-level links) pointed to `https://localhost/…`, a dead link for the friend. Shared links now always point to the website (`WEB_URL` in `src/game/links.ts`). |
 | M5 | ✅ On an iPhone website the offer says the full game is in the Android app for now and that a friend who owns it on Android opens every chapter, with no Google Play button. The note for website players who reach Chapter 3+ before launch is still for the launch post. |
-| M6 | ⏳ The "Send feedback" link is built but hidden until a support email is set (`SUPPORT_EMAIL` in `src/game/links.ts`, plus the privacy and about pages). Needs the owner's address. |
+| M6 | ✅ 2026-12-13: the game's Gmail `aayeshgamess@gmail.com` is made; `SUPPORT_EMAIL` is set, so Settings shows "Send feedback", and the privacy page lists it. The website's feedback stays the Google Form. |
 | M7 | ⬜ Discord: the owner's step. |
 | M8 | ⬜ Video: the owner films (2.4). |
 | M9 | ✅ After a chapter's last level, the store app asks Google Play for its rating sheet, at most once a month from our side (`src/shop/review.ts`, plugin `@capacitor-community/in-app-review`). It only appears in a copy installed from Google Play (closed test or later). |

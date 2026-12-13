@@ -12,7 +12,7 @@ The game is free. The only product is `all_skins`. **Never create `full_game`.**
    `powershell -ExecutionPolicy Bypass -File "D:\work\claude projects\hbcg-release\make-signed-bundle.ps1"`
    It builds the game, then asks for your upload key password. Type it (nothing shows while you type).
    Result: `D:\work\claude projects\hbcg-release\hot-boy-cool-girl-v2.aab`. Upload that file, never the old `-v1.aab`.
-2. 🔒 **Make a Gmail just for the game** (for example a "hotboycoolgirl" address). Google shows it publicly on the store page.
+2. ✅ **The game's Gmail:** `aayeshgamess@gmail.com` (made 2026-12-13). Google shows it publicly on the store page.
 
 ## B. Create the app
 3. Open https://play.google.com/console › **All apps** › **Create app**.
@@ -26,12 +26,12 @@ Each item is a small form. All answers: `store/google-play.md`, section "Answers
 5. **Privacy policy:** `https://mohammad-ayeshh.github.io/hot-boy-cool-girl/privacy.html`
 6. **App access:** all functions are available without special access.
 7. **Ads:** No ads.
-8. **Content rating:** start the questionnaire, use the game's Gmail, category Game, answers as in the doc. 🔒 Submit.
+8. **Content rating:** start the questionnaire, use `aayeshgamess@gmail.com`, category Game, answers as in the doc. 🔒 Submit.
 9. **Target audience:** 13–15, 16–17, 18+. Nothing under 13.
 10. **Data safety:** fill in the table from the doc exactly (6 data types, nothing shared). 🔒 Submit.
 11. **News app:** No. **Government app:** No. **Financial features:** none. **Health:** none. **Advertising ID:** No.
 12. **Store settings** (Grow › Store presence › Store settings): category **Game › Puzzle**, tags co-op, multiplayer,
-    platformer, puzzle, casual; email = the game's Gmail; website = the about page from the doc.
+    platformer, puzzle, casual; email = `aayeshgamess@gmail.com`; website = the about page from the doc.
 13. **Main store listing** (Grow › Store presence › Main store listing):
     - App name, short description, full description: copy from the doc.
     - App icon: `public/icons/icon-512.png`. Feature graphic: `docs/store/feature-graphic.png`.
@@ -66,7 +66,7 @@ Each item is a small form. All answers: `store/google-play.md`, section "Answers
     address each one uses for the Play Store on their phone. Plan: `MARKETING_PLAN.md` 2.6.
 22. **Testing › Closed testing** › the track ("Closed testing - Alpha") › **Manage track**.
     - **Testers** tab: **Create email list** "Closed testers", paste all the Gmail addresses, Save, tick the list.
-      Feedback: your feedback Google Form link or the game's Gmail.
+      Feedback: your feedback Google Form link or `aayeshgamess@gmail.com`.
     - **Countries / regions** tab: add all countries.
 23. **Releases** › **Create new release** › **Add from library** › pick the `v2` bundle you already uploaded (no new
     file needed). Release notes: `Closed test. Please play with your partner and tell us what was confusing.`
@@ -92,7 +92,6 @@ Each item is a small form. All answers: `store/google-play.md`, section "Answers
 
 ## Only you (summary)
 - Typing the upload key password (step 1, every upload).
-- Making the game's Gmail (step 2).
 - Accepting Google's declarations and terms (steps 4, 15 app signing).
 - Submitting the content rating and Data safety forms (steps 8, 10).
 - Every **Save and publish**, **Send changes for review**, **Start rollout** (steps 15, 23, 24, 27, 30).

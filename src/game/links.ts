@@ -34,7 +34,7 @@ export const storeLink = (source: string): string =>
   `${STORE_URL}&referrer=${encodeURIComponent(`utm_source=${source}&utm_medium=game`)}`;
 
 /** Where players write to us (Google Play shows it publicly). Empty = no feedback link yet. */
-export const SUPPORT_EMAIL = '';
+export const SUPPORT_EMAIL = 'aayeshgamess@gmail.com'; // the game's own Gmail, made 2026-12-13
 
 export const feedbackLink = (): string =>
   `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Hot Boy & Cool Girl feedback')}`;
