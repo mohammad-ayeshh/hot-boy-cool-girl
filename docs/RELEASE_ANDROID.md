@@ -40,9 +40,11 @@ npm run app:open
 ## 3. Make the upload file (signed app bundle)
 1. Raise `versionCode` (and `versionName`) in `android/app/build.gradle` for **every** upload. Google refuses a
    number it has seen before.
-2. `npm run app:sync`, then build the bundle and sign it with the script in `D:\work\claude projects\hbcg-release\`
-   (`make-signed-bundle.ps1`): it runs the build and asks for your key password. **You type the password; Claude never does.**
-3. The signed `.aab` lands in `D:\work\claude projects\hbcg-release\`. That is the file you upload.
+2. Run `D:\work\claude projects\hbcg-release\make-signed-bundle.ps1` (exact command in `PLAY_CONSOLE_STEPS.md` step 1).
+   It runs `app:sync` and the release build, then asks for your key password and checks the signature.
+   **You type the password; Claude never does.**
+3. The signed file is `D:\work\claude projects\hbcg-release\hot-boy-cool-girl-v<versionCode>.aab` (v2 for the first
+   upload). That is the file you upload; never the old `-v1.aab`.
 - The Play build must **not** be built with `VITE_TEST_BUILD=1` (solo test) or `VITE_SITE_APK=1` (website update button);
   `app:sync` uses neither.
 

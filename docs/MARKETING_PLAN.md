@@ -284,11 +284,12 @@ them for creators and for testers who helped. They are a gift, so creators must 
 - **Recruit 16–20 people, not 12,** so a few dropping out doesn't restart the clock. Everyone must stay opted in for the full 14 days.
 - **Recruit in pairs.** It's a co-op game: a tester without a partner can't really test. Ask each tester to bring their usual gaming partner.
 - **Add every tester as a license tester** too (Play Console › Settings › License testing), so they can try buying the
-  unlock and "Restore my purchase" without being charged.
+  skins pack (`all_skins`) without being charged. *(2026-12-13: the game is free; there is no unlock to test.)*
 - **Give them a simple two-week plan** in Discord:
   - **Week 1:** play Chapters 1–2 as a new player would, from a link sent by your partner. Report anything confusing.
     Try once on mobile data and once on shared Wi-Fi.
-  - **Week 2:** try the unlock (free as a license tester), play into Chapters 3–7, record one session with the phone's
+  - **Week 2:** try buying every skin (free as a license tester) and check the skins come back after a reinstall,
+    play on into the Trials (Chapters 10–13), try for a 🏆 record, record one session with the phone's
     screen recorder, and fill the form again.
 - **Keep notes** of who tested, what they found and what you fixed: Google asks about the closed test when you apply
   for production access.
@@ -306,7 +307,7 @@ them for creators and for testers who helped. They are a gift, so creators must 
 | 3 | Nov 23–29 | **Footage and video** | Testers play week 1 of the plan. Edit the 30-second video (M8). Post the first 3 clips (with the owner's OK on each). Write answers from the form into MARKETING.md. |
 | 4 | Nov 30–Dec 6 | **Closed test ends** | Testers do week 2 (buying, Chapters 3–7). Apply for production access once 14 days are complete. Build the about page and press kit (M14). Make a list of 20 small creators (2.8). Fill all store forms; upload the video. |
 | 5 | Dec 7–13 | **Ready** | While Google reviews: open the Discord to the public, keep posting clips, put the game on itch.io (web demo), draft the launch posts and creator messages (owner approves each). |
-| 6 | Dec 14–20 | **Launch week** (earliest) | With the owner's yes: switch `PAYWALL_LIVE` on, release to production, push the website at the same time with a note for website players (M5). Post in Discord, on TikTok/Shorts and in the allowed Reddit communities. Send the first 10 creator messages with promo codes. Answer every comment and review that week. |
+| 6 | Dec 14–20 | **Launch week** (earliest) | With the owner's yes: release to production (*2026-12-13: `PAYWALL_LIVE` stays OFF, the game is free; RELEASE_ANDROID.md*), push the website at the same time with a note for website players (M5). Post in Discord, on TikTok/Shorts and in the allowed Reddit communities. Send the first 10 creator messages with promo codes. Answer every comment and review that week. |
 | 7–8 | Dec 21–Jan 3 | **Holidays** | People have time and are with family and partners. Keep 3 clips a week, a holiday "play with your person" clip, reply to every review, fix what reviews report. Second batch of creator messages. |
 | 9–10 | Jan 4–17 | **Learn** | First monthly review of the numbers in 2.1. Double down on the best clip type and the best creator. Start the share-after-a-win feature (S1) and real star times (S3). |
 | 11–14 | Jan 18–Feb 14 | **Update launch** | Release Chapters 8–9 (after the two-phone test, 16.11) as a big update: new clips ("touching kills"), store text and screenshot update, Discord event. Time it so the build is out before **Valentine's Day** with a couples clip: "Better with your person." |
