@@ -493,8 +493,12 @@ game that doesn't know skins just shows the normal look (nothing breaks).
 | Leather jacket, redrawn **blackish** (owner's ask): dark charcoal leather over a yellow tee, silver studs and zip, a stiff back hem that kicks out when he runs | Hoodie: long sky-blue hoodie with a water-drop print, leggings, white sneakers |
 | | Sailor top: dark sailor collar that floats behind her, neckerchief, pleated skirt |
 
-Rejected: his Explorer and Temple armor, her Water robe. Not built yet: outfits on the Skins screen (same rules as hair:
-100 💎 each, part of "all skins") and sending them to your friend. The leather jacket's new look waits for the owner's yes.
+Rejected: his Explorer and Temple armor, her Water robe. After seeing them in a real level (pictures
+`docs/skins/hot-outfits-in-level.jpg`, `cool-outfits-in-level.jpg`, `outfits-phone-screen.jpg`) the owner kept all seven,
+the blackish jacket included (2026-12-13). **Built:** the Skins screen has a **💇 Hair / 👕 Outfits** switch at the top;
+outfits follow the same rules as hair (100 💎 each, tap to try on, part of "every skin"), the main screen shows them, and
+your friend sees your outfit (the `skin` message carries `fit`; an older game reads only the hair). Picture:
+`docs/skins/skins-screen-outfits.jpg`.
 
 
 **ON HOLD: the game is free for now (owner's decision 2026-12-05).** The owner doesn't think selling is a good idea
@@ -1958,4 +1962,5 @@ We'll go through these in order and fill in a section for each.
 | 2026-12-12 | **Best-time records proposed (13.10):** the owner asked for a best time per level with the holder's name. Agreed so far: the holder is the pair, one name per phone (blank = Anonymous), English letters and numbers only, a bad-word filter, times accepted as sent (no robot limit), both phones must report the same run, sends limited per level (not per phone), records on the free stats Worker (L2 holds; 12.5 updated). The owner said yes and it was built the same day and tested locally (two tabs as two phones, the server's rules by hand). |
 | 2026-12-12 | **Skins (12.7):** the owner felt gems are meaningless and proposed skins (100 gems each, or bought with real money). Started with **hairstyles**: Claude drew options with the game's own figures, the owner picked **Hot Boy: Swept back, Short flames, Curly (brought back after first saying no); Cool Girl: High ponytail, Twin tails, Curly** (rejected: mohawk, wild spikes, quiff, top knot, her short bob). How skins are earned and sold is proposed, not decided; this softens 12.5 "no coins, shop" (looks only, never ads). |
 | 2026-12-12 | **Skins earned and sold (12.7):** both ways: 100 💎 unlocks one skin (each gem counts once, ever; official levels only; old 2+ star levels count) or one 1 JD purchase unlocks every skin (Play app only). A 👕 Skins screen; your friend sees your skins. Outfits are the next set. |
+| 2026-12-13 | **Outfits kept and built (12.7):** after seeing them in a level the owner kept all seven outfits (blackish leather jacket included); the Skins screen got a Hair / Outfits switch, outfits cost 100 💎 like hair and your friend sees them. |
 | 2026-12-12 | **Skins screen and outfits (12.7):** tap a card to try a skin on the big character. Short flames removed (too close to the Flame braid). Outfits picked: Hot Boy Hoodie, Sports jersey, and the Leather jacket redrawn blackish; Cool Girl Dress, Raincoat, Hoodie, Sailor top. Rejected: Explorer, Temple armor, Water robe. |

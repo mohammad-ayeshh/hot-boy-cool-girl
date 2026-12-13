@@ -19,8 +19,8 @@ import { playVersion } from '../game/version';
 import { FREE_CHAPTERS, canPlay, ownsGame, paywallOn, setOwned } from '../game/unlock';
 import { SUPPORT_EMAIL, WEB_URL, appUpdateLink, feedbackLink, isSideloadedBuild, storeLink } from '../game/links';
 import { buy, canBuy, canBuySkins, initBilling, priceText, restore, skinsPriceText } from '../shop/billing';
-import { ALL_SKINS_ID, HAIR_NAMES, SKIN_COST, cleanHair, gemsFound, gemsLeft, hairsFor, mySkins, ownsAllSkins, ownsHair, pickHair, pickedHair, recordGems, unlockHair } from '../game/skins';
-import { CharacterView, type HairStyle } from '../render/character';
+import { ALL_SKINS_ID, HAIR_NAMES, OUTFIT_NAMES, SKIN_COST, cleanHair, cleanOutfit, gemsFound, gemsLeft, hairsFor, mySkins, outfitsFor, ownsAllSkins, ownsHair, ownsOutfit, pickHair, pickOutfit, pickedHair, pickedOutfit, recordGems, unlockHair, unlockOutfit, type SkinPicks } from '../game/skins';
+import { CharacterView, type HairStyle, type Outfit } from '../render/character';
 import { askForReview } from '../shop/review';
 import type { Animal } from '../game/mechanisms';
 import { defaults } from '../game/settings';
@@ -64,12 +64,13 @@ export async function startGame(): Promise<void> {
   let myName = loadName();
   let partnerName = '';
   /** The friend's hairstyles (12.7), from their hello / skin messages. */
-  let partnerSkins: Record<Elem, HairStyle> = { fire: 'classic', water: 'classic' };
+  let partnerSkins: SkinPicks = { fire: 'classic', water: 'classic', fit: { fire: 'classic', water: 'classic' } };
   let skinsBack: Screen = 'home';
   /** A skin waiting for its second tap ("Tap again: unlock"), so 100 💎 are never spent by accident. */
   let pendingUnlock = '';
   /** A skin being tried on (12.7): shown on the big character behind the Skins screen until you leave it. */
-  const trying: Record<Elem, HairStyle | null> = { fire: null, water: null };
+  const trying: Record<'hair' | 'fit', Record<Elem, string | null>> = { hair: { fire: null, water: null }, fit: { fire: null, water: null } };
+  let skinTab: 'hair' | 'fit' = 'hair';
   let partnerDone: string[] = [];
   /** The partner phone's hidden ID: picks which saved team code to use (16.7, G12). */
   let partnerId = '';
@@ -391,20 +392,40 @@ export async function startGame(): Promise<void> {
   }
 
   // ---------------------------------------------------------------- skins (12.7)
-  const readSkins = (raw: unknown): Record<Elem, HairStyle> => {
+  type SkinKind = 'hair' | 'fit';
+  /** Hairstyles and outfits work the same way; this says where each kind lives. */
+  const KIND = {
+    hair: { list: hairsFor, names: HAIR_NAMES, owns: ownsHair, unlock: unlockHair, picked: pickedHair, pick: pickHair,
+      show: (e: Elem, v: string) => title.tryOn(e, v as HairStyle) },
+    fit: { list: outfitsFor, names: OUTFIT_NAMES, owns: ownsOutfit, unlock: unlockOutfit, picked: pickedOutfit, pick: pickOutfit,
+      show: (e: Elem, v: string) => title.tryOnOutfit(e, v as Outfit) },
+  } as unknown as Record<SkinKind, {
+    list: (e: Elem) => readonly string[]; names: Record<Elem, Record<string, string>>;
+    owns: (e: Elem, v: string) => boolean; unlock: (e: Elem, v: string) => boolean;
+    picked: (e: Elem) => string; pick: (e: Elem, v: string) => boolean; show: (e: Elem, v: string) => void;
+  }>;
+  const kindOf = (raw: string | undefined): SkinKind => (raw === 'fit' ? 'fit' : 'hair');
+
+  const readSkins = (raw: unknown): SkinPicks => {
     const r = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
-    return { fire: cleanHair('fire', r.fire), water: cleanHair('water', r.water) };
+    const f = r.fit && typeof r.fit === 'object' ? (r.fit as Record<string, unknown>) : {};
+    return { fire: cleanHair('fire', r.fire), water: cleanHair('water', r.water),
+      fit: { fire: cleanOutfit('fire', f.fire), water: cleanOutfit('water', f.water) } };
   };
 
-  /** Everyone wears the right hairstyle: mine on the character I play (and on the main screen), my friend's on theirs. */
+  /** Everyone wears the right skins: mine on the character I play (and on the main screen), my friend's on theirs. */
   function applySkins(): void {
     const mine = mySkins();
-    if (screen !== 'skins') trying.fire = trying.water = null;
-    title.setHair('fire', trying.fire ?? mine.fire);
-    title.setHair('water', trying.water ?? mine.water);
-    const partner = other(myElem);
+    if (screen !== 'skins') trying.hair.fire = trying.hair.water = trying.fit.fire = trying.fit.water = null;
+    for (const e of ['fire', 'water'] as Elem[]) {
+      title.setHair(e, (trying.hair[e] ?? mine[e]) as HairStyle);
+      title.setOutfit(e, (trying.fit[e] ?? mine.fit[e]) as Outfit);
+    }
+    const partner = other(myElem), theirs = session.connected ? partnerSkins : mine;
     stage.setHair(myElem, mine[myElem]);
-    stage.setHair(partner, session.connected ? partnerSkins[partner] : mine[partner]);
+    stage.setOutfit(myElem, mine.fit[myElem]);
+    stage.setHair(partner, theirs[partner]);
+    stage.setOutfit(partner, theirs.fit[partner]);
   }
 
   function skinsChanged(): void {
@@ -412,33 +433,33 @@ export async function startGame(): Promise<void> {
     if (session.connected) send({ t: 'skin', skin: mySkins() });
   }
 
-  function wearSkin(e: Elem, h: HairStyle): void {
+  function wearSkin(k: SkinKind, e: Elem, v: string): void {
     pendingUnlock = '';
-    trying[e] = null;
-    if (pickedHair(e) !== h) title.tryOn(e, h);
-    if (pickHair(e, h)) skinsChanged();
+    trying[k][e] = null;
+    if (KIND[k].picked(e) !== v) KIND[k].show(e, v);
+    if (KIND[k].pick(e, v)) skinsChanged();
     render();
   }
 
   /** Tapping a card: a skin you own is put on; any other is tried on, shown on the big character. */
-  function seeSkin(e: Elem, h: HairStyle): void {
-    if (ownsHair(e, h)) { wearSkin(e, h); return; }
+  function seeSkin(k: SkinKind, e: Elem, v: string): void {
+    if (KIND[k].owns(e, v)) { wearSkin(k, e, v); return; }
     pendingUnlock = '';
-    if (trying[e] !== h) { trying[e] = h; title.tryOn(e, h); }
+    if (trying[k][e] !== v) { trying[k][e] = v; KIND[k].show(e, v); }
     render();
   }
 
-  function unlockSkin(e: Elem, h: HairStyle): void {
-    const id = `${e}:${h}`;
+  function unlockSkin(k: SkinKind, e: Elem, v: string): void {
+    const id = `${k}:${e}:${v}`;
     if (pendingUnlock !== id) { pendingUnlock = id; render(); return; } // first tap: ask to tap again
     pendingUnlock = '';
-    if (unlockHair(e, h)) {
-      if (trying[e] !== h) title.tryOn(e, h);
-      trying[e] = null;
-      pickHair(e, h);
+    if (KIND[k].unlock(e, v)) {
+      if (trying[k][e] !== v) KIND[k].show(e, v);
+      trying[k][e] = null;
+      KIND[k].pick(e, v);
       skinsChanged();
       sfx.chime([523.25, 783.99, 1046.5]);
-      toast(`✨ ${HAIR_NAMES[e][h]} unlocked!`);
+      toast(`✨ ${KIND[k].names[e][v]} unlocked!`);
     }
     render();
   }
@@ -447,14 +468,15 @@ export async function startGame(): Promise<void> {
     try { await buy(ALL_SKINS_ID); } catch { toast('The purchase didn’t go through. Nothing was charged.', 4000); }
   }
 
-  /** A hairstyle's picture for its card: the real figure, drawn once and kept. */
+  /** A skin's picture for its card: the real figure, drawn once and kept (outfits with the normal hair). */
   const thumbs = new Map<string, string>();
-  function hairThumb(e: Elem, h: HairStyle): string {
-    const key = `${e}:${h}`;
+  function skinThumb(k: SkinKind, e: Elem, val: string): string {
+    const key = `${k}:${e}:${val}`;
     const done = thumbs.get(key);
     if (done) return done;
     const v = new CharacterView(e);
-    v.hair = h;
+    if (k === 'hair') v.hair = val as HairStyle;
+    else v.outfit = val as Outfit;
     v.facing = e === 'fire' ? 1 : -1;
     v.draw({ time: 1, speed: 0, grounded: true, vy: 0, runPhase: 0, idle: 0, animate: false, danger: 0, whiten: 0, excite: 0, victory: -1 });
     const box = new Container();
@@ -466,27 +488,29 @@ export async function startGame(): Promise<void> {
     return url;
   }
 
-  /** The Skins screen (12.7): your gems, each character's hairstyles, and every skin at once (Play app only). */
+  /** The Skins screen (12.7): your gems, a Hair / Outfits switch, each character's skins, and every skin at once (Play app only). */
   function skinsHtml(): string {
-    const left = gemsLeft(), found = gemsFound(), all = ownsAllSkins();
+    const left = gemsLeft(), found = gemsFound(), all = ownsAllSkins(), k = skinTab, K = KIND[k];
+    const at = (e: Elem, v: string) => `data-k="${k}" data-e="${e}" data-h="${v}"`;
     const row = (e: Elem) => {
-      const cards = hairsFor(e).map((h) => {
-        const wearing = pickedHair(e) === h, id = `${e}:${h}`, seeing = trying[e] === h;
+      const cards = K.list(e).map((v) => {
+        const wearing = K.picked(e) === v, id = `${k}:${e}:${v}`, seeing = trying[k][e] === v;
         const btn = wearing ? '<span class="skin-tag">Wearing ✓</span>'
-          : ownsHair(e, h) ? `<button data-act="skin-wear" data-e="${e}" data-h="${h}">Wear</button>`
-          : left >= SKIN_COST ? `<button class="primary" data-act="skin-unlock" data-e="${e}" data-h="${h}">${pendingUnlock === id ? 'Tap again to unlock' : `Unlock · ${SKIN_COST} 💎`}</button>`
+          : K.owns(e, v) ? `<button data-act="skin-wear" ${at(e, v)}>Wear</button>`
+          : left >= SKIN_COST ? `<button class="primary" data-act="skin-unlock" ${at(e, v)}>${pendingUnlock === id ? 'Tap again to unlock' : `Unlock · ${SKIN_COST} 💎`}</button>`
           : `<span class="skin-lock">🔒 ${SKIN_COST} 💎</span>`;
-        const cls = wearing && !trying[e] ? 'on' : seeing ? 'seeing' : '';
-        return `<div class="skin-card ${e === 'fire' ? 'hot' : 'cool'} ${cls}" data-act="skin-see" data-e="${e}" data-h="${h}"><img src="${hairThumb(e, h)}" alt=""><b>${HAIR_NAMES[e][h]}</b>${btn}</div>`;
+        const cls = wearing && !trying[k][e] ? 'on' : seeing ? 'seeing' : '';
+        return `<div class="skin-card ${e === 'fire' ? 'hot' : 'cool'} ${cls}" data-act="skin-see" ${at(e, v)}><img src="${skinThumb(k, e, v)}" alt=""><b>${K.names[e][v]}</b>${btn}</div>`;
       }).join('');
-      const tip = trying[e] ? ' · trying on' : ' · tap one to try it on';
+      const tip = trying[k][e] ? ' · trying on' : ' · tap one to try it on';
       return `<h3 class="skin-who ${e === 'fire' ? 'hot' : 'cool'}">${NAMES[e]}<small>${tip}</small></h3><div class="skin-grid">${cards}</div>`;
     };
+    const tab = (t: SkinKind, text: string) => `<button class="${skinTab === t ? 'on' : ''}" data-act="skin-tab" data-k="${t}">${text}</button>`;
     const next = all || left >= SKIN_COST ? '' : ` · ${SKIN_COST - left} more for the next one`;
     const shop = all ? '<p class="small">✨ You have every skin. Thank you for supporting the game!</p>'
       : canBuySkins() ? `<button class="primary big" data-act="skin-buyall">Get every skin · ${skinsPriceText()}</button>` : '';
     return `<div class="panel wide skins">
-      <div class="map-head"><button data-act="skins-back">← Back</button><h2>👕 Skins</h2><span></span></div>
+      <div class="map-head"><button data-act="skins-back">← Back</button><div class="tabs skin-tabs">${tab('hair', '💇 Hair')}${tab('fit', '👕 Outfits')}</div><span></span></div>
       <p class="gem-line">💎 <b>${left}</b> to spend <span class="small">(${found} found${next})</span></p>
       <p class="small skin-note">Each gem counts once: finish levels with gems you haven't found before. Skins only change the look.</p>
       ${row('fire')}${row('water')}
@@ -678,10 +702,11 @@ export async function startGame(): Promise<void> {
     else if (act === 'coop') show('coop');
     else if (act === 'settings') show('settings');
     else if (act === 'skins') { skinsBack = screen === 'lobby' ? 'lobby' : 'home'; pendingUnlock = ''; show('skins'); }
-    else if (act === 'skin-see') seeSkin(el.dataset.e as Elem, el.dataset.h as HairStyle);
+    else if (act === 'skin-see') seeSkin(kindOf(el.dataset.k), el.dataset.e as Elem, el.dataset.h ?? '');
     else if (act === 'skins-back') { show(skinsBack === 'lobby' && session.code ? 'lobby' : 'home'); applySkins(); } // takes off what was only tried on
-    else if (act === 'skin-wear') wearSkin(el.dataset.e as Elem, el.dataset.h as HairStyle);
-    else if (act === 'skin-unlock') unlockSkin(el.dataset.e as Elem, el.dataset.h as HairStyle);
+    else if (act === 'skin-wear') wearSkin(kindOf(el.dataset.k), el.dataset.e as Elem, el.dataset.h ?? '');
+    else if (act === 'skin-tab') { skinTab = kindOf(el.dataset.k); pendingUnlock = ''; render(); }
+    else if (act === 'skin-unlock') unlockSkin(kindOf(el.dataset.k), el.dataset.e as Elem, el.dataset.h ?? '');
     else if (act === 'skin-buyall') void doBuySkins();
     else if (act === 'soon') toast('⚔ Versus race: coming in a future update.');
     else if (act === 'join') void join(normalizeRoomCode(($<HTMLInputElement>('#code')).value));
@@ -1265,7 +1290,7 @@ export async function startGame(): Promise<void> {
         partnerDone = Array.isArray(m.done) ? (m.done as string[]) : [];
         partnerId = typeof m.id === 'string' ? m.id.slice(0, 24) : '';
         partnerOwns = m.own === 1;
-        partnerSkins = readSkins(m.skin); // their hairstyles (12.7); an older game sends none: the normal look
+        partnerSkins = readSkins(m.skin); // their hair and outfits (12.7); an older game sends none: the normal look
         applySkins();
         // Tell the host which codes this phone remembers for this partner; the host settles them (G3, G12).
         if (partnerId && !session.isHost) send({ t: 'mycodes', codes: Object.fromEntries(CODE_CHAPTERS.map((ch) => [ch, loadCode(ch, partnerId)])) });

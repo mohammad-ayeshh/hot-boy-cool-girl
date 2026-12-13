@@ -5,7 +5,7 @@
 import { BlurFilter, Container, Filter, GlProgram, Graphics, Sprite, Texture, type Application } from 'pixi.js';
 import { COLS, ROWS, type Elem } from '../game/level';
 import * as sfx from '../engine/sfx';
-import { CharacterView, IGNITE_S, igniteFlare, type HairStyle, type Pose } from './character';
+import { CharacterView, IGNITE_S, igniteFlare, type HairStyle, type Outfit, type Pose } from './character';
 import { COOL_HAIR, HOT_BAND, HOT_BAND_LOW, HairChain, coolHairChains, drawBand, drawCoolHair } from './hair';
 import { ParticleSystem, makeGlowTexture } from './particles';
 import { themeFor, type Theme } from './themes';
@@ -191,12 +191,28 @@ export class TitleScene {
 
   /** Try a hairstyle on (12.7, the Skins screen): put it on with a little hop and a puff of sparks. */
   tryOn(elem: Elem, hair: HairStyle): void {
-    const h = this.heroes[elem];
     this.setHair(elem, hair);
+    const top = this.heroes[elem].view.headPoint(0, -10);
+    this.hop(elem, top.x, top.y);
+  }
+
+  /** Try an outfit on (12.7): the same little hop, the sparks at the chest. */
+  tryOnOutfit(elem: Elem, fit: Outfit): void {
+    this.setOutfit(elem, fit);
+    this.hop(elem, 0, -20);
+  }
+
+  private hop(elem: Elem, x: number, y: number): void {
+    const h = this.heroes[elem];
     h.idle = 0;
     h.sy = 1.12; h.sx = 0.9; h.vsy = 0;
-    const top = h.view.headPoint(0, -10);
-    this.burst(h.holder.x + top.x * this.k, h.holder.y + top.y * this.k, elem === 'fire' ? FIRE_FX : WATER_FX, 16);
+    this.burst(h.holder.x + x * this.k, h.holder.y + y * this.k, elem === 'fire' ? FIRE_FX : WATER_FX, 16);
+  }
+
+  /** Show an outfit skin (12.7) on the main screen. */
+  setOutfit(elem: Elem, fit: Outfit): void {
+    const h = this.heroes[elem];
+    h.view.outfit = h.shadowView.outfit = fit;
   }
 
   /** The temple area behind the title (9.3): the furthest chapter this phone has reached. */
