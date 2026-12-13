@@ -3,7 +3,7 @@
 // on a new phone ("Restore purchase"). On the website there is nothing to buy; the offer links to the store.
 // Second product (12.7, 2026-12-12): "all_skins", every skin for 1 JD.
 import { isNativeApp } from '../engine/device';
-import { PRICE_TEXT, PRODUCT_ID, ownsGame, setOwned } from '../game/unlock';
+import { PAYWALL_LIVE, PRICE_TEXT, PRODUCT_ID, ownsGame, setOwned } from '../game/unlock';
 import { ALL_SKINS_ID, ALL_SKINS_PRICE, ownsAllSkins, setAllSkins } from '../game/skins';
 
 // The small part of the plugin's API we use (it adds window.CdvPurchase inside the app).
@@ -57,8 +57,9 @@ export function initBilling(changed: (owned: boolean) => void, skins: () => void
     if (!C || store) return;
     store = C.store;
     cancelled = C.ErrorCode.PAYMENT_CANCELLED;
+    // full_game only while selling the game is on (it is off: the game is free, 12.6); all_skins always
     store.register([
-      { id: PRODUCT_ID, type: C.ProductType.NON_CONSUMABLE, platform: C.Platform.GOOGLE_PLAY },
+      ...(PAYWALL_LIVE ? [{ id: PRODUCT_ID, type: C.ProductType.NON_CONSUMABLE, platform: C.Platform.GOOGLE_PLAY }] : []),
       { id: ALL_SKINS_ID, type: C.ProductType.NON_CONSUMABLE, platform: C.Platform.GOOGLE_PLAY },
     ]);
     store.when()
