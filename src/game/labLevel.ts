@@ -168,3 +168,44 @@ export const TIDE_ROWS = [
 export const TIDE_LAB: Tide = { from: 14.2, to: 5.5, speed: 0.4 };
 
 export const tideLevel = () => ({ ...parseLevel(TIDE_ROWS), tide: TIDE_LAB });
+
+// The push-box test room (16.7, B1–B8), at ?lab=box: tune the push speed (Feel Lab "Box push speed") and try every
+// rule. Box 0 (left): push it onto the button (the gate opens), onto the lever (it must not flip), and under the
+// gate while a friend holds the button; when they step off, the gate stops on the box. Box 1 (on the shelf): push
+// it off and it falls. Box 2 (middle): push it onto the crumbling stone; it starts it and falls with it into the
+// hole. Box 3 (right): push it left into the 1-deep poison (it becomes a step), or right onto the lift (flip the
+// lever to ride it up to the gem shelf) or further into the deep water (gone: restart with ↺).
+export const BOX_ROWS = [
+  '################################', // 0
+  '#..............................#', // 1
+  '#..............................#', // 2
+  '#..............................#', // 3
+  '#..............................#', // 4
+  '#..............................#', // 5
+  '#..............................#', // 6
+  '#..............................#', // 7
+  '#..............................#', // 8
+  '#...........................rb.#', // 9   gems on the shelf the lift reaches
+  '#........................#######', // 10  the lift's top shelf (cols 25-30)
+  '#..............................#', // 11  box 1 rests on the low shelf
+  '#.........#####................#', // 12  the low shelf; the gate hangs under it at col 12
+  '#..............................#', // 13
+  '#.hc...........................#', // 14  starts; button col 7, lever col 9
+  '#################.#PP##..WWW####', // 15  crumbling stone col 17, 1-deep poison 19-20, the lift's slot 23-24, deep water 25-27
+  '#########################WWW####', // 16
+  '################################', // 17
+] as const;
+
+export const BOX_MECHS: MechDef[] = [
+  { kind: 'box', x: 5, y: 14 },
+  { kind: 'box', x: 11, y: 11 },
+  { kind: 'box', x: 16, y: 14 },
+  { kind: 'box', x: 22, y: 14 },
+  { kind: 'button', x: 7, y: 14, rune: 'circle' },
+  { kind: 'lever', x: 9, y: 14, rune: 'triangle' },
+  { kind: 'gate', x: 12, y: 13, w: 1, h: 2, rune: 'circle' },
+  { kind: 'crumble', x: 17, y: 15, w: 1 },
+  { kind: 'platform', x: 23, y: 15, w: 2, to: [23, 10], rune: 'triangle' },
+];
+
+export const boxLevel = () => parseLevel(BOX_ROWS, BOX_MECHS);

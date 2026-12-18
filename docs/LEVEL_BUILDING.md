@@ -18,6 +18,7 @@ A character stands on the bottom of its cell: `h` in row 13 stands on the floor 
 - `{ kind: 'gate', x, y, w, h, rune }`: fills w × h cells while closed, slides up while its rune is powered; a closing gate crushes.
 - `{ kind: 'platform', x, y, w, to: [x2, y2], rune }`: a lift, half a tile thick; travels to `to` while powered and back when not.
 - `{ kind: 'crumble', x, y, w }`: a row of one-tile stones; each shakes 0.7 s when stood on, falls, and is back 5 s later.
+- `{ kind: 'box', x, y }`: a push box resting in that cell (doc 16.7 "Push box: design"): pushed at 3 tiles/s, falls, sinks in liquid (a 1-deep pool makes it a step), holds buttons and timed switches, starts crumbling stones, rides lifts, stops a closing gate; never flips a lever or presses a symbol stone. Keep its level rules in mind (never needed in a thumb corner, never two pushed together, a lost box easy to see).
 - `{ kind: 'stone', x, y, animal }` and `{ kind: 'carving', x, y, animal, dots }`: password gates.
 - Runes: `circle`, `triangle`, `square`, `star` (only these four). Everything with the same rune is linked, so a level has at most four separate links. Any mechanism may have `seen: 'fire' | 'water'` (only that player sees it; it is still real for both).
 - Level switches: `apart: true` (Don't touch), `tide: { from, to, speed }` (the rising poison), `seen: [...]` (an overlay map, same size: `h` only Hot Boy sees that cell's stone, pool or gem, `c` only Cool Girl, `.` both).
@@ -43,7 +44,8 @@ A solution is `{ fire: [...], water: [...] }` (Hot Boy, Cool Girl): two lists of
 - `to(x)` walk to x and stop · `jump(x)` full jump steering to x · `jump(x, { at: a })` run and take off once past a · `jump(x, { hold: s })` a lower jump.
 - `pause(s)` · `until('words', (w) => test)` wait; inside the test use `w.body.fire.x`, `w.body.water.y`, `w.time`, `w.mech...`.
 - `say('flag')` / `heard('flag')`: one tells, the other waits for it. `gateOpen(i)`, `gateShut(i)`, `platAt(i, 0 | 1)`: wait for the i-th gate or lift (counted among gates, or among lifts, in `mechs` order).
-- A level with timed switches or a tide writes its solution as a function, `() => ({ fire: [...], water: [...] })`: the robot plays it twice, the second time with every clock 0.5 s shorter and the tide 1.25× faster.
+- `push(i, x)`: push box `i` (counted among boxes in `mechs` order) until its middle reaches x; stand on the far side of it first with `to`. It stops early if the box tips off an edge. `boxAt(i, x, y)`: wait until it rests there (y = the floor it stands on).
+- A level with timed switches, a tide or push boxes writes its solution as a function, `() => ({ fire: [...], water: [...] })`: the robot plays it twice, the second time with every clock 0.5 s shorter, the tide 1.25× faster and boxes 20% slower.
 - A character's y is where its feet are: standing on the floor that is row 14 means y = 14.
 
 ## The workbench

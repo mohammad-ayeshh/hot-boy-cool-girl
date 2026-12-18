@@ -58,6 +58,8 @@ export class World {
   timer(i: number): number { return this.mech.timers[i].left; }
   /** Crumbling block `i` (16.7): fallen and not back yet? */
   gone(i: number): boolean { return this.mech.crumbleGone(i); }
+  /** Push box `i` (16.7): its middle x, and the y of its bottom (= the floor it rests on). */
+  box(i: number): { x: number; y: number; resting: boolean } { const b = this.mech.boxes[i]; return { x: b.x + 0.5, y: b.y + 1, resting: b.grounded }; }
 
   step(input: Record<Elem, Input>): void {
     this.time += STEP;
@@ -66,6 +68,8 @@ export class World {
     for (const e of ELEMS) {
       const b = this.body[e];
       b.step(input[e], this.level, phys);
+      // push boxes (16.7, B1): walking into a box's side pushes it, right after the hero's own step (as in stage.ts)
+      if (this.mech.boxes.length) this.mech.push(e, b, input[e].dir, this.level, [this.body[e === 'fire' ? 'water' : 'fire']], STEP, this.time * 1000, []);
       if (b.grounded) {
         const under = this.level.liquidUnder(b.left, b.right, b.y);
         for (const k of DEADLY[e]) if (under[k] >= HITBOX_W * 0.35) return this.die(e, `fell in ${k} at x ${b.x.toFixed(1)}`);
@@ -102,6 +106,7 @@ export class World {
     m.updateButtons(heroes.map(feetOf), events);
     if (m.crumbles.length) m.updateCrumbles(this.dead ? [] : heroes.map(feetOf), heroes, STEP, this.time * 1000, events);
     const riding = heroes.map((b) => m.platformUnder(feetOf(b)));
+    const onBox = heroes.map((b) => m.boxUnder(feetOf(b)));
     const crush = (r: Rect) => {
       ELEMS.forEach((e) => {
         const b = this.body[e];
@@ -109,6 +114,8 @@ export class World {
       });
     };
     m.update(STEP, crush, events);
+    m.updateBoxes(this.level, STEP, ELEMS, heroes, events);
+    m.carryOnBoxes(heroes, onBox, this.level);
     heroes.forEach((b, i) => {
       const pi = riding[i];
       if (pi >= 0) {
@@ -201,6 +208,26 @@ export const heard = (flag: string): Cmd => until(`heard "${flag}"`, (w) => w.fl
 export const gateOpen = (i: number): Cmd => until(`gate ${i} open`, (w) => w.gate(i) >= 0.999);
 export const gateShut = (i: number): Cmd => until(`gate ${i} shut`, (w) => w.gate(i) <= 0.001);
 export const platAt = (i: number, p: 0 | 1): Cmd => until(`platform ${i} at ${p}`, (w) => w.plat(i) === p);
+/**
+ * Push box `i` (16.7, B1) until its middle reaches x: walk toward that side and keep walking into the box. Stand
+ * on the far side of the box first (with `to`). Done when it gets there, or once it tips off a ledge or into a pool.
+ */
+export function push(i: number, x: number): Cmd {
+  let dir = 0;
+  return {
+    what: `push box ${i} to ${x}`,
+    run: (w) => {
+      const b = w.box(i);
+      if (!dir) dir = x > b.x ? 1 : -1;
+      if ((dir > 0 ? b.x >= x - 0.015 : b.x <= x + 0.015) || !b.resting) return null;
+      return { dir: dir as 1 | -1, jumpPressed: false, jumpHeld: false };
+    },
+  };
+}
+/** Wait until push box `i` rests with its middle near x (and, given y, its bottom on that floor). */
+export const boxAt = (i: number, x: number, y?: number): Cmd =>
+  until(`box ${i} rests at ${x}${y !== undefined ? `,${y}` : ''}`, (w) => { const b = w.box(i); return b.resting && Math.abs(b.x - x) < 0.05 && (y === undefined || Math.abs(b.y - y) < 0.05); });
+
 /** Wait until `n` animals of the password are entered (taking turns at the vault, G8). */
 export const enteredAt = (n: number): Cmd => until(`${n} animal(s) entered`, (w) => w.entered() >= n || w.solved());
 
@@ -209,8 +236,10 @@ export type Route = Record<Elem, Cmd[]>;
 export interface Result { won: boolean; time: number; gems: string; why: string; trace: string[]; world: World }
 
 /** Play the level with the solution. Wins when both stand in their doors at the same time. */
-export function play(rows: readonly string[], mechs: MechDef[], route: Route, opt: { trace?: boolean; limit?: number; pattern?: Pattern; apart?: boolean; goal?: (w: World) => boolean; cut?: number; tide?: Tide; rush?: number } = {}): Result {
+export function play(rows: readonly string[], mechs: MechDef[], route: Route, opt: { trace?: boolean; limit?: number; pattern?: Pattern; apart?: boolean; goal?: (w: World) => boolean; cut?: number; tide?: Tide; rush?: number; boxSlow?: number; setup?: (w: World) => void } = {}): Result {
   const w = new World(rows, mechs, opt.pattern, opt.tide);
+  opt.setup?.(w); // test rooms: put the heroes where a test starts
+  w.mech.boxSpeed = defaults().boxSpeed * (opt.boxSlow ?? 1); // the slow-pusher test (16.7, B7): boxes this many times as fast
   w.mech.tideRush = opt.rush ?? 1; // the spare-time test (16.7, V5): the tide rises this many times faster
   w.apart = !!opt.apart;
   w.mech.timerCut = opt.cut ?? 0; // the lag test (16.7, S5): every timed switch runs this much short
@@ -239,7 +268,7 @@ export function play(rows: readonly string[], mechs: MechDef[], route: Route, op
     w.step(input);
     if (opt.trace && Math.floor(w.time * 4) !== lastTrace) {
       lastTrace = Math.floor(w.time * 4);
-      trace.push(`${w.time.toFixed(2)}  fire ${where('fire')}  water ${where('water')}  gates ${w.mech.gates.map((g) => g.open.toFixed(2))}  plats ${w.mech.platforms.map((p) => p.p.toFixed(2))}${w.mech.tide ? `  tide ${w.mech.tide.y.toFixed(2)}` : ''}${w.mech.timers.length ? `  timers ${w.mech.timers.map((t) => t.left.toFixed(1))}` : ''}${w.mech.crumbles.length ? `  crumble ${w.mech.crumbles.map((c) => (c.t < 0 ? '#' : w.mech.crumbleGone(w.mech.crumbles.indexOf(c)) ? '.' : '~')).join('')}` : ''}${w.mech.vault ? `  code ${w.entered()}/${w.mech.vault.pattern.code.length} ${w.stoneLog.join(',')}` : ''}`);
+      trace.push(`${w.time.toFixed(2)}  fire ${where('fire')}  water ${where('water')}  gates ${w.mech.gates.map((g) => g.open.toFixed(2))}  plats ${w.mech.platforms.map((p) => p.p.toFixed(2))}${w.mech.tide ? `  tide ${w.mech.tide.y.toFixed(2)}` : ''}${w.mech.timers.length ? `  timers ${w.mech.timers.map((t) => t.left.toFixed(1))}` : ''}${w.mech.crumbles.length ? `  crumble ${w.mech.crumbles.map((c) => (c.t < 0 ? '#' : w.mech.crumbleGone(w.mech.crumbles.indexOf(c)) ? '.' : '~')).join('')}` : ''}${w.mech.boxes.length ? `  boxes ${w.mech.boxes.map((b) => `${b.x.toFixed(2)},${b.y.toFixed(2)}`).join(' ')}` : ''}${w.mech.vault ? `  code ${w.entered()}/${w.mech.vault.pattern.code.length} ${w.stoneLog.join(',')}` : ''}`);
     }
     if (w.dead) return { won: false, time: w.time, gems: gemText(), why: w.dead, trace, world: w };
     if (pc.fire >= route.fire.length && pc.water >= route.water.length && (opt.goal ? opt.goal(w) : w.atDoor('fire') && w.atDoor('water'))) {

@@ -47,7 +47,7 @@ export function checkLevel(l: Pick<CustomLevel, 'rows' | 'mechs' | 'seen' | 'pat
   const powers = new Set(l.mechs.filter((m) => m.kind === 'button' || m.kind === 'lever' || m.kind === 'timer').map((m) => m.rune));
   if (l.pattern) powers.add(l.pattern.rune); // an entered pattern keeps its rune on (16.7)
   const moved = new Set(l.mechs.filter((m) => m.kind === 'platform' || m.kind === 'gate').map((m) => m.rune));
-  const name = (m: MechDef) => ({ button: 'button', lever: 'lever', platform: 'moving platform', gate: 'gate', stone: 'symbol stone', carving: 'carving', crumble: 'crumbling stone', timer: 'timed switch' })[m.kind];
+  const name = (m: MechDef) => ({ button: 'button', lever: 'lever', platform: 'moving platform', gate: 'gate', stone: 'symbol stone', carving: 'carving', crumble: 'crumbling stone', timer: 'timed switch', box: 'push box' })[m.kind];
   for (const m of l.mechs) {
     if (m.kind === 'carving') {
       // decoration on the back wall: nothing to check here
@@ -62,6 +62,12 @@ export function checkLevel(l: Pick<CustomLevel, 'rows' | 'mechs' | 'seen' | 'pat
         }
         if (inThumbCorner(xx, m.y)) warn(`A ${name(m)} is under a thumb (bottom corners).`, xx, m.y);
       }
+    } else if (m.kind === 'box') {
+      // push boxes (16.7, B1): in open air inside the level; it may start in the air (it falls), but never needed
+      // in a thumb corner (5.3)
+      if (m.x < 1 || m.y < 1 || m.x > COLS - 2 || m.y > ROWS - 2) err(`A ${name(m)} goes outside the level.`, m.x, m.y);
+      else if (at(m.x, m.y) !== '.') err(`A ${name(m)} overlaps something else.`, m.x, m.y);
+      if (inThumbCorner(m.x, m.y)) warn(`A ${name(m)} is under a thumb (bottom corners).`, m.x, m.y);
     } else if (m.kind === 'stone') {
       if (stone(m.x, m.y)) err(`A ${name(m)} is inside stone.`, m.x, m.y);
       else if (!stone(m.x, m.y + 1) && !solidMech(m.x, m.y + 1)) err(`A ${name(m)} is floating: put stone under it.`, m.x, m.y);

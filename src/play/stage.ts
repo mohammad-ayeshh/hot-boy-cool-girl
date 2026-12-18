@@ -9,7 +9,7 @@ import { music } from '../engine/music';
 import { Controls } from '../engine/input';
 import { Body, HITBOX_H, HITBOX_W, NO_INPUT, STEP, TOUCH_NEAR, derive, touching, type JumpStats, type Phys } from '../game/body';
 import { COLS, ROWS, LIQUID_DEPTH, Level, type DeathCause, type Elem, type Gem, type LevelData, type Liquid, type Rect } from '../game/level';
-import { CARVING_DARK, CARVING_LIGHT, CRUMBLE_BACK, CRUMBLE_SHAKE, Mechanisms, carvingDistance, type Feet, type MechDef, type MechEvent, type MechSync, type Rune } from '../game/mechanisms';
+import { CARVING_DARK, CARVING_LIGHT, CRUMBLE_BACK, CRUMBLE_SHAKE, Mechanisms, carvingDistance, type BoxMsg, type Feet, type MechDef, type MechEvent, type MechSync, type Rune } from '../game/mechanisms';
 import { drawAnimal } from '../render/animals';
 import type { Settings } from '../game/settings';
 import { ParticleSystem, makeGlowTexture } from '../render/particles';
@@ -38,8 +38,11 @@ const SHOW_S = Math.max(IGNITE_S, FLIP_S);
 /** `show`: a double tap on your own character played their special move (14.4): his ignite, her hair flip. Visual only. */
 export type HeroEvent = { k: 'jump' } | { k: 'land'; v: number } | { k: 'turn' } | { k: 'show' };
 
-/** What the network sends ~30×/s about one character. p = platform stood on (-1 = none), rx/ry = position on it. */
-export interface Snapshot { x: number; y: number; vx: number; vy: number; g: 0 | 1; f: -1 | 1; p?: number; rx?: number; ry?: number }
+/**
+ * What the network sends ~30×/s about one character. p = platform stood on (-1 = none), b = push box stood on
+ * (16.7), rx/ry = position on it.
+ */
+export interface Snapshot { x: number; y: number; vx: number; vy: number; g: 0 | 1; f: -1 | 1; p?: number; b?: number; rx?: number; ry?: number }
 
 export interface StageHooks {
   /** A character simulated on this phone died. */
@@ -54,6 +57,10 @@ export interface StageHooks {
   localStone?(i: number): void;
   /** A character simulated on this phone stood on crumbling block `i`: it starts to shake (16.7, K5). */
   localCrumble?(i: number): void;
+  /** A hero on this phone started pushing a box (`m.o` 1) or let go of it (`m.o` 0) (16.7, B6). */
+  localBox?(m: BoxMsg): void;
+  /** Host: both phones pushed the same box; `owner` started first and keeps it (B6). */
+  boxVerdict?(i: number, owner: Elem): void;
   /**
    * Don't touch (16.7, T2): this phone sees its character clearly overlapping the partner (as shown here).
    * Called every step while it lasts; the online game asks the partner's phone whether it saw the same.
@@ -215,6 +222,8 @@ export class Stage {
   private readonly heroesLayer = new Container();
   private readonly dust = new ParticleSystem(this.glowTex, 800, 'normal');
   private readonly poolsG = new Graphics();
+  /** Push boxes in a pool (16.7, B3): their top and outline, drawn over the liquid so a sunk box stays readable (D6). */
+  private readonly boxWetG = new Graphics();
   /** The rising tide (16.7): drawn over the characters, like the pools. */
   private readonly tideG = new Graphics();
   private tideBubbleT = 0;
@@ -251,7 +260,7 @@ export class Stage {
     this.controls = new Controls(app.canvas, { deadZone: settings.deadZone, anchorFollows: settings.anchorFollows, anchorLeash: settings.anchorLeash });
     app.canvas.addEventListener('pointerdown', this.onShowTap);
     this.lights.addChild(this.levelLights);
-    this.world.addChild(this.bg, this.scenery, this.air.view, this.tiles, this.lights, this.trails.view, this.doorsG, this.mechG, this.flamesG, this.gemsG, this.heroesLayer, this.dust.view, this.poolsG, this.tideG, this.revealG, this.fx.view, this.debug, this.overlay);
+    this.world.addChild(this.bg, this.scenery, this.air.view, this.tiles, this.lights, this.trails.view, this.doorsG, this.mechG, this.flamesG, this.gemsG, this.heroesLayer, this.dust.view, this.poolsG, this.boxWetG, this.tideG, this.revealG, this.fx.view, this.debug, this.overlay);
     app.stage.addChild(this.margins, this.world, this.screenFx, this.hints);
     drawBackground(this.bg, this.theme);
     this.heroes = { water: this.makeHero('water'), fire: this.makeHero('fire') };
@@ -302,6 +311,7 @@ export class Stage {
       this.layout();
     }
     this.mech = new Mechanisms(data.mechs, data.pattern, data.tide);
+    this.mech.boxSpeed = this.settings.boxSpeed;
     this.level.dynamic = this.mech.solids;
     this.revealed.clear();
     this.revealedGates.clear();
@@ -467,6 +477,7 @@ export class Stage {
     const d = derive(s);
     this.phys = d.phys;
     this.stats = d.stats;
+    if (this.mech) this.mech.boxSpeed = s.boxSpeed;
     this.controls.opts = { deadZone: s.deadZone, anchorFollows: s.anchorFollows, anchorLeash: s.anchorLeash };
     sfx.configure(s.sound, s.volume);
     this.tiles.tint = s.lighting ? 0x8d9a9c : 0xffffff;
@@ -579,14 +590,40 @@ export class Stage {
     const r = (v: number) => Math.round(v * 1000) / 1000;
     const snap: Snapshot = { x: r(b.x), y: r(b.y), vx: r(b.vx), vy: r(b.vy), g: b.grounded ? 1 : 0, f: b.facing };
     const p = this.mech.platformUnder(feetOf(b));
+    const bx = p < 0 ? this.mech.boxUnder(feetOf(b)) : -1;
     if (p >= 0) {
       // Riding a platform: send the position on it, so the partner sees us glued to it (13.2).
       const rect = this.mech.platforms[p].rect;
       snap.p = p;
       snap.rx = r(b.x - rect.x0);
       snap.ry = r(b.y - rect.y0);
+    } else if (bx >= 0) {
+      // Standing on a push box: glued to it as the partner's phone shows it (it may ride a lift, 16.7)
+      const box = this.mech.boxes[bx];
+      snap.b = bx;
+      snap.rx = r(b.x - box.x);
+      snap.ry = r(b.y - box.y);
     }
     return snap;
+  }
+
+  /** Push boxes a hero on this phone pushes now: where they are, for the partner's phone (16.7, B6). */
+  boxMsgs(elem: Elem): BoxMsg[] {
+    return this.mech.boxMsgs(elem, performance.now());
+  }
+
+  /** The partner's phone moves a box (B6). `oneWay`: about how long a message takes, ms. */
+  remoteBox(m: BoxMsg, elem: Elem, host: boolean, oneWay: number): void {
+    const events: MechEvent[] = [];
+    this.mech.remoteBox(m, elem, performance.now(), host, oneWay, events);
+    this.mechEvents(events);
+  }
+
+  /** The host settled who keeps box `i` (B6). */
+  verdictBox(i: number, owner: Elem): void {
+    const events: MechEvent[] = [];
+    this.mech.verdictBox(i, owner, ELEMS.filter((e) => this.heroes[e].local), performance.now(), events);
+    this.mechEvents(events);
   }
 
   /** Partner's phone flipped a lever. */
@@ -614,7 +651,7 @@ export class Stage {
 
   correctMech(s: MechSync): void {
     const events: MechEvent[] = [];
-    this.mech.correct(s, performance.now(), events, ELEMS.filter((e) => this.isAlive(e)).map((e) => this.heroes[e].body));
+    this.mech.correct(s, performance.now(), events, ELEMS.filter((e) => this.isAlive(e)).map((e) => this.heroes[e].body), ELEMS.filter((e) => this.heroes[e].local), this.level);
     this.mechEvents(events);
   }
 
@@ -944,7 +981,15 @@ export class Stage {
       const b = h.body;
       if (h.local) {
         const mine = e === this.controlled && this.inputEnabled && !this.completed;
-        b.step(mine ? { dir: this.controls.dir, jumpPressed, jumpHeld: this.controls.jumpHeld } : NO_INPUT, this.level, this.phys);
+        const input = mine ? { dir: this.controls.dir, jumpPressed, jumpHeld: this.controls.jumpHeld } : NO_INPUT;
+        b.step(input, this.level, this.phys);
+        // push boxes (16.7, B1, B6): walking into a box's side pushes it, on the pusher's own phone at once
+        if (this.mech.boxes.length) {
+          const events: MechEvent[] = [];
+          const other = this.heroes[e === 'fire' ? 'water' : 'fire'];
+          this.mech.push(e, b, this.completed ? 0 : input.dir, this.level, this.isAlive(other.elem) ? [other.body] : [], STEP, now, events);
+          this.mechEvents(events);
+        }
       } else this.sampleRemote(h, now - INTERP_DELAY);
 
       // run cycle + footsteps
@@ -1052,7 +1097,7 @@ export class Stage {
   /** Buttons, platforms and gates move; riders are carried; nobody gets stuck inside a platform. */
   private stepMechanisms(): void {
     const m = this.mech;
-    if (!m.buttons.length && !m.platforms.length && !m.gates.length && !m.stones.length && !m.crumbles.length && !m.timers.length && !m.tide) return;
+    if (!m.buttons.length && !m.platforms.length && !m.gates.length && !m.stones.length && !m.crumbles.length && !m.timers.length && !m.tide && !m.boxes.length) return;
     const events: MechEvent[] = [];
     const alive = ELEMS.filter((e) => this.isAlive(e)).map((e) => this.heroes[e]);
     // the rising tide starts when the first character moves away from the start (V2); it stops for the celebration
@@ -1061,11 +1106,15 @@ export class Stage {
       if (alive.some((h) => Math.abs(h.body.x - sp[h.elem].x) > 0.05 || h.body.y < sp[h.elem].y - 0.1)) m.startTide(events);
     }
     if (m.tide && this.completed) m.tide.running = false;
-    m.updateButtons(alive.map((h) => feetOf(h.body)), events);
     const locals = alive.filter((h) => h.local);
+    const localKeys = ELEMS.filter((e) => this.heroes[e].local);
+    // boxes the partner pushes follow their phone, a little late (B6)
+    if (m.boxes.length) m.sampleBoxes(performance.now(), localKeys, this.level, events);
+    m.updateButtons(alive.map((h) => feetOf(h.body)), events);
     // crumbling stones: only this phone's characters start a shake; a block never grows back inside anyone
     if (m.crumbles.length) m.updateCrumbles(this.completed ? [] : locals.map((h) => feetOf(h.body)), alive.map((h) => h.body), STEP, performance.now(), events);
     const riding = locals.map((h) => m.platformUnder(feetOf(h.body)));
+    const onBox = locals.map((h) => m.boxUnder(feetOf(h.body)));
     // A closing gate crushes whoever is under any part of it the moment it reaches their head: even a little under
     // its edge is deadly, never pushed aside (owner's rule, 2026-11-10). Only standing right beside it is safe.
     const crushed = new Map<Hero, number>();
@@ -1075,6 +1124,11 @@ export class Stage {
     };
     m.update(STEP, crush, events);
     for (const [h, gate] of crushed) this.die(h, 'crush', gate);
+    // push boxes (B1, B3): this phone moves the boxes nobody pushes and the ones its own heroes push; riders go along
+    if (m.boxes.length) {
+      m.updateBoxes(this.level, STEP, localKeys, alive.map((h) => h.body), events);
+      m.carryOnBoxes(locals.filter((h) => !crushed.has(h)).map((h) => h.body), onBox.filter((_, i) => !crushed.has(locals[i])), this.level);
+    }
     // the tide catches a character whose feet are clearly under its surface (V4)
     if (m.tide && !this.completed) {
       for (const h of locals) {
@@ -1160,6 +1214,8 @@ export class Stage {
         const me = this.controlled ? this.heroes[this.controlled] : null;
         if (ev.what === 'down' && me?.local && Math.abs(me.body.x - (d.x + 0.5)) < 0.9) this.haptic(15);
         if (ev.what === 'out') this.fx.emit({ x: (d.x + 0.5) * T, y: (d.y + 0.8) * T, count: 5, colors: [0xe3b04b, 0x8a6a2a], speed: [20, 60], life: [0.2, 0.5], size: [2, 3], angle: -Math.PI / 2, spread: 0.8, gravity: 300 });
+      } else if (ev.k === 'box') {
+        this.boxEvent(ev);
       } else if (ev.k === 'tide') {
         // the poison wakes up: a deep rumble and a small shake
         sfx.tide();
@@ -1172,6 +1228,33 @@ export class Stage {
       } else if (this.seesMech(this.mech.gates[ev.i].def, ev.i)) {
         sfx.gate(ev.opening, this.panX(this.mech.gates[ev.i].def.x));
       }
+    }
+  }
+
+  /** Push boxes (16.7, B6): tell the partner's phone about this phone's pushes; scrape, thud and splash. */
+  private boxEvent(ev: Extract<MechEvent, { k: 'box' }>): void {
+    const b = this.mech.boxes[ev.i];
+    if (!b) return;
+    if (ev.what === 'claim' || ev.what === 'release') {
+      if (ev.local) this.opts.hooks?.localBox?.(this.mech.boxMsg(ev.i, performance.now()));
+      return;
+    }
+    if (ev.what === 'verdict') { this.opts.hooks?.boxVerdict?.(ev.i, ev.owner as Elem); return; }
+    if (ev.what === 'yield' || !this.seesMech(b.def)) return;
+    const x = (b.x + 0.5) * T, y = (b.y + 1) * T, pan = this.panX(b.x + 0.5);
+    if (ev.what === 'scrape') {
+      sfx.box('scrape', 0, pan);
+      if (this.settings.jumpFx) this.dust.emit({ x, y: y - 2, count: 3, colors: STONE_DUST, speed: [10, 40], life: [0.3, 0.6], size: [2, 4], angle: -Math.PI / 2, spread: 1.4, gravity: 120, alpha: 0.6 });
+    } else if (ev.what === 'land') {
+      const v = ev.v ?? 5;
+      sfx.box('land', v, pan);
+      this.dust.emit({ x, y: y - 2, count: 6 + Math.round(v), colors: STONE_DUST, speed: [20, 40 + v * 6], life: [0.3, 0.7], size: [3, 7], angle: -Math.PI / 2, spread: 1.5, gravity: 200, alpha: 0.7 });
+      if (v > 9) this.shake(0.12, 0.15);
+    } else if (ev.what === 'splash' && ev.liquid) {
+      sfx.splash(ev.liquid, pan);
+      this.pools.splash(b.x + 0.5, 1.4);
+      const colors = ev.liquid === 'lava' ? FIRE_FX : ev.liquid === 'water' ? WATER_FX : VIOLET_FX;
+      if (this.settings.splash) this.fx.emit({ x, y: (b.y + 0.6) * T, count: 16, colors, speed: [60, 200], life: [0.3, 0.7], size: [2, 5], angle: -Math.PI / 2, spread: 1.1, gravity: 600 });
     }
   }
 
@@ -1190,6 +1273,14 @@ export class Stage {
       if (k < 0.5) s = { ...s, g: a.s.g, f: a.s.f };
     }
     const onPlat = s.p !== undefined && s.p >= 0 ? this.mech.platforms[s.p] : undefined;
+    const onBox = !onPlat && s.b !== undefined && s.b >= 0 ? this.mech.boxes[s.b] : undefined;
+    if (onBox) {
+      // glued to the box as it is on this phone right now
+      const same = b && a.s.b === b.s.b;
+      const k = same ? clamp((t - a.t) / Math.max(1, b.t - a.t), 0, 1) : 0;
+      const src = same ? a.s : s, dst = same ? b.s : s;
+      s = { ...s, x: onBox.x + (src.rx ?? 0) + ((dst.rx ?? 0) - (src.rx ?? 0)) * k, y: onBox.y + (src.ry ?? 0) + ((dst.ry ?? 0) - (src.ry ?? 0)) * k };
+    }
     if (onPlat) {
       // glued to the platform as it is on this phone right now
       const same = b && a.s.p === b.s.p;
@@ -1581,6 +1672,61 @@ export class Stage {
       g.rect(cx - 10, floor - 3, 20, 3).fill(BRASS);
       drawRune(g, l.def.rune, cx, floor - 0.95 * T - 4, 4.5, l.on ? IVORY : GOLD, l.on ? 1 : 0.6);
     }
+    this.drawBoxes(g);
+  }
+
+  /**
+   * Push boxes (16.7, B1): a carved temple stone with brass corners and a gold ⇆ on its face (gold = you can use
+   * this, 4.2). The brass corners keep it apart from a crumbling stone (gold cracks, no corners). While someone
+   * pushes it the arrows light up. A box in a pool (B3) also gets its top lip and a gold outline drawn over the
+   * liquid, so a stepping stone reads as one and a lost box is easy to see (D6).
+   */
+  private drawBoxes(g: Graphics): void {
+    const w = this.boxWetG.clear();
+    const GOLD = 0xe3b04b, BRASS = 0x8a6a2a, IVORY = 0xf1e6c8;
+    const st = this.theme.stone;
+    for (const b of this.mech.boxes) {
+      if (!this.seesMech(b.def)) continue;
+      const x = b.x * T, y = b.y * T, cx = x + T / 2, cy = y + T / 2;
+      const lit = b.owner !== null;
+      // the stone: lighter than the walls, a carved face set into it
+      g.roundRect(x + 0.5, y + 0.5, T - 1, T - 1, 3).fill(lerpColor(st.mid, st.light, 0.55)).stroke({ width: 1, color: st.dark, alpha: 0.9 });
+      g.rect(x + 3, y + 1.5, T - 6, 1.5).fill({ color: lerpColor(st.light, IVORY, 0.3), alpha: 0.55 });
+      g.roundRect(x + 5, y + 5, T - 10, T - 10, 2).fill(lerpColor(st.mid, st.light, 0.25));
+      g.moveTo(x + 5, y + T - 5).lineTo(x + 5, y + 5).lineTo(x + T - 5, y + 5).stroke({ width: 1.2, color: st.dark, alpha: 0.8 });
+      g.moveTo(x + T - 5, y + 5).lineTo(x + T - 5, y + T - 5).lineTo(x + 5, y + T - 5).stroke({ width: 1, color: st.light, alpha: 0.7 });
+      // brass corners with a gold rivet
+      for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+        const ox = sx > 0 ? x + 1 : x + T - 1, oy = sy > 0 ? y + 1 : y + T - 1;
+        g.poly([ox, oy, ox + sx * 9, oy, ox + sx * 9, oy + sy * 3, ox + sx * 3, oy + sy * 3, ox + sx * 3, oy + sy * 9, ox, oy + sy * 9]).fill(BRASS);
+        g.circle(ox + sx * 2.6, oy + sy * 2.6, 1.3).fill(GOLD);
+      }
+      // the gold ⇆: push either way
+      this.boxArrows(g, cx, cy, lit ? IVORY : GOLD, lit ? 1 : 0.9);
+      if (lit) g.roundRect(x - 1, y - 1, T + 2, T + 2, 4).stroke({ width: 1.5, color: GOLD, alpha: 0.35 + 0.15 * Math.sin(this.simTime * 10) });
+      if (!b.wet) continue;
+      // in a pool: the surface of the pool it is in
+      const col = Math.floor(b.x + 0.5);
+      let row = Math.floor(b.y + 0.5);
+      while (row > 0 && this.level.tile(col, row - 1) === b.wet) row--;
+      const surf = (row + LIQUID_DEPTH - 0.1) * T;
+      if (y < surf) {
+        // the lip above the surface: a stepping stone
+        w.rect(x + 0.5, y + 0.5, T - 1, Math.min(T - 1, surf - y + 1)).fill(lerpColor(st.mid, st.light, 0.55));
+        w.rect(x + 3, y + 1.5, T - 6, 1.5).fill({ color: lerpColor(st.light, IVORY, 0.3), alpha: 0.7 });
+        w.rect(x + 1, y + 1, 9, 2.5).fill(BRASS).rect(x + T - 10, y + 1, 9, 2.5).fill(BRASS);
+      }
+      w.roundRect(x + 0.5, y + 0.5, T - 1, T - 1, 3).stroke({ width: 1.5, color: GOLD, alpha: 0.55 });
+      this.boxArrows(w, cx, cy, GOLD, 0.35);
+    }
+  }
+
+  private boxArrows(g: Graphics, cx: number, cy: number, color: number, alpha: number): void {
+    const st = { width: 2, color, alpha, cap: 'round' as const };
+    g.moveTo(cx - 7, cy - 3.5).lineTo(cx + 6, cy - 3.5).stroke(st);
+    g.poly([cx + 5, cy - 7, cx + 9.5, cy - 3.5, cx + 5, cy]).fill({ color, alpha });
+    g.moveTo(cx + 7, cy + 3.5).lineTo(cx - 6, cy + 3.5).stroke(st);
+    g.poly([cx - 5, cy, cx - 9.5, cy + 3.5, cx - 5, cy + 7]).fill({ color, alpha });
   }
 
   private computeArc(h: Hero, hold: boolean): number[] {

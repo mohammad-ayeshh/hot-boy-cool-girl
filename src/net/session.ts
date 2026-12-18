@@ -21,6 +21,25 @@ const HICCUP_LIMIT_MS = 15000;
 const BACKLOG_LIMIT = 16 * 1024;
 const REJOIN_EVERY_MS = 3000;
 
+/**
+ * The lag simulator (dev server only, never in the published build): open the game with ?lag and every message from
+ * the friend arrives 100–300 ms late (still in order, like the real channel), and one in ten fresh updates
+ * (positions, world state) is never sent, as on a bad connection. For testing two tabs on one computer (16.7, the
+ * push box). Kept for the tab's visit, since making a room rewrites the address.
+ */
+const LAG = ((): { min: number; max: number; drop: number } | null => {
+  if (!import.meta.env.DEV) return null;
+  try {
+    const q = new URLSearchParams(location.search).get('lag');
+    if (q !== null) sessionStorage.setItem('hbcg.lag', q === '0' ? '' : '1');
+    if (sessionStorage.getItem('hbcg.lag') !== '1') return null;
+  } catch {
+    return null;
+  }
+  console.info('Lag simulator on: messages arrive 100–300 ms late, 10% of position updates are dropped (open with ?lag=0 to switch it off).');
+  return { min: 100, max: 300, drop: 0.1 };
+})();
+
 export class Session {
   code = '';
   status: SessionStatus = 'idle';
@@ -35,6 +54,8 @@ export class Session {
   private beats = 0;
   private ended = false;
   private readonly events: SessionEvents;
+  /** The lag simulator: when the last delayed message is due (later ones never overtake it). */
+  private lagDue = 0;
 
   constructor(events: SessionEvents) {
     this.events = events;
@@ -78,6 +99,7 @@ export class Session {
 
   /** For frequent updates that the next one replaces (positions, world state): skipped during a pile-up. */
   sendFresh(msg: Record<string, unknown>): void {
+    if (LAG && Math.random() < LAG.drop) return; // the lag simulator: a lost update
     if (this.status === 'connected' && (this.room?.backlog ?? 0) < BACKLOG_LIMIT) this.room?.send(msg);
   }
 
@@ -130,21 +152,30 @@ export class Session {
         setTimeout(() => { if (!this.ended && this.room?.connected) this.set('connected'); }, 0);
       },
       onMessage: (raw) => {
-        const m = raw as Record<string, unknown>;
-        if (!m || typeof m !== 'object') return;
-        if (m.t === 'ping') this.room?.send({ t: 'pong', ts: m.ts });
-        else if (m.t === 'pong') {
-          const r = performance.now() - (m.ts as number);
-          this.rtt = Number.isNaN(this.rtt) ? r : this.rtt * 0.7 + r * 0.3;
-        } else if (m.t === 'full') {
-          this.ended = true;
-          this.room?.close();
-          this.room = null;
-          this.set('idle', 'This room is full.');
-        } else this.events.message(m);
+        if (LAG) {
+          // the lag simulator: hold each message 100–300 ms, in order
+          const now = performance.now();
+          this.lagDue = Math.max(this.lagDue, now + LAG.min + Math.random() * (LAG.max - LAG.min));
+          setTimeout(() => this.receive(raw), this.lagDue - now);
+        } else this.receive(raw);
       },
       onDisconnected: (reason) => { this.noteDrop(reason); this.lost(); },
     };
+  }
+
+  private receive(raw: unknown): void {
+    const m = raw as Record<string, unknown>;
+    if (!m || typeof m !== 'object') return;
+    if (m.t === 'ping') this.room?.send({ t: 'pong', ts: m.ts });
+    else if (m.t === 'pong') {
+      const r = performance.now() - (m.ts as number);
+      this.rtt = Number.isNaN(this.rtt) ? r : this.rtt * 0.7 + r * 0.3;
+    } else if (m.t === 'full') {
+      this.ended = true;
+      this.room?.close();
+      this.room = null;
+      this.set('idle', 'This room is full.');
+    } else this.events.message(m);
   }
 
   private lost(): void {

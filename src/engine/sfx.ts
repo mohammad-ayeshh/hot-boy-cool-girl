@@ -277,6 +277,23 @@ export function crumble(what: 'shake' | 'fall' | 'back', pan: number): void {
   }
 }
 
+// ---- push boxes (16.7, B1) ----
+
+/** A push box: a dry stone scrape while it slides, a heavy thud when it lands (`v`: how fast it fell). */
+export function box(what: 'scrape' | 'land', v: number, pan: number): void {
+  const ac = ctx();
+  if (!ac) return;
+  const o = out(ac, pan, 1);
+  if (what === 'scrape') {
+    hiss(ac, o, 'bandpass', vary(520, 0.2), 380, 2.5, 0.16, 0.07);
+    tone(ac, o, 'sawtooth', vary(70, 0.15), 55, 0.12, 0.025);
+  } else {
+    const k = Math.min(1, v / 15);
+    tone(ac, o, 'triangle', vary(95), 40, 0.22, 0.12 + 0.12 * k);
+    hiss(ac, o, 'lowpass', 600, 120, 1, 0.25, 0.08 + 0.1 * k);
+  }
+}
+
 // ---- the rising tide (16.7, V2) ----
 
 /** The poison wakes up and starts to rise: a deep, slow rumble with a few thick bubbles. */

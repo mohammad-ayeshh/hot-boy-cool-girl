@@ -16,6 +16,7 @@ import { CHAPTER_10 } from './chapter10.ts';
 import { CHAPTER_11 } from './chapter11.ts';
 import { CHAPTER_12 } from './chapter12.ts';
 import { CHAPTER_13 } from './chapter13.ts';
+import { BOX_MECHS, BOX_ROWS } from './labLevel.ts';
 
 export interface LevelDef {
   id: string;
@@ -227,8 +228,17 @@ export const riddleFor = (ch: Chapter, elem: 'fire' | 'water'): string =>
   !ch.riddle ? '' : typeof ch.riddle === 'string' ? ch.riddle : ch.riddle[elem];
 
 export const findLevel = (id: string): LevelDef | undefined => ALL_LEVELS.find((l) => l.id === id);
-/** Any playable level: an official one, a homemade level shared in this room, or one saved on this phone. */
-export const getLevel = (id: string): LevelDef | CustomLevel | undefined => findLevel(id) ?? roomLevel(id) ?? getMyLevel(id);
+/**
+ * The push-box test room for two phones (16.7, "Order of work" step 1): the ?lab=box room, playable online so two
+ * real phones can test the box before any official level has one. Not in CHAPTERS, so it gives no stars, progress,
+ * records or play stats, and it has no doors (leave it from the pause menu). The level map shows it only on a phone
+ * that opened the game with ?boxtest; the friend's phone knows it anyway, so only the one who picks it needs the flag.
+ */
+export const BOX_TEST: LevelDef = { id: 'box-test', name: '🧪 Box test', idea: 'push boxes together (a test room)', targetTime: 999, rows: BOX_ROWS, mechs: BOX_MECHS };
+/** Is this a test room (no stars, progress, records or stats)? */
+export const isTestRoom = (id: string): boolean => id === BOX_TEST.id;
+/** Any playable level: an official one, a test room, a homemade level shared in this room, or one saved on this phone. */
+export const getLevel = (id: string): LevelDef | CustomLevel | undefined => findLevel(id) ?? (isTestRoom(id) ? BOX_TEST : undefined) ?? roomLevel(id) ?? getMyLevel(id);
 /** A level's mechanisms and pattern with a team code filled in (unchanged for levels without `teamCode`). */
 export function withCode(def: LevelDef, code?: Animal[]): { mechs: MechDef[]; pattern?: Pattern } {
   const mechs = def.mechs ?? [];

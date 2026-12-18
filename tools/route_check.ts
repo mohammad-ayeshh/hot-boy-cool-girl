@@ -3,9 +3,12 @@
 // Run: npm run check:routes            (all levels)
 //      npm run check:routes -- 2-3 -v  (one level, with a step-by-step trace)
 import { ALL_LEVELS, findLevel, withCode } from '../src/game/levels.ts';
-import { CRUMBLE_MECHS, CRUMBLE_ROWS, TIDE_LAB, TIDE_ROWS, TIMER_MECHS, TIMER_ROWS, VAULT_MECHS, VAULT_PATTERN, VAULT_ROWS } from '../src/game/labLevel.ts';
-import { ANIMALS, CRUMBLE_BACK, CRUMBLE_SHAKE, Mechanisms, type Animal, type MechEvent, type MechSync } from '../src/game/mechanisms.ts';
-import { gateShut, heard, jump, pause, platAt, play, say, to, until, type Route, type World } from './sim.ts';
+import { BOX_MECHS, BOX_ROWS, CRUMBLE_MECHS, CRUMBLE_ROWS, TIDE_LAB, TIDE_ROWS, TIMER_MECHS, TIMER_ROWS, VAULT_MECHS, VAULT_PATTERN, VAULT_ROWS } from '../src/game/labLevel.ts';
+import { ANIMALS, BOX_SPEED, CRUMBLE_BACK, CRUMBLE_SHAKE, Mechanisms, type Animal, type BoxMsg, type MechEvent, type MechSync } from '../src/game/mechanisms.ts';
+import { Body, STEP, derive } from '../src/game/body.ts';
+import { Level, parseLevel, type Elem } from '../src/game/level.ts';
+import { defaults } from '../src/game/settings.ts';
+import { boxAt, gateShut, heard, jump, pause, platAt, play, push, say, to, until, type Route, type World } from './sim.ts';
 import { CODE_ROUTES, ROUTES, TEST_CODE, VAULT_ROUTE } from './routes.ts';
 
 const args = process.argv.slice(2);
@@ -16,6 +19,8 @@ let failed = 0;
 const LAG_CUT = 0.5;
 /** The rising tide (16.7, V5): how much faster the tide rises in the spare-time test. */
 const TIDE_RUSH = 1.25;
+/** Push boxes (16.7, B7): a box level must also be won with every box this much as fast (20% slower pushers). */
+const BOX_SLOW = 0.8;
 for (const l of ALL_LEVELS) {
   if (only.length && !only.includes(l.id)) continue;
   const entry = ROUTES[l.id];
@@ -35,11 +40,12 @@ for (const l of ALL_LEVELS) {
   // is slower than the robot still has time.
   let lag = '';
   const timed = mechs.some((m) => m.kind === 'timer');
-  if (r.won && (timed || l.tide)) {
-    if (typeof entry !== 'function') { r.won = false; r.why = 'a level with timed switches or a tide needs its solution as a function (() => Route), so the robot can play it twice'; }
+  const boxed = mechs.some((m) => m.kind === 'box');
+  if (r.won && (timed || l.tide || boxed)) {
+    if (typeof entry !== 'function') { r.won = false; r.why = 'a level with timed switches, a tide or push boxes needs its solution as a function (() => Route), so the robot can play it twice'; }
     else {
-      const hard = play(l.rows, mechs, entry(), { pattern, apart: l.apart, tide: l.tide, cut: timed ? LAG_CUT : 0, rush: TIDE_RUSH });
-      const how = [timed ? `every clock ${LAG_CUT} s shorter` : '', l.tide ? `the tide ${TIDE_RUSH}× faster` : ''].filter(Boolean).join(' and ');
+      const hard = play(l.rows, mechs, entry(), { pattern, apart: l.apart, tide: l.tide, cut: timed ? LAG_CUT : 0, rush: TIDE_RUSH, boxSlow: boxed ? BOX_SLOW : 1 });
+      const how = [timed ? `every clock ${LAG_CUT} s shorter` : '', l.tide ? `the tide ${TIDE_RUSH}× faster` : '', boxed ? `boxes ${Math.round((1 - BOX_SLOW) * 100)}% slower` : ''].filter(Boolean).join(' and ');
       if (!hard.won) { r.won = false; r.why = `no room to spare: with ${how}, ${hard.why}`; }
       else lag = `, and with ${how}`;
     }
@@ -294,6 +300,164 @@ if (!only.length || only.includes('tide')) {
     const ok = worst <= 0.06 && host.tide!.y === TIDE_LAB.to && guest.tide!.y === TIDE_LAB.to;
     console.log(`${ok ? 'PASS' : 'FAIL'}  rising tide on two phones: ${ok ? `the two surfaces are never more than ${worst.toFixed(2)} tiles apart` : `up to ${worst.toFixed(2)} tiles apart`}`);
     if (!ok) failed++;
+  }
+}
+// Push boxes (16.7, B1–B8) in their test room (?lab=box), with the real physics. Box 0 is at x 5 (button 7, lever 9,
+// gate 12), box 1 on the low shelf, box 2 beside the crumbling stone (17), box 3 between the 1-deep poison (19–20) and
+// the lift (23–24), with the deep water (25–27) beyond.
+if (!only.length || only.includes('box')) {
+  type Res = ReturnType<typeof play>;
+  const at = (spots: Partial<Record<Elem, [number, number]>>) => (w: World) => { for (const [e, [x, y]] of Object.entries(spots)) w.body[e as Elem].place(x, y); };
+  let pushStart = -1, pushEnd = -1;
+  const timing = (w: World) => {
+    const x = w.box(0).x;
+    if (pushStart < 0 && x > 5.51) pushStart = w.time;
+    if (pushEnd < 0 && x >= 7.49) pushEnd = w.time;
+    return x >= 7.49;
+  };
+  const speed = () => 2 / (pushEnd - pushStart);
+  const tests: [string, Route, (w: World) => boolean, (r: Res) => boolean, { setup?: (w: World) => void; slow?: number; limit?: number }][] = [
+    [`a push moves the box at the push speed (${BOX_SPEED} tiles/s; running is 7.5), and the pusher with it`,
+      { fire: [push(0, 7.5)], water: [until('the box is on the button (timing it)', timing)] }, () => true,
+      (r) => r.won && Math.abs(speed() - BOX_SPEED) < 0.15 && Math.abs(r.world.body.fire.right - 7) < 0.03, {}],
+    [`the same push ${Math.round((1 - BOX_SLOW) * 100)}% slower (the robot's slow-pusher test)`,
+      { fire: [push(0, 7.5)], water: [until('the box is on the button (timing it)', timing)] }, () => true,
+      (r) => r.won && Math.abs(speed() - BOX_SPEED * BOX_SLOW) < 0.15, { slow: BOX_SLOW }],
+    ['a box on the button holds it down: the gate opens with nobody on it',
+      { fire: [push(0, 7.5), to(3.5), pause(0.5)], water: [] }, (w) => w.gate(0) >= 0.999 && w.body.fire.x < 4,
+      (r) => r.won && r.world.mech.buttons[0].pressed, { limit: 6 }],
+    ['a box never flips a lever: pushed onto one, the lever stays as it was',
+      { fire: [push(0, 9.5), pause(0.5)], water: [] }, () => false,
+      (r) => Math.abs(r.world.box(0).x - 9.5) < 0.03 && !r.world.mech.levers[0].on && r.world.plat(0) === 0, { limit: 3 }],
+    ['a closing gate stops on a box: the 1-tile gap lets the box through, never a hero, and nobody is crushed',
+      { fire: [push(0, 9.5), until('she holds the button', (w) => w.mech.buttons[0].pressed), until('the gate is open', (w) => w.gate(0) > 0.999), push(0, 12.5), say('under'), until('the gate rests on the box', (w) => w.mech.gates[0].rect.y1 === w.mech.boxes[0].y && !w.mech.gates[0].moving)],
+        water: [until('the box is past the button', (w) => w.box(0).x >= 9.4), to(7.5), heard('under'), to(4.5)] },
+      (w) => w.flags.has('under') && w.mech.gates[0].rect.y1 === w.mech.boxes[0].y && !w.mech.gates[0].moving,
+      (r) => r.won && !r.world.dead && Math.abs(r.world.gate(0) - 0.5) < 0.01, { limit: 12 }],
+    ['pushed off a ledge, a box falls and lands on the floor below',
+      { fire: [push(1, 15.5)], water: [] }, (w) => w.box(1).resting && w.box(1).y === 15 && Math.abs(w.box(1).x - 15.5) < 1e-9,
+      (r) => r.won, { setup: at({ fire: [10.4, 12] }), limit: 6 }],
+    ['in a 1-deep pool a box sinks to the bottom, its top level with the surface: a step over the poison',
+      { fire: [], water: [push(3, 20.5), boxAt(3, 20.5, 16), jump(20.5), to(20.5), pause(1)] },
+      (w) => w.time > 1 && Math.abs(w.body.water.x - 20.5) < 0.2 && Math.abs(w.body.water.y - 15) < 0.01 && w.mech.boxes[3].wet === 'poison',
+      (r) => r.won && !r.world.dead, { setup: at({ water: [23.6, 15] }), limit: 8 }],
+    ['in a deep pool a box sinks out of reach and stays there',
+      { fire: [], water: [push(3, 26.5), boxAt(3, 25.5, 17), pause(2)] }, () => false,
+      (r) => !r.world.dead && r.world.box(3).y === 17 && r.world.box(3).resting && r.world.mech.boxes[3].wet === 'water', { setup: at({ water: [21.4, 15] }), limit: 6 }],
+    ["a box's weight starts a crumbling stone, it falls with it, and the stone can't grow back into it",
+      { fire: [push(2, 17.5), pause(7)], water: [] }, () => false,
+      (r) => !r.world.dead && r.world.box(2).y === 16 && r.world.gone(0), { setup: at({ fire: [15.4, 15] }), limit: 9 }],
+    ['a box rides a lift up to the shelf and is pushed off it there',
+      { fire: [until('the box is on the lift', (w) => Math.abs(w.box(3).x - 24.5) < 0.03), to(9.5), to(8.3)],
+        water: [push(3, 24.5), until('at the top', (w) => w.plat(0) === 1), push(3, 26.5)] },
+      (w) => w.box(3).resting && Math.abs(w.box(3).x - 26.5) < 0.03 && w.box(3).y === 10,
+      (r) => r.won && !r.world.dead, { setup: at({ water: [21.4, 15], fire: [7.5, 15] }), limit: 12 }],
+  ];
+  for (const [what, route, goal, ok, o] of tests) {
+    pushStart = pushEnd = -1;
+    const r = play(BOX_ROWS, BOX_MECHS, route, { trace: verbose, goal, limit: o.limit ?? 5, setup: o.setup, boxSlow: o.slow });
+    if (verbose) console.log(r.trace.join('\n'));
+    const pass = ok(r);
+    console.log(`${pass ? 'PASS' : 'FAIL'}  push box: ${what}${pass ? '' : ` (${r.why || r.world.dead || `ended at ${r.time.toFixed(2)} s, boxes ${r.world.mech.boxes.map((b) => `${b.x.toFixed(2)},${b.y.toFixed(2)}`).join(' ')}`})`}`);
+    if (!pass) failed++;
+  }
+  // Two phones (13.1, B6), each with the real physics: the pusher's phone moves the box at once, the other phone
+  // follows its messages 0.1 s late, and the host's world state (5× a second) settles the rest. Box 3 is pushed into
+  // the 1-deep poison. Both phones must end with the box in the same spot, also when a message is lost; and if both
+  // push at once, whoever started first keeps it.
+  const { phys } = derive(defaults());
+  const LAG = 0.1;
+  const phone = (key: Elem, host: boolean) => {
+    const level = new Level(parseLevel(BOX_ROWS, BOX_MECHS));
+    const mech = new Mechanisms(BOX_MECHS);
+    level.dynamic = mech.solids;
+    const body = new Body();
+    body.place(key === 'fire' ? 23.6 : 2.5, 15);
+    return { key, host, level, mech, body, dir: 0 as -1 | 0 | 1, start: 0, events: [] as string[] };
+  };
+  type Phone = ReturnType<typeof phone>;
+  const twoPhones = (plan: { guestPushes: boolean; hostStart: number; guestStart: number; lose: (m: Record<string, unknown>, n: number) => boolean; jitter?: boolean }) => {
+    const host = phone('fire', true), guest = phone('water', false);
+    if (plan.guestPushes) guest.body.place(23.6, 15);
+    host.start = plan.hostStart;
+    guest.start = plan.guestPushes ? plan.guestStart : 99;
+    const mail: { at: number; to: Phone; m: Record<string, unknown> }[] = [];
+    let sent = 0, worst = 0, seed = 11;
+    // a jittery connection: each message 0.1–0.3 s late, still in order (like the real channel and the lag simulator)
+    const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    const due = new Map<Phone, number>();
+    const post = (from: Phone, m: Record<string, unknown>, now: number) => {
+      if (plan.lose(m, sent++)) return;
+      const to = from === host ? guest : host;
+      const at = Math.max(due.get(to) ?? 0, now + (plan.jitter ? 0.1 + rnd() * 0.2 : LAG));
+      due.set(to, at);
+      mail.push({ at, to, m });
+    };
+    const handle = (p: Phone, m: Record<string, unknown>, now: number) => {
+      const ev: MechEvent[] = [];
+      const other = p === host ? guest.key : host.key;
+      if (m.t === 'bx') p.mech.remoteBox(m as unknown as BoxMsg, other, now * 1000, p.host, (plan.jitter ? 0.2 : LAG) * 1000, ev);
+      else if (m.t === 'bxown') p.mech.verdictBox(Number(m.i), String(m.o), [p.key], now * 1000, ev);
+      else if (m.t === 'w') p.mech.correct(m as MechSync, now * 1000, ev, [], [p.key], p.level);
+      for (const e of ev) {
+        if (e.k !== 'box') continue;
+        p.events.push(e.what);
+        if (e.what === 'verdict') post(p, { t: 'bxown', i: e.i, o: e.owner }, now); // the stage's boxVerdict hook
+      }
+    };
+    const STEPS = 5 * 120;
+    for (let k = 0; k < STEPS; k++) {
+      const now = k * STEP;
+      for (const p of [host, guest]) {
+        const ms = now * 1000, ev: MechEvent[] = [];
+        p.mech.sampleBoxes(ms, [p.key], p.level, ev);
+        const onBox = p.mech.boxUnder({ left: p.body.left, right: p.body.right, y: p.body.y, vx: 0, grounded: p.body.grounded });
+        p.mech.updateBoxes(p.level, STEP, [p.key], [p.body], ev);
+        p.mech.carryOnBoxes([p.body], [onBox], p.level);
+        // walk left into the box from the start time until it tips into the pool
+        if (now >= p.start && p.dir === 0 && p.mech.boxes[3].grounded && p.mech.boxes[3].y === 14) p.dir = -1;
+        if (!p.mech.boxes[3].grounded || p.mech.boxes[3].y > 14) p.dir = 0;
+        p.body.step({ dir: p.dir, jumpPressed: false, jumpHeld: false }, p.level, phys);
+        p.mech.push(p.key, p.body, p.dir, p.level, [], STEP, ms, ev);
+        for (const e of ev) {
+          if (e.k !== 'box') continue;
+          p.events.push(e.what);
+          if ((e.what === 'claim' || e.what === 'release') && e.local) post(p, { t: 'bx', ...p.mech.boxMsg(e.i, ms) }, now);
+          if (e.what === 'verdict') post(p, { t: 'bxown', i: e.i, o: e.owner }, now);
+        }
+        if (k % 4 === 0) for (const b of p.mech.boxMsgs(p.key, ms)) post(p, { t: 'bx', ...b }, now); // ~30× a second
+      }
+      if (k % 24 === 0) post(host, { t: 'w', ...host.mech.state() }, now); // the host's world state, 5× a second
+      for (const m of mail.splice(0)) { if (m.at <= now + 1e-9) handle(m.to, m.m, now); else mail.push(m); }
+      const hb = host.mech.boxes[3], gb = guest.mech.boxes[3];
+      if (k > 60) worst = Math.max(worst, Math.abs(hb.x - gb.x));
+    }
+    const hb = host.mech.boxes[3], gb = guest.mech.boxes[3];
+    return { host, guest, same: Math.abs(hb.x - gb.x) < 0.01 && Math.abs(hb.y - gb.y) < 0.01 && hb.y === 15 && hb.x === 20, worst, nobody: !hb.owner && !gb.owner };
+  };
+  const cases: [string, Parameters<typeof twoPhones>[0], (r: ReturnType<typeof twoPhones>) => boolean][] = [
+    ['one pushes the box into the pool, the other phone follows (0.1 s late, one position lost)',
+      { guestPushes: false, hostStart: 0, guestStart: 0, lose: (m, n) => m.t === 'bx' && m.o === 1 && n === 5 },
+      (r) => r.same && r.nobody && r.worst < 0.8],
+    ['the same, and the "let go" message is lost too: the host\'s world state puts it right',
+      { guestPushes: false, hostStart: 0, guestStart: 0, lose: (m) => m.t === 'bx' && m.o === 0 },
+      (r) => r.same && r.nobody],
+    ['both push at once, the host first: the host keeps it, the guest gives way',
+      { guestPushes: true, hostStart: 0, guestStart: 0.05, lose: () => false },
+      (r) => r.same && r.nobody && r.guest.events.includes('yield') && !r.host.events.includes('yield')],
+    ['both push at once, the guest first: the guest keeps it, the host gives way',
+      { guestPushes: true, hostStart: 0.05, guestStart: 0, lose: () => false },
+      (r) => r.same && r.nobody && r.host.events.includes('yield') && !r.guest.events.includes('yield')],
+    ['both push at once on a jittery connection (each message 0.1–0.3 s late): the host decides once, one phone gives way',
+      { guestPushes: true, hostStart: 0, guestStart: 0.03, lose: () => false, jitter: true },
+      (r) => r.same && r.nobody && r.host.events.filter((e) => e === 'yield').length + r.guest.events.filter((e) => e === 'yield').length === 1 && r.host.events.filter((e) => e === 'verdict').length === 1],
+  ];
+  for (const [what, plan, ok] of cases) {
+    const r = twoPhones(plan);
+    const pass = ok(r);
+    const where = (p: Phone) => `${p.mech.boxes[3].x.toFixed(2)},${p.mech.boxes[3].y.toFixed(2)} ${p.mech.boxes[3].owner ?? '-'} [${p.events.join(' ')}]`;
+    console.log(`${pass ? 'PASS' : 'FAIL'}  push box on two phones: ${what}${pass ? `: both end with the box in the same spot (on the way the other phone was at most ${r.worst.toFixed(2)} tiles behind: the network delay plus 0.1 s of smoothing, the same as the pusher's hero)` : `: host ${where(r.host)} · guest ${where(r.guest)} · worst ${r.worst.toFixed(2)}`}`);
+    if (!pass) failed++;
   }
 }
 if (failed) {

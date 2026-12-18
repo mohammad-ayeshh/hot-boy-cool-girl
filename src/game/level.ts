@@ -106,14 +106,15 @@ export class Level {
 
   /**
    * Does the box overlap anything solid? Returns the blocking extents (the union of solid rects hit)
-   * so movement can be resolved, or null if the box is free.
+   * so movement can be resolved, or null if the box is free. `skip`: a moving solid to leave out (a push box
+   * testing its own moves); `liquids` false: pools don't block (a push box sinks through them, 16.7 B3).
    */
-  hit(x0: number, y0: number, x1: number, y1: number): { left: number; right: number; top: number; bottom: number } | null {
+  hit(x0: number, y0: number, x1: number, y1: number, skip?: Rect, liquids = true): { left: number; right: number; top: number; bottom: number } | null {
     let res: { left: number; right: number; top: number; bottom: number } | null = null;
     for (let ty = Math.floor(y0); ty <= Math.floor(y1 - 1e-9); ty++) {
       for (let tx = Math.floor(x0); tx <= Math.floor(x1 - 1e-9); tx++) {
         const top = this.solidTop(tx, ty);
-        if (top === null) continue;
+        if (top === null || (!liquids && top > 0)) continue;
         const ry0 = ty + top;
         if (ry0 >= y1 || ty + 1 <= y0) continue;
         if (!res) res = { left: tx, right: tx + 1, top: ry0, bottom: ty + 1 };
@@ -127,7 +128,7 @@ export class Level {
     }
     for (const r of this.dynamic) {
       // r.y1 <= r.y0: a fully open gate has no height left; it must not block as a thin line (a trapdoor's hole).
-      if (r.x0 >= x1 || r.x1 <= x0 || r.y0 >= y1 || r.y1 <= y0 || r.y1 <= r.y0) continue;
+      if (r === skip || r.x0 >= x1 || r.x1 <= x0 || r.y0 >= y1 || r.y1 <= y0 || r.y1 <= r.y0) continue;
       if (!res) res = { left: r.x0, right: r.x1, top: r.y0, bottom: r.y1 };
       else {
         res.left = Math.min(res.left, r.x0);

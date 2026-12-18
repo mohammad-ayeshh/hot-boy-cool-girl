@@ -1,0 +1,44 @@
+<!doctype html>
+<!--
+  Dev-only test page (npm run dev / dev:http; never built or published): two "phones" side by side in one tab, so
+  both keep running at full speed (a background tab is paused). Both open with ?lag (the lag simulator: 100-300 ms
+  late, 10% of position updates lost) and the top one with ?boxtest (the push-box test room on its level map).
+  The top phone creates a room; its code is filled in below automatically, or type it and press Join.
+  Click a phone to play it with the keyboard (arrows / A D, Space / W).
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Two phones (dev test)</title>
+    <style>
+      body { margin: 0; background: #0b1110; color: #cfd8d4; font: 14px system-ui, sans-serif; }
+      .bar { display: flex; gap: 8px; align-items: center; padding: 6px 10px; }
+      iframe { display: block; width: 100%; height: calc(50vh - 22px); border: 0; border-top: 2px solid #2e3d39; }
+      input { width: 6em; text-transform: uppercase; }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <b>Two phones</b> · lag simulator on ·
+      <label>Room <input id="code" maxlength="4" /></label>
+      <button id="join">Join with the bottom phone</button>
+      <span id="note"></span>
+    </div>
+    <iframe id="host" src="./?boxtest&amp;lag" allow="autoplay; fullscreen"></iframe>
+    <iframe id="guest" src="about:blank" allow="autoplay; fullscreen"></iframe>
+    <script>
+      const host = document.getElementById('host'), guest = document.getElementById('guest');
+      const code = document.getElementById('code');
+      const join = () => { if (code.value.length === 4) guest.src = `./?room=${code.value.toUpperCase()}&lag`; };
+      document.getElementById('join').onclick = join;
+      // the host phone's address becomes ?room=CODE once it made a room: take the code from there
+      setInterval(() => {
+        try {
+          const c = new URLSearchParams(host.contentWindow.location.search).get('room');
+          if (c && !code.value) { code.value = c; join(); }
+        } catch {}
+      }, 500);
+    </script>
+  </body>
+</html>

@@ -79,6 +79,8 @@ function mechList(m: MechDef): (string | number)[] {
   if (m.kind === 'carving') return ['k', m.x, m.y, ANIMALS.indexOf(m.animal), m.dots, ...eye];
   // crumbling stones (16.7): official levels only for now, so mechFromList() doesn't read them back (K6)
   if (m.kind === 'crumble') return ['x', m.x, m.y, m.w, ...eye];
+  // push boxes (16.7): official levels only for now, so mechFromList() doesn't read them back (B8)
+  if (m.kind === 'box') return ['o', m.x, m.y, ...eye];
   const r = RUNES.indexOf(m.rune);
   if (m.kind === 'timer') return ['t', m.x, m.y, r, m.secs, ...eye]; // official levels only for now (S6)
   if (m.kind === 'button') return ['b', m.x, m.y, r, ...eye];

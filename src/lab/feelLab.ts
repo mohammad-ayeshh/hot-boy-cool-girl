@@ -6,7 +6,7 @@ import * as sfx from '../engine/sfx';
 import { music } from '../engine/music';
 import type { Phys, JumpStats } from '../game/body';
 import type { Elem } from '../game/level';
-import { crumbleLevel, labLevel, tideLevel, timerLevel, vaultLevel } from '../game/labLevel';
+import { boxLevel, crumbleLevel, labLevel, tideLevel, timerLevel, vaultLevel } from '../game/labLevel';
 import { findLevel, levelData } from '../game/levels';
 import { randomCode } from '../game/teamCode';
 import { load, save, type Key } from '../game/settings';
@@ -20,10 +20,10 @@ const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as 
 export async function startFeelLab(): Promise<void> {
   const settings = load();
   const app = await createApp();
-  // ?lab=vault: the password-gate test room; ?lab=crumble: the crumbling-stones test room; ?lab=timer: the timed-switch test room; ?lab=tide: the rising-tide test room; ?lab=6-5 (any official level id): that level, with a random team code
+  // ?lab=vault: the password-gate test room; ?lab=crumble: the crumbling-stones test room; ?lab=timer: the timed-switch test room; ?lab=tide: the rising-tide test room; ?lab=box: the push-box test room; ?lab=6-5 (any official level id): that level, with a random team code
   const which = new URLSearchParams(location.search).get('lab') ?? '';
   const official = findLevel(which);
-  const room = which === 'vault' ? vaultLevel() : which === 'crumble' ? crumbleLevel() : which === 'timer' ? timerLevel() : which === 'tide' ? tideLevel() : official?.rows ? levelData(official, randomCode()) : labLevel();
+  const room = which === 'vault' ? vaultLevel() : which === 'crumble' ? crumbleLevel() : which === 'timer' ? timerLevel() : which === 'tide' ? tideLevel() : which === 'box' ? boxLevel() : official?.rows ? levelData(official, randomCode()) : labLevel();
   const stage = new Stage(app, settings, room, { sandbox: true });
   stage.setLocal({ fire: true, water: true });
   // &hot=swept|curly|braid: try his hairstyle skins in the room (12.7)

@@ -46,6 +46,7 @@ export const DEFS = {
   apexHangGravity: s('Movement', 'Apex hang gravity', 0.5, 0.2, 1, 0.05, '×'),
   apexHangThreshold: s('Movement', 'Apex hang zone', 1.5, 0.5, 6, 0.1, 'tiles/s'),
   fallCap: s('Movement', 'Max fall speed', 22, 10, 40, 0.5, 'tiles/s'),
+  boxSpeed: s('Movement', 'Box push speed', 3, 1, 6, 0.1, 'tiles/s', { hint: 'How fast a pushed box slides (16.7, B1). Try it at ?lab=box' }),
 
   // ---- Helpers (7.6) ----
   coyote: t('Helpers', 'Coyote time', true, { hint: 'Jump a split second after leaving a ledge' }),

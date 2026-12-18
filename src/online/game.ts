@@ -6,7 +6,7 @@ import * as sfx from '../engine/sfx';
 import { music } from '../engine/music';
 import type { DeathCause, Elem } from '../game/level';
 import type { MechSync } from '../game/mechanisms';
-import { ALL_LEVELS, BUILT_LEVELS, CHAPTERS, FINALE_ID, chapterOf, getLevel, levelData, nextLevel, riddleFor, type LevelDef } from '../game/levels';
+import { ALL_LEVELS, BOX_TEST, BUILT_LEVELS, CHAPTERS, FINALE_ID, chapterOf, getLevel, isTestRoom, levelData, nextLevel, riddleFor, type LevelDef } from '../game/levels';
 import { blankLevel, decodeLink, encodeLink, isCustomId, isVerified, levelHash, markVerified, newId, sanitize, type CustomLevel } from '../game/custom';
 import { checkLevel, hasErrors } from '../game/levelCheck';
 import { deleteLevel, forgetRoomLevels, getMyLevel, listLevels, rememberRoomLevel, roomLevel, roomLevels, saveLevel } from '../game/myLevels';
@@ -54,6 +54,16 @@ export async function startGame(): Promise<void> {
   settings.stats = false;
   initStats({ ver: playVersion() }); // anonymous play stats (13.9)
   track('open');
+  // The push-box test room (16.7, step 1): opening the game with ?boxtest shows it on the level map for this visit
+  // (kept in the tab, since making a room rewrites the address to ?room=…).
+  const boxTest = (() => {
+    try {
+      if (new URLSearchParams(location.search).has('boxtest')) sessionStorage.setItem('hbcg.boxtest', '1');
+      return sessionStorage.getItem('hbcg.boxtest') === '1';
+    } catch {
+      return new URLSearchParams(location.search).has('boxtest');
+    }
+  })();
   const app = await createApp();
 
   // ---------------------------------------------------------------- state
@@ -120,6 +130,11 @@ export async function startGame(): Promise<void> {
       localStone: (i) => { if (session.isHost) sendWorld(); else send({ t: 'stone', n: round, i }); },
       // Crumbling stones (16.7, K5): my character stood on block i; it starts to shake on the partner's phone too.
       localCrumble: (i) => send({ t: 'crumble', n: round, i }),
+      // Push boxes (16.7, B6): I started pushing a box (it moves on my phone at once) or let go of it (it falls from
+      // there on both phones). Sent reliably; the spots in between go out with my snapshots.
+      localBox: (m) => send({ t: 'bx', n: round, ...m }),
+      // Host: we both pushed the same box; tell the guest who started first and keeps it.
+      boxVerdict: (i, owner) => send({ t: 'bxown', n: round, i, o: owner }),
       // Don't touch (16.7, T2): tell the partner's phone (a few times a second while it lasts); burst only if it saw one too.
       localTouch: () => {
         if (screen !== 'play') return;
@@ -547,7 +562,7 @@ export async function startGame(): Promise<void> {
     const idea = !custom && pl && 'idea' in pl && pl.idea ? ` New here: ${pl.idea}.` : '';
     const hint = custom && pl && !isVerified(pl as CustomLevel) ? ' Finish it together to give it its ✅.' : idea;
     return `<div class="panel wide map-panel">
-      <div class="map-head"><button data-act="tolobby">← Characters</button><div class="tabs">${CHAPTERS.map((c) => tab(c.n, `Ch ${c.n}`)).join('')}${tab('mine', '🛠 Mine')}</div><span class="small">Room ${session.code}</span></div>
+      <div class="map-head"><button data-act="tolobby">← Characters</button><div class="tabs">${CHAPTERS.map((c) => tab(c.n, `Ch ${c.n}`)).join('')}${tab('mine', '🛠 Mine')}${boxTest || isTestRoom(picked) ? `<button class="${isTestRoom(picked) ? 'on' : ''}" data-act="pick" data-id="${BOX_TEST.id}">${BOX_TEST.name}</button>` : ''}</div><span class="small">Room ${session.code}</span></div>
       ${mapTab !== 'mine'
         ? `<div class="map-chapter">Chapter ${ch.n} · ${ch.name}</div>${riddleFor(ch, myElem) ? `<div class="map-riddle">${riddleFor(ch, myElem)}</div>` : ''}<div class="temple-map ${tall ? 'tall' : ''}"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${path}" /></svg>${nodes}</div>`
         : mineHtml()}
@@ -952,9 +967,9 @@ export async function startGame(): Promise<void> {
     const def = getLevel(id);
     if (!def?.rows) return;
     endLevel('quit'); // still open: a new level started without finishing this one
-    attempt = isCustomId(id) ? 'custom' : id;
+    attempt = isTestRoom(id) ? null : isCustomId(id) ? 'custom' : id; // a test room is never counted (13.9)
     hiddenCounted = false;
-    track('level_start', { lv: attempt, s: session.isHost ? 'host' : 'guest' });
+    if (attempt) track('level_start', { lv: attempt, s: session.isHost ? 'host' : 'guest' });
     if (isCustomId(id) && !roomLevel(id)) rememberRoomLevel(def as CustomLevel);
     level = def;
     verifiedNow = false;
@@ -1041,13 +1056,13 @@ export async function startGame(): Promise<void> {
     music.swell();
     if (isCustomId(level.id)) verifyTogether(level as CustomLevel, data.time);
     const stars = starsFor(data.got === data.total, data.time, level.targetTime);
-    const official = !isCustomId(level.id);
+    const official = !isCustomId(level.id) && !isTestRoom(level.id); // a test room never counts
     newRecord = official && beatsRecord(level.id, data.time);
     beaten = newRecord ? getRecord(level.id) : undefined; // read before the claim replaces it on this phone
     // both phones claim the same run: the room code and round are the same on both, and so is the host's time
     if (official) claimRecord({ lv: level.id, run: `${session.code}:${round}`, time: data.time, elem: myElem, me: myName, friend: partnerName });
     if (official) recordGems(level.id, collected); // each gem counts once, ever, toward skins (12.7)
-    recordResult(level.id, stars, data.time); // saved on both phones (12.3)
+    if (!isTestRoom(level.id)) recordResult(level.id, stars, data.time); // saved on both phones (12.3)
     skinNotice = official && takeSkinNotice(); // after both saves: 2+ stars count a level's gems in full
     deaths = data.deaths;
     endLevel('win', data.time, stars);
@@ -1398,6 +1413,15 @@ export async function startGame(): Promise<void> {
       case 'crumble':
         if (n === round && screen === 'play') stage.remoteCrumble(Number(m.i));
         break;
+      case 'bx': // the friend pushes a box (16.7, B6)
+        if (n === round && screen === 'play') {
+          const box = { i: Number(m.i), x: Number(m.x), y: Number(m.y), vy: Number(m.vy) || 0, o: m.o === 1 ? 1 : 0, ms: Number(m.ms) || 0 } as const;
+          if (Number.isFinite(box.x) && Number.isFinite(box.y)) stage.remoteBox(box, partner, session.isHost, Number.isNaN(session.rtt) ? 50 : session.rtt / 2);
+        }
+        break;
+      case 'bxown': // the host settled who keeps a box both pushed
+        if (n === round && screen === 'play' && !session.isHost && (m.o === 'fire' || m.o === 'water')) stage.verdictBox(Number(m.i), m.o);
+        break;
       case 'w':
         if (n === round && !session.isHost) stage.correctMech(m as MechSync);
         break;
@@ -1571,13 +1595,15 @@ export async function startGame(): Promise<void> {
     session.sendFresh({ t: 'w', n: round, ...stage.mechState() });
   }
   setInterval(() => {
-    if (stage.mech.levers.length || stage.mech.platforms.length || stage.mech.vault || stage.mech.crumbles.length || stage.mech.timers.length || stage.mech.tide) sendWorld();
+    if (stage.mech.levers.length || stage.mech.platforms.length || stage.mech.vault || stage.mech.crumbles.length || stage.mech.timers.length || stage.mech.tide || stage.mech.boxes.length) sendWorld();
   }, 200);
 
   // Send my character ~30×/s while playing (13.2).
   setInterval(() => {
     if (screen !== 'play' || !session.connected) return;
     session.sendFresh({ t: 's', n: round, ...stage.snapshot(myElem), d: stage.atDoor(myElem) ? 1 : 0 });
+    // the boxes I push right now (16.7, B6): their spots, for my friend's phone to follow a little late
+    for (const b of stage.boxMsgs(myElem)) session.sendFresh({ t: 'bx', n: round, ...b });
   }, SNAPSHOT_MS);
 
   // HUD, connection dot, finish check, waiting timeout.
