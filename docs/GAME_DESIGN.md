@@ -389,7 +389,7 @@ The path from opening the link to playing must take **under 30 seconds** (P5).
 - **Deaths cost nothing.** Results show a fun death counter ("💀 7"), but no penalty, because dying is part of learning a puzzle (P3, P5).
 
 ### 12.2 Unlocking levels
-- Levels are grouped into **chapters** of 5 levels each (different parts of the temple). *Changed 2026-11-12 (16.7, "The road to 100 levels"): Chapters 6–12 will have 10 levels each, so the map must fit 10 level stones.* *Was "about 8"; changed 2026-10-21 so each chapter fits one map screen.* The map has a tab per chapter.
+- Levels are grouped into **chapters** of 5 levels each (different parts of the temple). *Changed 2026-11-12 (16.7, "The road to 100 levels"): Chapters 6–12 will have 10 levels each, so the map must fit 10 level stones.* *Was "about 8"; changed 2026-10-21 so each chapter fits one map screen.* The map has a tab per chapter. *Changed 2026-12-18 (16.7, J1): Chapters 1–5 get a 6th level, shown as one zigzag of six stones.*
 - Finishing the last level of a chapter unlocks the first level of the next one.
 - **Finishing a level unlocks the next one**, with any number of stars. You never get stuck because you can't get 3 stars.
 - A few **bonus levels** unlock with stars, as a reward for players who want more challenge. *Changed 2026-11-10:* the bonus levels are **The Trials** (16.7): three very hard chapters behind the "Bonus levels" tile, opened by finishing 9-5 instead of by stars. *Changed 2026-11-22:* no separate tile any more; the Trials are simply Chapters 10–13 of the one journey, opened by finishing 9-10 like any next chapter.
@@ -727,6 +727,20 @@ Two rules keep the game readable (P2, 4.1):
 | 11 ⭐ | The Hourglass Hall (the Trials) | Dry khaki stone and chains; giant hourglasses in stone frames whose sand slowly runs out and turns over; sand heaps along the floor, fine sand in the air *(added 2026-11-12)* | The fastest tune: a ticking clock, like a second hand |
 | 12 ⭐ | The Rising Dark (the Trials) | The temple is sinking: very dark grey-teal stone, leaning pillars, half a fallen arch, old tide marks with dried drips high on the back wall, a low drifting mist. No violet in the scenery: the only violet is the real tide *(added 2026-11-12)* | Slow and heavy with a long echo, while the level itself hurries you |
 | 13 ⭐ | The Last Trial (the Trials) | The inner sanctum: dark neutral stone, tall plain columns, and one great round window far behind whose spokes carry faint marks of every area on the way; its heart swells very slowly; fine dust rises *(added 2026-11-16)* | The home theme one last time, at full speed with the heavy drum |
+
+**The road to 130 levels (16.7, J2, chosen by the owner 2026-12-18; not built):** old Chapters 10–13 above become **12–15** when Chapter 10 is built (RN1), keeping their looks and tunes. Three new chapters:
+
+| Ch | Area | Look | Music |
+|---|---|---|---|
+| 10 (new) | **The Old Brickworks** (mud and brick) | Where the temple's bricks were made: warm dark brown-grey stone, cold kiln arches with dark mouths (no fire glow), stacks of drying bricks, wooden racks, slow mud drips from the ceiling, faint steam far behind. Nothing in it looks like real mud tiles or a ledge. | Slow and heavy, a low wet "blub" now and then |
+| 11 (new) | **The Moss Garden** (moss sponge) | An old courtyard the moss has swallowed: soft round moss mounds, moss-covered statues without faces, thick moss curtains from broken arches, slow spores drifting up, a dim green-grey sky through the open roof. Muted moss only (4.3); nothing with a gold rim, so no scenery looks like a sponge. | Soft and bouncy, a breath of air before the Trials |
+| 16 (new) | **The Temple Crown** (the final mix) | The roof of the temple just before dawn: dark broken towers and the roof's edge, every area of the journey far below as dim silhouettes, a deep night sky slowly turning grey at the horizon. **At the ending (16-5) the dawn breaks** and the whole sky lights up (like 13-5's window today, which goes back to a normal glow once 16 is built). | The home theme for the first time in a major key: the journey's answer |
+
+| Ch | Key and chords | Speed | Hot Boy's layer | Cool Girl's layer | Texture |
+|---|---|---|---|---|---|
+| 10 (new) | F minor: Fm – D♭ – A♭ – E♭ | 80 | a thick low drum, knocking plucks (like bricks) | chimes with a slight wobble | a low wet "blub" now and then |
+| 11 (new) | F major: F – Dm – B♭ – C | 90 | hand drums, marimba | airy flute pads, quick chimes | soft "bloop" drops |
+| 16 (new) | A major: A – F♯m – D – E (the home theme's shape) | 104 | a big, deep drum, quick plucks, hand drums | chimes and airy flute pads together | — |
 
 Every chapter keeps the duet (15.4): only the key, speed and instruments change. The home screen and map keep today's music. Built in two steps, checked with the owner in between: backgrounds first, then music.
 
@@ -1156,7 +1170,7 @@ Steps 1–3 are done (2026-11-12 and 2026-11-14). Step 4 is done: Chapters 6 to 
 - **Known gap until step 4:** an old player who finished 6-5 (the old vault) skips straight from 6-4 to 6-10 as before; the new 6-5 to 6-9 appear as unfinished levels once they are built, and stay optional for players who are already past them (H3).
 
 #### The road to 130 levels 🔒
-*Decided by the owner 2026-12-18 in a planning talk. Nothing of it is built yet. The big shape (J1–J10) is decided. The rules of the three new mechanics below (B, M, N) are the owner's ideas plus first guesses (💬): a planning session turns each into a full design, like K1–K6, before any code.*
+*Decided by the owner 2026-12-18 in a planning talk. Nothing of it is built yet. The big shape (J1–J10) is decided. The rules of the three new mechanics below (B, M, N) are the owner's ideas plus first guesses (💬): a planning session turns each into a full design, like K1–K6, before any code.* *Planning session done the same day: the box (B1–B8), mud (M1–M11), sponge (N1–N9), how they mix (X1–X9), the renumbering (RN1–RN9), the map, the new chapters' looks (9.3), every new and rebuilt level, the order of work and the texts are all decided (🔒) below. Next: step 1 of the order of work.*
 
 | # | Decision |
 |---|---|
@@ -1168,8 +1182,93 @@ Steps 1–3 are done (2026-11-12 and 2026-11-14). Step 4 is done: Chapters 6 to 
 | J6 | **Mud and sponge with Don't touch** 🔒. "Both near = no change" means standing close **without touching**. The owner wants levels that use them together: late in Chapters 10 and 11, and in 16. |
 | J7 | **A sound for every change** 🔒. Each mud step and each sponge size step has its own sound, and the sound shows which way it changed (muddier or harder, bigger or smaller). |
 | J8 | **Not chosen:** the other mechanics sketched in the same talk (light stones, frost path, jungle vines, ember and brazier, temple lanterns, steam vents). Vines were liked ("one thing that reacts differently to each player") and led to the owner's mud and sponge. |
-| J9 | **Still to decide in the planning session:** the order of work and its stopping points, chapter names, backgrounds and tunes for 10, 11 and 16 (9.3), the 6-stone map layout, and every open point in B, M and N below. |
+| J9 | ~~**Still to decide in the planning session:** the order of work and its stopping points, chapter names, backgrounds and tunes for 10, 11 and 16 (9.3), the 6-stone map layout, and every open point in B, M and N below.~~ **Decided 2026-12-18** 🔒: "Order of work", "The 30 new levels and the 8 box rooms", the map and the renumbering plan below, the looks in 9.3, and the designs of the box, mud and sponge. |
 | J10 | **Store and marketing texts** that say "100 levels in 13 chapters" (store listing, website counter, about page, README, social posts, `.agents/product-marketing.md`, …) change only after asking the owner, at the end. |
+
+#### The 30 new levels and the 8 box rooms 🔒
+*Approved by the owner 2026-12-18. Names and one-line ideas are a plan: rooms are worked out while building (D13, D14), and a name may change.*
+
+**Rebuilt around the box (J4):** one level in each other chapter, picked where its idea repeats another level's. Each keeps its id and the player's stars, shows "new" until played once (RN7), and only its best-time record starts over. Numbers are the new ones (12–15 = old 10–13).
+
+| Level | Was | The new box room |
+|---|---|---|
+| 6-7 | Three Gates (a relay like 2-3) | a box props one gate open in the relay |
+| 7-5 | One Bridge, Two Halves (like 7-2) | a box only he sees: he talks her into pushing it into a pit as her step |
+| 8-4 | Tight Squeeze (the holder stands in the way) | the box holds the button, so nobody has to stand where the other must pass |
+| 9-4 | The Turning Gears (like 4-2, 6-6) | the box rides one lift as a weight on its button |
+| 12-7 | The Low Shelf (old 10-7, like 10-3) | the box drops with a crumbling bridge into a 1-deep pool: a new step |
+| 13-7 | Blind Bridges (old 11-7, like 10-4) | a box on a timed switch keeps it on: take it off at the right moment |
+| 14-4 | Islands in the Dark (old 12-4) | sink the box as a step before the tide covers the pit |
+| 15-2 | Keep It Running (old 13-2) | a new SUPER HARD box room; keeps its carving (dots 2) |
+
+**The 6th levels (J4):** 1-6 teaches the box gently; 2-6 to 5-6 use it with their chapter's ideas, about as hard as the chapter's exam. Each comes after its chapter's exam.
+
+| Level | Name | Teaches |
+|---|---|---|
+| 1-6 | Push It | the box: push it onto the button to hold the gate for both, then climb on it |
+| 2-6 | Stepping Box | push the box into a 1-deep poison pit to make a step; levers in each lane |
+| 3-6 | Box Lift | send the box down on the lift to hold the bottom button for your friend |
+| 4-6 | Under the Gate | a closing gate stops on the box; slide the box through where you can't fit |
+| 5-6 | The Box Only I See | one sees the box, the other pushes it: guide them by voice to the button |
+
+**Chapter 10, The Old Brickworks (J5):** levels 1–3 gentle, one new idea each (D2); then HARD. Don't touch and Different eyes join late (J6).
+
+| Level | Name | Teaches |
+|---|---|---|
+| 10-1 | Brick Road | he hardens soft mud to brick so she can make a real jump |
+| 10-2 | Keep Moving | she turns mud deep; stand still and you sink |
+| 10-3 | Walk With Me | a brick bridge over poison she can cross only with him near |
+| 10-4 | Through the Wall | a thin wall: she wades through alone, he can't follow |
+| 10-5 | Hold It Steady | a thick wall: he stands outside so it doesn't swallow her |
+| 10-6 | The Way Down | she sinks through a thin layer to a lever only she can reach |
+| 10-7 | Set in Stone | box and mud: she sinks the box into a pit, he bricks it in as a step |
+| 10-8 | Don't Seal Me | he hardens a path while she wades below it: timing, or she's sealed |
+| 10-9 | Close, Not Touching | Don't touch: keep the mud steady standing 1–2 tiles apart |
+| 10-10 | The Kiln | the exam: walls, layers, the box, hidden mud and Don't touch |
+
+**Chapter 11, The Moss Garden (J5):** levels 1–3 gentle; then HARD; mud joins in the last levels (J2).
+
+| Level | Name | Teaches |
+|---|---|---|
+| 11-1 | Grow Me Up | she grows the sponge under her and rides it up to a ledge |
+| 11-2 | Squeeze Through | he shrinks it to push it through a low tunnel |
+| 11-3 | Heave Together | the big sponge moves only when both push |
+| 11-4 | Soft Weight | a sponge on a button holds a gate; a gate stops on it |
+| 11-5 | Lift Your Friend | to lift him she must grow it before he steps on (on it, he shrinks it) |
+| 11-6 | Box on Moss | the box rides the sponge up to a shelf only the box can reach |
+| 11-7 | Moss in the Mud | mud joins: sink the sponge in deep mud and size it as a step |
+| 11-8 | Garden Wall | a mud wall and a sponge: she wades, he sizes the sponge to meet her |
+| 11-9 | Keep Your Size | Don't touch: one pushes, the other walks near but not touching, so it keeps its size |
+| 11-10 | The Overgrown Court | the exam: sponge, mud, box, hidden things and Don't touch |
+
+**Chapter 16, The Temple Crown (J5):** SUPER HARD ("What HARD means"). Every level mixes everything (box, mud, sponge, crumbling stones, timed switches, the tide, Different eyes, Don't touch) plus one trick the team has never seen. **No password gate** (R4; Chapter 15's vault comes just before). The ending plays at 16-5.
+
+| Level | Name | Teaches |
+|---|---|---|
+| 16-1 | Roof of Mud | the tide rises under a mud roof: brick your way up, sink to the lever |
+| 16-2 | The Last Box | one box, three jobs (button, gate prop, step) used in turn on a clock |
+| 16-3 | Two Gardens | hidden sponges each only one of you sees, grown and shrunk without touching |
+| 16-4 | Falling Towers | crumbling towers, a sponge lift and a mud wall, all on one clock |
+| 16-5 | The Dawn | the last climb up the crown, every mechanic once, and the dawn breaks |
+
+#### Order of work (J9) 🔒
+*Approved by the owner 2026-12-18.* One step at a time. **Stop for the owner after each step** (they try it alone with `?solo` or the test room), and **ask before every push** (a push deploys the website and builds APKs) and before any stats Worker change. Every step leaves the game complete and playable, and keeps `npm run check:routes`, `check:unique`, `check:custom` and `check:metrics` green.
+
+1. **The box:** the mechanism, `?lab=box`, the robot learns to push (and its 20% slower run), self-tests in `check:routes`. The owner tries the push speed.
+2. **The six-stone map, the "new" mark (RN7) and 1-6.**
+3. **2-6, 3-6, 4-6, 5-6.**
+4. **The box rooms in 6-7, 7-5, 8-4, 9-4** (their records are deleted on the stats Worker: ask first).
+5. **Mud:** the mechanism, `?lab=mud`, the robot's 25% faster run; the owner helps set the thin and thick wall sizes (M7).
+6. **Chapter 10 and the renumbering** (RN1–RN9): the levels, its look and tune; old 10–13 become 12–15; 11 and 16 show "soon". The owner tries an old save. The stats Worker change is deployed only after asking.
+7. **The box rooms in 12-7, 13-7, 14-4, 15-2.**
+8. **The sponge:** the mechanism, `?lab=sponge`, the robot's margins.
+9. **Chapter 11**, its look and tune.
+10. **Chapter 16**, its look and tune; **the ending moves to 16-5** (J5).
+11. **Wrap-up:** all checks; the store and marketing texts (J10, below).
+
+**Store and marketing texts (J10) 🔒:** they keep saying "100 levels in 13 chapters" while the game grows (saying less than you have never disappoints). At step 11 Claude shows the owner every text with its new wording (130 levels in 16 chapters) and changes them only after the owner's yes.
+
+**The map for 6-level chapters (J1, chosen by the owner 2026-12-18) 🔒:** Chapters 1–5 keep their one zigzag path, with **six stones instead of five**, a little closer together; every stone looks the same (the box level is not drawn differently). It must fit a sideways phone at 844 × 390 with every level name readable, checked by hand before it ships.
 
 #### The renumbering plan (J3) 🔒
 *Decided with the owner 2026-12-18 (RN1, RN6 and RN7 were asked).*
@@ -2102,3 +2201,5 @@ We'll go through these in order and fill in a section for each.
 | 2026-12-18 | **Moss sponge designed (16.7 "Moss sponge: design", N1–N9):** sizes 1, 2 and 3 tiles (step, ledge, high ledge); she grows it, he shrinks it, with mud's rule and numbers. It grows up and evenly to both sides (away from a wall), and waits rather than crush. Small and medium move for one pusher; **the big one only when both push**, which also keeps it big. She rides it up like her own lift, he rides it down. Buttons, gates and crumbling stones as the box. Sounds: a bloop up, a crinkle down. Online: position like the box, size like the mud. Robot margins: changes 25% faster and pushes 20% slower. A `?lab=sponge` room. Not built. |
 | 2026-12-18 | **How box, mud and sponge mix (16.7 X1–X9):** only the heroes change mud and sponges; deep mud swallows a box or sponge like a pool (it stays; bricked mud sets it into the floor, softened mud frees it); a sponge in liquid acts like a box; gates stop on both; neither flips levers or presses symbol stones; with Don't touch, "both near" is within 2 tiles without a clear overlap; boxes, sponges and mud may be hidden with Different eyes under E1–E7 (late in 10–11 and in 16). |
 | 2026-12-18 | **The renumbering plan (16.7 RN1–RN9):** old 10–13 move to 12–15 **in the same release as Chapter 10** (the owner's choice), with 11 and 16 as "soon" chapters meanwhile. Once per phone: results, stars, gems found and team codes move (highest chapter first). Once in the stats database: records and events move, open claims are dropped (ask before deploying). Old app versions keep working: the Worker translates their old numbers. `PROTOCOL` bump. A "new" mark for levels opened by a later finish, and for rebuilt box levels, which keep their stars and lose only their record. |
+| 2026-12-18 | **Map and new chapters' looks (12.2, 9.3):** Chapters 1–5 get one zigzag of six stones. The new chapters are **10 The Old Brickworks** (F minor, slow and heavy), **11 The Moss Garden** (F major, soft and bouncy) and **16 The Temple Crown** (the roof before dawn; the dawn breaks at the ending on 16-5; the home theme in A major for the first time). Not built. |
+| 2026-12-18 | **The planning session is done (16.7 "The 30 new levels and the 8 box rooms", "Order of work"):** box rooms rebuilt in 6-7, 7-5, 8-4, 9-4, 12-7, 13-7, 14-4 and 15-2 (new numbers); the 6th levels 1-6 Push It … 5-6 The Box Only I See; ten levels each for Chapter 10 (Brick Road … The Kiln) and 11 (Grow Me Up … The Overgrown Court); five SUPER HARD levels for 16 (Roof of Mud … The Dawn), without a password gate. Order of work in 11 steps (box, map and 1-6, 2-6…5-6, box rooms in 6–9, mud, Chapter 10 with the renumbering, box rooms in 12–15, sponge, Chapter 11, Chapter 16 with the ending, wrap-up), stopping for the owner after each and asking before every push. The store and marketing texts keep "100 levels" until the wrap-up. No code yet. |
