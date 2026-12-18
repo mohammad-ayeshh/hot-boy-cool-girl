@@ -1155,6 +1155,54 @@ Steps 1–3 are done (2026-11-12 and 2026-11-14). Step 4 is done: Chapters 6 to 
 - **Tests:** `npm run check:custom` now also checks the rules above with pretend saves (a new player, an old save that reached 7-2, a phone that saw the move already, either phone opening a level). Checked by hand in the browser with an old save, on a desktop screen and at 844 × 390.
 - **Known gap until step 4:** an old player who finished 6-5 (the old vault) skips straight from 6-4 to 6-10 as before; the new 6-5 to 6-9 appear as unfinished levels once they are built, and stay optional for players who are already past them (H3).
 
+#### The road to 130 levels 🔒
+*Decided by the owner 2026-12-18 in a planning talk. Nothing of it is built yet. The big shape (J1–J10) is decided. The rules of the three new mechanics below (B, M, N) are the owner's ideas plus first guesses (💬): a planning session turns each into a full design, like K1–K6, before any code.*
+
+| # | Decision |
+|---|---|
+| J1 | **130 levels in 16 chapters** 🔒. The owner first asked for about 150, but didn't want the easy early chapters to get long, so the plan is a little smaller. New: one 6th level in each of Chapters 1–5 (5), two new mechanic chapters of 10 (20) and a final chapter of 5. This changes H1 and 12.2: Chapters 1–5 now have 6 levels, so the map needs a layout for 6 stones. |
+| J2 | **The new order** 🔒 (by new chapter number): **1–9** the story, as now; **10 Mud and brick** (new); **11 Moss sponge** (new, mud joins in its last levels); **12–15 the old Trials** (old Chapters 10–13: crumbling stones, timed switches, the rising tide, everything at once), renumbered; **16 The final mix** (new, 5 levels: everything, including box, mud, sponge and Don't touch). The owner's reason: learn the new mechanics before the extra-hard levels that mix everything. |
+| J3 | **Renumbering is allowed this once** 🔒 (the owner, overriding "ids of existing levels never change"): old 10-x becomes 12-x, 11-x → 13-x, 12-x → 14-x, 13-x → 15-x. Few players have got that far, so the cost is small. Saved results, stars and best-time records move with the levels **once**, on each phone and in the stats database, so nobody loses anything. A new level that comes before a level the player already finished opens with a **"new" mark**, and replaying it is optional (the H3 unlock rule still holds). A phone that isn't updated can't play with one that is (`PROTOCOL`). |
+| J4 | **The push box: an early mechanic, used in every chapter** 🔒. A box both players can push, to hold a button, to climb on, to block a way. **1-6 teaches it.** 2-6 to 5-6 use it at about the difficulty of their chapter's exam. In every other chapter (6–9, 12–15) **one existing level is rebuilt around the box**, used in a clever way; it keeps its id, and only that level's records start over. Chapters 10, 11 and 16 use it as they like. Every box level still follows D13 and D14. |
+| J5 | **Difficulty** 🔒. Chapters 10 and 11: levels 1–3 gentle (one new idea each, D2), then HARD. The old Trials (12–15) stay HARD and SUPER HARD as built. Chapter 16 is SUPER HARD ("What HARD means"). **The ending moves to 16-5** (`FINALE_ID`) only once Chapter 16 is built, so a half-built game never ends in the wrong place. |
+| J6 | **Mud and sponge with Don't touch** 🔒. "Both near = no change" means standing close **without touching**. The owner wants levels that use them together: late in Chapters 10 and 11, and in 16. |
+| J7 | **A sound for every change** 🔒. Each mud step and each sponge size step has its own sound, and the sound shows which way it changed (muddier or harder, bigger or smaller). |
+| J8 | **Not chosen:** the other mechanics sketched in the same talk (light stones, frost path, jungle vines, ember and brazier, temple lanterns, steam vents). Vines were liked ("one thing that reacts differently to each player") and led to the owner's mud and sponge. |
+| J9 | **Still to decide in the planning session:** the order of work and its stopping points, chapter names, backgrounds and tunes for 10, 11 and 16 (9.3), the 6-stone map layout, and every open point in B, M and N below. |
+| J10 | **Store and marketing texts** that say "100 levels in 13 chapters" (store listing, website counter, about page, README, social posts, `.agents/product-marketing.md`, …) change only after asking the owner, at the end. |
+
+**What renumbering touches (J3, for the planning session):** the chapter files and `CHAPTERS`, `progress.ts` (a one-time move of saved results, like the vault move in "As built" above), best-time records and play stats in the stats database (D1, a change on the stats Worker: ask the owner before deploying), team codes (they use the chapter number: old 13's code becomes 15's), `FINALE_ID`, the route solutions (`tools/routes/ch10.ts`…`ch13.ts`), `CODE_ROUTES`, the doc sections 16.13–16.16, level sheets in `docs/levels/`, and the checks.
+
+**Push box: first ideas** 💬
+| # | Question | First idea |
+|---|---|---|
+| B1 | What is it? | A one-tile stone block with a gold carving (gold = shared and interactive). Both players push it by walking into it. It holds a button down, is a step to climb (1 tile, 7.7) and can block a way. Boxes are common in platformers and were already planned (10.3); ours has its own look (L4). |
+| B2 | Heavy boxes? | Maybe a bigger box that needs both pushing (P1). To decide. |
+| B3 | A lost box? | If it falls into liquid or out of reach: maybe it sinks and comes back to its start. To decide. |
+| B4 | Online, robot, test room | The host owns its position (10.3: "who is pushing"), so phones exchange new messages: a `PROTOCOL` bump. The route robot must learn to push, with a safety margin. A `?lab=box` room. Level designer later. |
+
+**Mud and brick: first ideas** 💬
+| # | Question | First idea |
+|---|---|---|
+| M1 | What is it? (owner) | Mud tiles with **3 states**: **deep** (you sink and drown), **soft** (you can walk on it, very slowly), **brick** (solid, you walk normally). |
+| M2 | Who changes it? (owner) | **Cool Girl near → one step muddier. Hot Boy near → one step harder. Both near → nothing changes.** A change stays until someone changes it again. |
+| M3 | How near, how fast? | Starting guesses, tuned in a test room: **within about 2 tiles**, **one step per second** of being near, so deep mud becomes brick in 2 s. **Each tile changes on its own.** A half-done step fades if you walk away; a finished one stays. Running speed is 7.5 tiles/s, so a tile is near you about half a second: running over brick doesn't soften it, but stopping does. So Hot Boy can walk in front and Cool Girl behind: within about 2 tiles of him nothing changes, and if she stops on brick it softens, then deepens under her. Hot Boy walking slowly on soft mud bricks it as he goes; at the edge of deep mud he hardens the tile ahead. |
+| M4 | Deep mud | You sink slowly; fully under for about a second, you drown (the level restarts for both). A thin, one-tile layer of deep mud lets Cool Girl **sink through to a place below that only she can reach** (owner). |
+| M5 | Mud walls (owner) | Mud can be walls too. **Soft mud can be waded through sideways, slowly**, so a wall Cool Girl softens is one only she gets through; near Hot Boy it bricks up. **Walls are made thicker so this works:** alone inside a wall, the mud around her keeps getting deeper, so she has to hurry, or Hot Boy stands just outside the wall to keep it from changing (both near). |
+| M6 | Look and sound | Deep = dark brown with bubbles, soft = lighter brown with ripples, brick = red-brown bricks. The tile glows orange or cyan while it changes (whose touch it is), and bubbles warn before soft turns deep (D10). A sound per step (J7). |
+| M7 | Still open | Online sync (likely the host owns the tile states, a `PROTOCOL` bump), the robot's safety margin, a `?lab=mud` room, level designer later, how it mixes with liquids, gates and lifts. |
+
+**Moss sponge: first ideas** 💬
+| # | Question | First idea |
+|---|---|---|
+| N1 | What is it? (owner) | A **pushable** moss sponge with **3 sizes: small, medium, big** (first guess: 1, 2 and 3 tiles square). Moss green with a gold rim: moss alone is a world color, and the gold says "you can use this". |
+| N2 | Who changes it? (owner) | **Cool Girl near → one size bigger. Hot Boy near → one size smaller. Both near → nothing changes.** Same distance and speed as mud (M3). |
+| N3 | Pushing | **Both can push it** (owner). **A big sponge needs both players pushing** (owner liked it); with both near it keeps its size while they push it. Pushed alone, it changes size on the way. |
+| N4 | Standing on it | Cool Girl on top: it grows and **lifts her, like a lift she controls**. Hot Boy on top: it shrinks and lowers him. |
+| N5 | Room to grow | **It never crushes anyone:** with no room to grow, it waits. Which way it grows (up, both sides, away from a wall) is to decide. |
+| N6 | Sound | Growing: a soaking "bloop". Shrinking: a dry crinkle (J7). |
+| N7 | Still open | Online sync (the host owns position and size, `PROTOCOL`), the robot's margin, a `?lab=sponge` room, level designer later, a sponge on deep mud or in liquids. |
+
 #### Crumbling stones: design 🔒
 *Approved by the owner 2026-11-10 and built the same day. First used in Chapter 10.*
 
@@ -1986,3 +2034,4 @@ We'll go through these in order and fill in a section for each.
 | 2026-12-13 | **Best-time records turned on (13.10):** the records tables were added to the live stats database and the stats Worker redeployed, so the 🏆 times show in the live game. |
 | 2026-12-13 | **Money decisions confirmed (12.7, "the money decisions in one place"):** the owner asked for the full list and confirmed it: free game, no ads, money follows players, one purchase `all_skins` (1 JD, Play app only), skins also for 100 💎, never sell gems, tip link agreed in principle but not built, Steam later. |
 | 2026-12-13 | **"You can unlock a skin" notice (12.7):** the owner asked to tell players when they reach 100 gems. One line on the results screen when the gems left reach 100; once, and again only after a skin was unlocked and the gems climbed back; never when every skin is owned. |
+| 2026-12-18 | **The road to 130 levels decided (16.7, J1–J10):** 130 levels in 16 chapters. A **push box** is the new early mechanic: 1-6 teaches it, Chapters 1–5 each get a 6th level around it, and one existing level in every other chapter is rebuilt around it. Two new chapters come **before** the extra-hard Trials: **10 Mud and brick** and **11 Moss sponge** (the owner's own mechanics: one thing that Cool Girl's nearness pushes one way and Hot Boy's the other; both near = no change, which pairs with Don't touch). The old Trials 10–13 are **renumbered to 12–15** (the owner allowed it once, since few players got that far; saves, stars and records move with them, and new levels show a "new" mark). A new **Chapter 16** mixes everything, and the ending moves to 16-5. A sound for every change. The box, mud and sponge rules are first ideas (B1–B4, M1–M7, N1–N7, 💬); a planning session designs them fully and sets the order of work. Not built. |
