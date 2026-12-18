@@ -97,7 +97,6 @@ interface Fit {
 }
 const LEATHER = 0x3b302d; // near-black leather with a warm hint (owner 2026-12-12: "a little blackish")
 const LEATHER_SHINE = 0x8a7a72;
-const STUD = 0xd8d0c6; // silver
 const HOT_SKIN = mix(HOT.light, HOT.main, 0.2);
 const HOODIE = mix(HOT.main, HOT.dark, 0.45);
 const HOT_FIT: Record<string, Fit> = {
@@ -464,7 +463,6 @@ export class CharacterView extends Container {
     const kb = a ? this.kick.y * 8 : 0; // the jolt, in px (+ = up)
     const fl = a ? this.flap.y : 0; // loose cloth: 0 hanging, 1 streaming back
     const buzz = run ? Math.sin(p.time * 38) * 0.08 * p.speed : 0; // a fast flutter at speed
-    const shirtGap = (col: number) => g.poly([-0.6, -0.3, 1.8, -0.3, 4.6, -12, 0.6, -12.4]).fill(C(col)); // the shirt in an open front
     switch (this.outfit) {
       case 'hoodie': {
         // Hoodie: a deep red-orange hoodie with a big flame print, the pointed hood down behind his neck (it hops on
@@ -483,20 +481,28 @@ export class CharacterView extends Container {
         break;
       }
       case 'jacket': {
-        // Leather jacket: near-black leather open over a bright yellow tee, a popped collar, silver studs and zip,
-        // and a stiff back hem that kicks out when he runs, snaps back when he stops and flies up when he falls.
+        // Leather coat (owner 2026-12-18; the skin keeps its id 'jacket'): the side we see is his BACK, so this is
+        // the coat's back: near-black leather to his knees, closed, no belt, a popped collar behind his neck and a
+        // slit up the back. The coat is two tails split by the slit: they swing back when he runs (the back tail
+        // most, with a fast flutter), the slit opens and shows an orange lining, every step and landing jolts them
+        // up, and they fly up when he falls.
         if (layer === 'back') {
-          const ang = 0.12 + fl * 0.95 + buzz, L = 6.5;
-          g.poly([-5.3, -7.5, -4.5 - Math.sin(ang) * L, -3 + Math.cos(ang) * L, -2.4, 0.8]).fill(C(mix(LEATHER, 0x000000, 0.35)));
           g.poly([-2.5, -12, -7.2, -12.8, -10.8, -16.8, -6.4, -14.8, -4.6, -17.8]).fill(C(mix(LEATHER, 0xffffff, 0.1))); // the collar
           line(g, [-7.2, -12.8, -10.8, -16.8], C(LEATHER_SHINE), 0.8, 0.8);
         } else if (layer === 'front') {
-          shirtGap(HOT.light);
-          line(g, [1.8, -0.3, 4.6, -12], C(STUD), 0.9, 0.9); // the zip down the jacket's edge
-          line(g, [-2.6, -1.5, -5.6, -11.4], C(LEATHER_SHINE), 1.3, 0.75); // shine on the leather
-          line(g, [-4.6, -1.2, -6.2, -6], C(LEATHER_SHINE), 0.8, 0.5);
-          g.circle(-1.6, -9.6, 0.7).fill(C(STUD)).circle(-1, -6.6, 0.7).fill(C(STUD)); // studs
-          g.poly([-3.9, -1.9, 1.6, -1.9, 1.7, -0.2, -3.7, -0.2]).fill(C(0x141010)); // the belt under the hem
+          const j = kb * 0.35; // the jolt lifts the hem
+          const fb = 9.2 - j; // hem height (+ = down, origin = hips: his knees are about +7)
+          const slitF = [0.9 - fl * 1.1, fb + 0.3 - fl * 0.5]; // bottom of the slit, front tail
+          const slitB = [0.1 - fl * 2.6 - buzz * 4, fb - fl * 1.6]; // bottom of the slit, back tail
+          const backX = -6.4 - fl * 5.2 - buzz * 9, backY = fb - 0.4 - fl * 3.6; // the back tail's corner
+          g.poly([0.5, 1.6, ...slitF, ...slitB]).fill(C(mix(HOT.main, HOT.dark, 0.35))); // the lining in the open slit
+          g.poly([0.6, -1, 4, -1, 5.6 - fl * 0.7, fb - 0.2, ...slitF, 0.5, 1.6]).fill(C(LEATHER)); // front tail
+          g.poly([-3.8, -1, 0.6, -1, 0.5, 1.6, ...slitB, backX, backY]).fill(C(mix(LEATHER, 0x000000, 0.12))); // back tail
+          line(g, [5.6 - fl * 0.7, fb - 0.2, ...slitF], C(mix(LEATHER, 0x000000, 0.45)), 0.8, 0.9); // hem edges
+          line(g, [...slitB, backX, backY], C(mix(LEATHER, 0x000000, 0.45)), 0.8, 0.9);
+          line(g, [-6.5, -9, 0, -8.6, 6.2, -9.2], C(mix(LEATHER, 0x000000, 0.45)), 0.7, 0.8); // shoulder seam
+          line(g, [-3.2, -1.6, -5.8, -10.8], C(LEATHER_SHINE), 1, 0.6); // shine on the leather
+          line(g, [-3, 1.5, backX * 0.55 - 1.2, backY * 0.75], C(LEATHER_SHINE), 0.8, 0.4); // shine on the back tail
         }
         break;
       }

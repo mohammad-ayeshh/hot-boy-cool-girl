@@ -18,7 +18,7 @@ export const HAIR_NAMES: Record<Elem, Record<string, string>> = {
   water: { classic: 'Side sweep', ponytail: 'High ponytail', twintails: 'Twin tails', curly: 'Curly', straight: 'Long straight' },
 };
 export const OUTFIT_NAMES: Record<Elem, Record<string, string>> = {
-  fire: { classic: 'Everyday', hoodie: 'Hoodie', jacket: 'Leather jacket', jersey: 'Sports jersey' },
+  fire: { classic: 'Everyday', hoodie: 'Hoodie', jacket: 'Leather coat', jersey: 'Sports jersey' },
   water: { classic: 'Everyday', dress: 'Dress', raincoat: 'Raincoat', hoodie: 'Hoodie', sailor: 'Sailor top' },
 };
 
