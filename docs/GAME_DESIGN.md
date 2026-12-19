@@ -161,7 +161,7 @@ The two silhouettes are very different, so you can tell them apart without color
 ### 7.3 Abilities: only run and jump
 - No double jump, no dash, no wall jump, no attacks. Simple like the original.
 - Players **walk through each other** (no collision, no standing on each other's heads). *Why:* standing on a partner whose position is delayed by the network would feel jittery and unfair (P6).
-- A player **walks normally through their own liquid**, as if it were floor (Hot Boy in lava, Cool Girl in water).
+- A player **walks normally through their own liquid**, as if it were floor (Hot Boy in lava, Cool Girl in water). *Changing (2026-12-19, 16.7 "Swimming and pools: design", SW1): you go down into your own liquid's pits and swim in deep ones; not built yet (steps 1b and 1c).*
 
 ### 7.4 Hitboxes are forgiving (P3)
 - A character's collision box is **slightly smaller than how they look**.
@@ -324,7 +324,7 @@ Every button or lever and the thing it controls show the **same gold rune symbol
 | Block | Why later |
 |---|---|
 | Pushable box | Needs careful online sync (who is pushing). *Designed 2026-12-18: 16.7 "Push box: design" (B1–B8); built 2026-12-19 (its "As built").* |
-| 45° slopes | Extra physics; very much part of the original's feel |
+| 45° slopes | Extra physics; very much part of the original's feel. *Decided 2026-12-19: as ramps on both sides of every pit (16.7 "Swimming and pools: design", SW5).* |
 | Elemental barriers | e.g. a fire curtain only Hot Boy can pass |
 | Shared gems 🟨 | Either player can collect them |
 
@@ -1255,6 +1255,8 @@ Steps 1–3 are done (2026-11-12 and 2026-11-14). Step 4 is done: Chapters 6 to 
 *Approved by the owner 2026-12-18.* One step at a time. **Stop for the owner after each step** (they try it alone with `?solo` or the test room), and **ask before every push** (a push deploys the website and builds APKs) and before any stats Worker change. Every step leaves the game complete and playable, and keeps `npm run check:routes`, `check:unique`, `check:custom` and `check:metrics` green.
 
 1. **The box:** the mechanism, `?lab=box`, the robot learns to push (and its 20% slower run), self-tests in `check:routes`. The owner tries the push speed. *Built 2026-12-19 ("Push box: design", As built), plus the online test room `?boxtest` and a lag simulator; the owner's two-phone test comes before step 2.*
+1b. **Swimming and ramps, the mechanics** (added 2026-12-19, "Swimming and pools: design"): sinking into your own liquid, swimming up in deep pools, 45° ramps for heroes and boxes, boxes sliding down ramps, the underwater outline, `?lab=swim`, the robot's ramps and swimming (and its 20% slower swim). The owner tries the swim numbers and the ramp's look.
+1c. **The 83 levels with pools reshaped** with ramps, chapter by chapter, each proven again (D13, D14); 1-tile pools widened. Stop for the owner after each chapter or two.
 2. **The six-stone map, the "new" mark (RN7) and 1-6.**
 3. **2-6, 3-6, 4-6, 5-6.**
 4. **The box rooms in 6-7, 7-5, 8-4, 9-4** (their records are deleted on the stats Worker: ask first).
@@ -1374,19 +1376,28 @@ Steps 1–3 are done (2026-11-12 and 2026-11-14). Step 4 is done: Chapters 6 to 
 | X8 | Don't touch (J6) | **"Both near" means within 2 tiles; a touch is a clear overlap** (half the width and height, T2), so the team can keep mud or a sponge steady by standing 1–2 tiles apart without touching. Levels never ask for closer than 1 tile. Pushing one box or sponge together is impossible in a Don't touch level (the pushers would overlap), so the big sponge only works there as a size. |
 | X9 | Different eyes (E1–E7) | **Allowed under the same rules** 🔒: a box or sponge can be seen by only one player (still real for both, E5). Hidden mud looks like plain stone to the other player, with no glow or sound for them; if it kills them it flashes into view (E3), and warn space comes before it. Used only late in Chapters 10–11 and in 16. |
 
-#### Swimming and pools: first ideas 💬
-*The owner's ideas, 2026-12-19, during the push-box phone test. Decided by the owner (SW1–SW3); everything else is open and needs its own planning session, with drawn options, before any code. Not part of the road to 130 yet: where it goes in the order of work is open (SW-Q5).*
+#### Swimming and pools: design 🔒
+*The owner's idea during the push-box phone test, designed one question at a time with the owner on 2026-12-19 (SW1–SW3 were the owner's first decisions; the rest was asked with drawn options). Not built yet: it is steps 1b and 1c of the order of work, right after the box.*
 
-| # | Decision or question |
-|---|---|
-| SW1 | **Your own liquid becomes a pit you go down into** (the owner): every pool of your own liquid (Hot Boy in lava, Cool Girl in water) is something you sink into, not a floor on top (this changes 7.3). The other liquids still kill as before. |
-| SW2 | **In a pool 1 tile deep you move as on land** (the owner): the same jump, speed and movement, just standing on the bottom. |
-| SW3 | **In a deeper pool (2+ tiles, fully covered) you swim up** (the owner): the jump button pushes you up, speeding up to a limit; reaching the surface you leave it as high as a full jump. |
-| SW-Q1 | 💬 **Smoother ways in and out of pits** (the owner: so boxes can go in and come out): ramps (45° slopes, 10.3 Set 2: new physics for heroes and boxes) or something else? To be drawn as options first. |
-| SW-Q2 | 💬 **The box in a pool (B3)**: today it sinks and stays, a step over the liquid (planned in 2-6, 12-7, 14-4). Can a box come back out of a pool, and of which ones? |
-| SW-Q3 | 💬 **The 53 levels** where a hero now walks across their own liquid on the solution (measured 2026-12-19, every pool 1 tile deep): going down into those pits makes each crossing a dip and a hop, and a jump from inside a pit starts almost a tile lower. Every one is replayed by the robot, and some may need rebuilding (D13, 7.7). |
-| SW-Q4 | 💬 Breath and drowning: can you stay under as long as you like? How deep can a pool be? What does the friend see (the swimmer drawn under the surface)? |
-| SW-Q5 | 💬 When: before step 2 (1-6 and the 6th levels use pools with boxes) or after the road to 130? |
+| # | Question | Decision |
+|---|---|---|
+| SW1 | Your own liquid? | **A pit you go down into** 🔒 (the owner): every pool of your own liquid (Hot Boy in lava, Cool Girl in water) is something you sink into, not a floor on top. This replaces 7.3's "walks through it as if it were floor". The other liquids still kill as before (10.2). |
+| SW2 | A pool 1 tile deep | **You move as on land** 🔒 (the owner): the same run, jump and speed, standing on its bottom. |
+| SW3 | A pool 2+ tiles deep | **Hold jump to swim up** 🔒 (the owner): you rise faster and faster up to a limit, and on reaching the surface you leave it as high as a full jump. **Let go and you sink slowly to the bottom; sideways you move at about two thirds of running speed** (asked). Numbers are Feel Lab settings. |
+| SW4 | Breath | **No breath limit** 🔒: it is your own element, so you can stay under as long as you like. No drowning, no extra clock. |
+| SW5 | Ways in and out of pits | **Ramps on every pit** 🔒 (asked, the owner's pick over "a level picks" and "no slopes, use lifts"): 45° slopes, one tile across and one down, on both sides of every pool, lava, water and poison alike, so a box pushed in can always be pushed out again. Slopes are new physics for heroes and boxes (10.3). A pit with ramps on both sides is at least 3 tiles wide at the top. |
+| SW6 | The pools already built | **All 197 pools in the 83 levels that have them get ramps** 🔒 (asked, the owner's pick over "new levels only"). Pools 1 tile wide (22) are widened. Each reshaped level is proven again by the robot (D13) and checked for look-alikes (D14), like the remake. |
+| SW7 | A box on a ramp | **It slides down by itself** 🔒 (asked): let go of it on a ramp and it slides to the bottom of the pit, so a box is always on flat ground or at a pit's bottom. Pushing it up a ramp is a little slower than on flat ground. This changes B3: a box in a pool still sinks to the bottom, but it can be pushed back out up a ramp by someone who can stand in that liquid; in a poison pit (or the other player's liquid) nobody can, so it stays there as a step. |
+| SW8 | Seeing a hero under the surface | **A glowing outline in the hero's color, with rising bubbles** 🔒 (asked, option A of three drawn), drawn over the liquid on both phones, so everyone always sees where the hero is (P2). Lava is opaque, so without it Hot Boy would vanish. |
+| SW9 | Online, robot, test room, homemade levels | 🔒 (asked as one): **your own phone decides your own sinking and swimming** (13.1); a box sliding down a ramp follows the box rules (B6). **The route robot learns ramps and swimming and must also win with swimming 20% slower.** **A `?lab=swim` room**: ramped 1-deep lava and water pits, a deep pool with a ledge 3 tiles above its surface, a box to push in and out, a ramped poison pit. **The level designer gets ramps later**, after a two-phone test; homemade levels follow the new sinking rule at once. |
+| SW10 | When | **Right after the box** 🔒 (asked): new steps 1b (the mechanics) and 1c (the 83 levels reshaped, chapter by chapter), before step 2, so the 30 new levels and 8 box rooms are built with ramps from the start. |
+
+**Still to settle while building (ask the owner):** the swim numbers and the ramp's look (drawn options first, as always); whether best-time records of reshaped levels are kept or start over (a Worker change: ask first); how each 1-tile pool is widened (level by level, with pictures).
+
+**Level rules for pools** (keep these in mind when building):
+- Every pit has a 45° ramp on both sides and is at least 3 tiles wide at the top (SW5); a jump that starts or ends at a pit's edge keeps the standard sizes of 7.7, measured from the floor beside the pit.
+- From inside a 1-deep pit a hero jumps as on land, so a ledge reached from a pit's bottom is one tile higher than from the floor beside it: count it that way.
+- A deep pool used for swimming has its way out (a ledge or a ramp) no higher than a full jump above the surface (SW3).
 
 #### Crumbling stones: design 🔒
 *Approved by the owner 2026-11-10 and built the same day. First used in Chapter 10.*
@@ -2231,3 +2242,4 @@ We'll go through these in order and fill in a section for each.
 | 2026-12-19 | **Step 1 built: the push box (16.7 "Push box: design", As built).** The mechanism with every rule of B1 and B3–B5, `?lab=box`, the robot's `push` and its 20%-slower run, 15 self-tests in `check:routes`, online play (B6, `PROTOCOL` 8). The owner kept the drawn look (carved stone, brass corners, gold ⇆ that lights up while pushed, a gold outline when sunk). For testing on real networks the owner chose **a hidden link flag**: `?boxtest` adds the 🧪 Box test room to the level map (no stars, progress, records or stats); a dev-only lag simulator (`?lag`, `two-phones.html`) was used for two-tab tests first. Waiting for the owner's test on two real phones (same Wi-Fi, then mobile data). |
 | 2026-12-19 | **Push box, the owner's two-phone test on Wi-Fi (16.7 "Push box: design", As built):** push, speed and movement good. Fixed: a lift coming down onto a box now stops on it, like a gate (B4). Asked whether realistic physics is worth it: no (the two phones would disagree, boxes would leave the grid, the robot couldn't prove levels); instead the owner chose a heavy start, a push pose, a landing squash and a bump wobble, and turned down a tilt over edges. The owner also suggested **swimming** in your own liquid (sink in, the jump button swims up, leave the surface with a full jump): measured, 53 of the 100 levels have a hero walking across their own liquid, all in pools 1 tile deep. Not decided yet (💬). |
 | 2026-12-19 | **Swimming and pools, the owner's first decisions (16.7 "Swimming and pools: first ideas", SW1–SW3):** you go down into every pool of your own liquid (not on top of it); 1 tile deep you move as on land; 2+ deep the jump button swims you up and you leave the surface as high as a full jump. The owner also wants smoother ways in and out of pits so boxes can go in and come out. This changes 7.3, the box rule B3 and up to 53 levels, so it gets its own planning session with drawn options (SW-Q1–Q5) before any code. |
+| 2026-12-19 | **Swimming and pools designed (16.7 "Swimming and pools: design", SW1–SW10):** you go down into your own liquid; 1 deep you move as on land, 2+ deep you hold jump to swim up (sink slowly otherwise, two-thirds speed sideways) and leave the surface with a full jump; no breath limit. **Ramps (45°) on both sides of every pit, including all 197 pools in the 83 built levels** (the owner chose this over ramps only in new levels). A box slides down a ramp by itself; a hero under the surface shows as a glowing outline with bubbles. Robot margin: swimming 20% slower. **Built right after the box** as new steps 1b and 1c, before step 2. |
