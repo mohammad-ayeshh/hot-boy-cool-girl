@@ -279,12 +279,15 @@ export function crumble(what: 'shake' | 'fall' | 'back', pan: number): void {
 
 // ---- push boxes (16.7, B1) ----
 
-/** A push box: a dry stone scrape while it slides, a heavy thud when it lands (`v`: how fast it fell). */
-export function box(what: 'scrape' | 'land', v: number, pan: number): void {
+/** A push box: a dry stone scrape while it slides, a heavy thud when it lands (`v`: how fast it fell), a knock when a push runs into something. */
+export function box(what: 'scrape' | 'land' | 'bump', v: number, pan: number): void {
   const ac = ctx();
   if (!ac) return;
   const o = out(ac, pan, 1);
-  if (what === 'scrape') {
+  if (what === 'bump') {
+    tone(ac, o, 'triangle', vary(170), 90, 0.12, 0.13);
+    hiss(ac, o, 'lowpass', 900, 250, 1, 0.1, 0.07);
+  } else if (what === 'scrape') {
     hiss(ac, o, 'bandpass', vary(520, 0.2), 380, 2.5, 0.16, 0.07);
     tone(ac, o, 'sawtooth', vary(70, 0.15), 55, 0.12, 0.025);
   } else {

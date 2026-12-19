@@ -106,6 +106,8 @@ interface Hero {
   victory: number;
   /** seconds since a double tap played the special move (14.4: his ignite, her hair flip), or -1. Visual only. */
   show: number;
+  /** 0..1 leaning into a box this hero pushes (16.7), smoothed: drawing only */
+  push: number;
   /** partner only: received snapshots and events, played back INTERP_DELAY ms late */
   buf: { t: number; s: Snapshot }[];
   queue: { t: number; run: () => void }[];
@@ -224,6 +226,10 @@ export class Stage {
   private readonly poolsG = new Graphics();
   /** Push boxes in a pool (16.7, B3): their top and outline, drawn over the liquid so a sunk box stays readable (D6). */
   private readonly boxWetG = new Graphics();
+  /** Push boxes (16.7): one Graphics each, so a box can squash when it lands and wobble when it bumps (visual only). */
+  private readonly boxesLayer = new Container();
+  /** per box: `sq` landing squash 0..1, `wob` bump wobble 0..1, `dir` which way it was going */
+  private boxFx: { sq: number; wob: number; dir: number }[] = [];
   /** The rising tide (16.7): drawn over the characters, like the pools. */
   private readonly tideG = new Graphics();
   private tideBubbleT = 0;
@@ -260,7 +266,7 @@ export class Stage {
     this.controls = new Controls(app.canvas, { deadZone: settings.deadZone, anchorFollows: settings.anchorFollows, anchorLeash: settings.anchorLeash });
     app.canvas.addEventListener('pointerdown', this.onShowTap);
     this.lights.addChild(this.levelLights);
-    this.world.addChild(this.bg, this.scenery, this.air.view, this.tiles, this.lights, this.trails.view, this.doorsG, this.mechG, this.flamesG, this.gemsG, this.heroesLayer, this.dust.view, this.poolsG, this.boxWetG, this.tideG, this.revealG, this.fx.view, this.debug, this.overlay);
+    this.world.addChild(this.bg, this.scenery, this.air.view, this.tiles, this.lights, this.trails.view, this.doorsG, this.mechG, this.boxesLayer, this.flamesG, this.gemsG, this.heroesLayer, this.dust.view, this.poolsG, this.boxWetG, this.tideG, this.revealG, this.fx.view, this.debug, this.overlay);
     app.stage.addChild(this.margins, this.world, this.screenFx, this.hints);
     drawBackground(this.bg, this.theme);
     this.heroes = { water: this.makeHero('water'), fire: this.makeHero('fire') };
@@ -436,7 +442,7 @@ export class Stage {
     const h: Hero = {
       elem, body: new Body(), view, light, status, hair: new HairChain(elem === 'water' ? COOL_HAIR : HOT_BAND), hair2: elem === 'water' ? null : new HairChain(HOT_BAND_LOW), hairG, hairReset: true, local: true, alive: true, dying: null, deadT: 0,
       sx: 1, sy: 1, vsx: 0, vsy: 0, whiten: 0, excite: 0, danger: 0, runPhase: 0, idle: 0, time: Math.random() * 10,
-      ownPrev: 0, auraT: 0, lastGemT: -10, combo: 0, arcFull: [], arcTap: [], victory: -1, show: -1, buf: [], queue: [],
+      ownPrev: 0, auraT: 0, lastGemT: -10, combo: 0, arcFull: [], arcTap: [], victory: -1, show: -1, push: 0, buf: [], queue: [],
     };
     h.body.events = {
       jump: () => this.onJump(h),
@@ -518,6 +524,8 @@ export class Stage {
     }
     this.mech.reset();
     this.level.dynamic = this.mech.solids;
+    this.boxFx = [];
+    for (const e of ELEMS) this.heroes[e].push = 0;
     this.trails.clear();
     this.levelTime = 0;
     this.completed = false;
@@ -1239,15 +1247,24 @@ export class Stage {
       if (ev.local) this.opts.hooks?.localBox?.(this.mech.boxMsg(ev.i, performance.now()));
       return;
     }
+    if (ev.what === 'bump' && ev.local) this.opts.hooks?.localBox?.({ ...this.mech.boxMsg(ev.i, performance.now()), bp: 1 }); // the partner's phone wobbles it too
     if (ev.what === 'verdict') { this.opts.hooks?.boxVerdict?.(ev.i, ev.owner as Elem); return; }
     if (ev.what === 'yield' || !this.seesMech(b.def)) return;
     const x = (b.x + 0.5) * T, y = (b.y + 1) * T, pan = this.panX(b.x + 0.5);
-    if (ev.what === 'scrape') {
+    const fx = this.boxFx[ev.i] ?? (this.boxFx[ev.i] = { sq: 0, wob: 0, dir: 1 });
+    if (ev.what === 'bump') {
+      // a knock and a wobble when a push runs into a wall or another box
+      sfx.box('bump', 0, pan);
+      fx.wob = 1;
+      fx.dir = b.owner ? this.heroes[b.owner as Elem].body.facing : 1;
+      if (this.settings.jumpFx) this.dust.emit({ x: x + fx.dir * T * 0.5, y: y - T / 2, count: 4, colors: STONE_DUST, speed: [10, 40], life: [0.2, 0.5], size: [2, 4], spread: Math.PI, gravity: 150, alpha: 0.6 });
+    } else if (ev.what === 'scrape') {
       sfx.box('scrape', 0, pan);
       if (this.settings.jumpFx) this.dust.emit({ x, y: y - 2, count: 3, colors: STONE_DUST, speed: [10, 40], life: [0.3, 0.6], size: [2, 4], angle: -Math.PI / 2, spread: 1.4, gravity: 120, alpha: 0.6 });
     } else if (ev.what === 'land') {
       const v = ev.v ?? 5;
       sfx.box('land', v, pan);
+      fx.sq = Math.min(1, 0.35 + v / 14); // it squashes as it lands
       this.dust.emit({ x, y: y - 2, count: 6 + Math.round(v), colors: STONE_DUST, speed: [20, 40 + v * 6], life: [0.3, 0.7], size: [3, 7], angle: -Math.PI / 2, spread: 1.5, gravity: 200, alpha: 0.7 });
       if (v > 9) this.shake(0.12, 0.15);
     } else if (ev.what === 'splash' && ev.liquid) {
@@ -1319,7 +1336,10 @@ export class Stage {
       time: h.time, speed: Math.min(1, Math.abs(b.vx) / this.phys.run), grounded: b.grounded, vy: b.vy, runPhase: h.runPhase,
       idle: h.idle, animate: s.animations, danger: h.danger, whiten: h.whiten, excite: h.excite, victory: h.victory,
       ignite: h.elem === 'fire' && h.show >= 0 ? igniteFlare(h.show) : 0, flip: h.elem === 'water' ? h.show : -1,
+      push: h.push,
     };
+    // leaning into a box while pushing it (16.7): on the partner's phone too, since the box knows who pushes it
+    h.push += ((this.mech.boxes.some((x) => x.owner === h.elem) && b.grounded ? 1 : 0) - h.push) * Math.min(1, dt * 12);
     h.view.trailHair = s.hairTrail;
     h.view.draw(pose);
     this.drawHair(h, dt, pose);
@@ -1672,7 +1692,7 @@ export class Stage {
       g.rect(cx - 10, floor - 3, 20, 3).fill(BRASS);
       drawRune(g, l.def.rune, cx, floor - 0.95 * T - 4, 4.5, l.on ? IVORY : GOLD, l.on ? 1 : 0.6);
     }
-    this.drawBoxes(g);
+    this.drawBoxes(dt);
   }
 
   /**
@@ -1681,13 +1701,26 @@ export class Stage {
    * pushes it the arrows light up. A box in a pool (B3) also gets its top lip and a gold outline drawn over the
    * liquid, so a stepping stone reads as one and a lost box is easy to see (D6).
    */
-  private drawBoxes(g: Graphics): void {
+  private drawBoxes(dt: number): void {
     const w = this.boxWetG.clear();
     const GOLD = 0xe3b04b, BRASS = 0x8a6a2a, IVORY = 0xf1e6c8;
     const st = this.theme.stone;
-    for (const b of this.mech.boxes) {
-      if (!this.seesMech(b.def)) continue;
-      const x = b.x * T, y = b.y * T, cx = x + T / 2, cy = y + T / 2;
+    const views = this.boxesLayer.children as Graphics[];
+    while (views.length < this.mech.boxes.length) this.boxesLayer.addChild(new Graphics());
+    views.forEach((v, i) => { v.visible = i < this.mech.boxes.length; });
+    this.mech.boxes.forEach((b, i) => {
+      const g = views[i].clear();
+      if (!this.seesMech(b.def)) return;
+      // landing squash and bump wobble (the owner's wish, 2026-12-19): drawing only, the box itself never tilts
+      const fx = this.boxFx[i] ?? (this.boxFx[i] = { sq: 0, wob: 0, dir: 1 });
+      fx.sq = Math.max(0, fx.sq - dt * 4);
+      fx.wob = Math.max(0, fx.wob - dt * 3);
+      const k = fx.sq * fx.sq;
+      views[i].pivot.set(T / 2, T);
+      views[i].position.set((b.x + 0.5) * T, (b.y + 1) * T);
+      views[i].scale.set(1 + 0.16 * k, 1 - 0.2 * k);
+      views[i].rotation = fx.wob * fx.wob * 0.09 * Math.sin((1 - fx.wob) * 26) * fx.dir;
+      const x = 0, y = 0, cx = T / 2, cy = T / 2;
       const lit = b.owner !== null;
       // the stone: lighter than the walls, a carved face set into it
       g.roundRect(x + 0.5, y + 0.5, T - 1, T - 1, 3).fill(lerpColor(st.mid, st.light, 0.55)).stroke({ width: 1, color: st.dark, alpha: 0.9 });
@@ -1704,21 +1737,22 @@ export class Stage {
       // the gold ⇆: push either way
       this.boxArrows(g, cx, cy, lit ? IVORY : GOLD, lit ? 1 : 0.9);
       if (lit) g.roundRect(x - 1, y - 1, T + 2, T + 2, 4).stroke({ width: 1.5, color: GOLD, alpha: 0.35 + 0.15 * Math.sin(this.simTime * 10) });
-      if (!b.wet) continue;
-      // in a pool: the surface of the pool it is in
+      if (!b.wet) return;
+      // in a pool: the surface of the pool it is in (drawn in world space, over the liquid)
+      const wx = b.x * T, wy = b.y * T;
       const col = Math.floor(b.x + 0.5);
       let row = Math.floor(b.y + 0.5);
       while (row > 0 && this.level.tile(col, row - 1) === b.wet) row--;
       const surf = (row + LIQUID_DEPTH - 0.1) * T;
-      if (y < surf) {
+      if (wy < surf) {
         // the lip above the surface: a stepping stone
-        w.rect(x + 0.5, y + 0.5, T - 1, Math.min(T - 1, surf - y + 1)).fill(lerpColor(st.mid, st.light, 0.55));
-        w.rect(x + 3, y + 1.5, T - 6, 1.5).fill({ color: lerpColor(st.light, IVORY, 0.3), alpha: 0.7 });
-        w.rect(x + 1, y + 1, 9, 2.5).fill(BRASS).rect(x + T - 10, y + 1, 9, 2.5).fill(BRASS);
+        w.rect(wx + 0.5, wy + 0.5, T - 1, Math.min(T - 1, surf - wy + 1)).fill(lerpColor(st.mid, st.light, 0.55));
+        w.rect(wx + 3, wy + 1.5, T - 6, 1.5).fill({ color: lerpColor(st.light, IVORY, 0.3), alpha: 0.7 });
+        w.rect(wx + 1, wy + 1, 9, 2.5).fill(BRASS).rect(wx + T - 10, wy + 1, 9, 2.5).fill(BRASS);
       }
-      w.roundRect(x + 0.5, y + 0.5, T - 1, T - 1, 3).stroke({ width: 1.5, color: GOLD, alpha: 0.55 });
-      this.boxArrows(w, cx, cy, GOLD, 0.35);
-    }
+      w.roundRect(wx + 0.5, wy + 0.5, T - 1, T - 1, 3).stroke({ width: 1.5, color: GOLD, alpha: 0.55 });
+      this.boxArrows(w, wx + T / 2, wy + T / 2, GOLD, 0.35);
+    });
   }
 
   private boxArrows(g: Graphics, cx: number, cy: number, color: number, alpha: number): void {

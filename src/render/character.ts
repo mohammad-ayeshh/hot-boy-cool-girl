@@ -27,7 +27,12 @@ export interface Pose {
   ignite?: number;
   /** seconds since her hair flip during a level (a double tap on her, 14.4), or -1: the sunglasses drop, then go back up */
   flip?: number;
+  /** 0..1 pushing a box (16.7, B1): leaning into it with both hands on it */
+  push?: number;
 }
+
+/** Blend a hand toward its spot on a box being pushed (16.7): `k` 0..1. */
+const toward = (h: { x: number; y: number }, x: number, y: number, k: number) => (k > 0.01 ? { x: h.x + (x - h.x) * k, y: h.y + (y - h.y) * k } : h);
 
 /** How long Hot Boy's ignite lasts, in seconds. */
 export const IGNITE_S = 2;
@@ -236,13 +241,14 @@ export class CharacterView extends Container {
 
     // Upper body leans forward with speed: he's always in a hurry.
     this.upper.position.set(0, hipY);
-    this.upper.rotation = a ? 0.08 + p.speed * 0.2 + (p.grounded ? 0 : -p.vy * 0.004) : 0.08;
+    const push = a && p.grounded ? p.push ?? 0 : 0; // leaning into a box (16.7)
+    this.upper.rotation = a ? 0.08 + p.speed * 0.2 * (1 - push) + push * 0.38 + (p.grounded ? 0 : -p.vy * 0.004) : 0.08;
     const g = this.upperG.clear();
     const swing = run ? Math.sin(ph) * 7 : 0;
     const air = !p.grounded && a;
     if (this.outfit !== 'classic') this.hotFit('back', g, C, p, run);
     // back arm
-    const backHand = air ? { x: -7, y: p.vy < 0 ? -20 : -17 } : idleHot(p, -1) ?? { x: -4 - swing * 0.7, y: -1 + Math.abs(swing) * 0.15 };
+    const backHand = toward(air ? { x: -7, y: p.vy < 0 ? -20 : -17 } : idleHot(p, -1) ?? { x: -4 - swing * 0.7, y: -1 + Math.abs(swing) * 0.15 }, 9, -12, push);
     limb(g, -4, -10, backHand.x, backHand.y, C(mix(fit.sleeve, 0x000000, 0.25)), 4);
     g.circle(backHand.x, backHand.y, 2.6).fill(C(mix(HOT.light, 0x000000, 0.2)));
     // torso: broad shoulders, narrow hips (triangle = sharp shape language)
@@ -253,7 +259,7 @@ export class CharacterView extends Container {
     const ign = a ? p.ignite ?? 0 : 0;
     const ignPump = ign > 0.05 && p.grounded && !run; // standing still he pumps his fist; walking or jumping only the flame shows
     const pump = p.victory >= 0 ? Math.abs(Math.sin(p.victory * 8)) : ignPump ? Math.abs(Math.sin(p.time * 9)) * ign : 0; // fist pump
-    const frontHand = p.victory >= 0 ? { x: 7, y: -22 - pump * 4 } : ignPump ? { x: 16.5, y: -19 - pump * 3 } : air ? { x: 9, y: p.vy < 0 ? -22 : -18 } : idleHot(p, 1) ?? { x: 4 + swing, y: -1 + Math.abs(swing) * 0.15 };
+    const frontHand = toward(p.victory >= 0 ? { x: 7, y: -22 - pump * 4 } : ignPump ? { x: 16.5, y: -19 - pump * 3 } : air ? { x: 9, y: p.vy < 0 ? -22 : -18 } : idleHot(p, 1) ?? { x: 4 + swing, y: -1 + Math.abs(swing) * 0.15 }, 12, -10, push);
     limb(g, 5, -10.5, frontHand.x, frontHand.y, C(fit.sleeve), 4);
     g.circle(frontHand.x, frontHand.y, 2.8).fill(C(HOT.light));
     if (this.outfit !== 'classic') this.hotFit('top', g, C, p, run);
@@ -654,11 +660,12 @@ export class CharacterView extends Container {
     drawLeg(body, 1.5, hipY, legs[0], C(fit.legs), 3.6, legWear(fit, C, 0));
 
     this.upper.position.set(0, hipY);
-    this.upper.rotation = a ? p.speed * 0.06 : 0; // stands upright
+    const push = a && p.grounded ? p.push ?? 0 : 0; // leaning into a box (16.7)
+    this.upper.rotation = a ? p.speed * 0.06 * (1 - push) + push * 0.32 : 0; // stands upright
     const g = this.upperG.clear();
     const swing = run ? Math.sin(ph) * 3 : 0;
     const air = !p.grounded && a;
-    const hips = (a && p.grounded && !run) || p.victory >= 0; // hands on hips while waiting
+    const hips = ((a && p.grounded && !run) || p.victory >= 0) && push < 0.3; // hands on hips while waiting
     // hair ribbon flows behind her (drawn first so it's behind the body)
     const hairCol = C(COOL.main);
     if (this.outfit !== 'classic') this.coolFit('back', g, C, p, legs);
@@ -666,7 +673,7 @@ export class CharacterView extends Container {
     if (hips) {
       hipsBack(g, C, fit.sleeveBack ?? mix(fit.sleeve, 0x000000, 0.2));
     } else {
-      const hb = air ? { x: -8, y: p.vy < 0 ? -6 : -14 } : { x: -3 - swing, y: -0.5 };
+      const hb = toward(air ? { x: -8, y: p.vy < 0 ? -6 : -14 } : { x: -3 - swing, y: -0.5 }, 8, -11, push);
       limb(g, -3.5, -10.5, hb.x, hb.y, C(fit.sleeveBack ?? mix(fit.sleeve, 0x000000, 0.25)), 3.2);
       g.circle(hb.x, hb.y, 2).fill(C(mix(COOL.light, 0x000000, 0.2)));
     }
@@ -678,7 +685,7 @@ export class CharacterView extends Container {
     if (hips) {
       hipsFront(g, C, mix(fit.sleeve, COOL.light, 0.45));
     } else {
-      const hf = air ? { x: 8, y: p.vy < 0 ? -6 : -15 } : { x: 3 + swing, y: -0.5 };
+      const hf = toward(air ? { x: 8, y: p.vy < 0 ? -6 : -15 } : { x: 3 + swing, y: -0.5 }, 11, -9.5, push);
       limb(g, 3.8, -10.5, hf.x, hf.y, C(fit.sleeve), 3.2);
       g.circle(hf.x, hf.y, 2.1).fill(C(COOL.light));
     }

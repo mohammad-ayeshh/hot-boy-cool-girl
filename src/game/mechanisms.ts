@@ -107,8 +107,10 @@ export interface BoxState {
   claimT: number;
   /** when this phone's owner last pushed it (ms) */
   pushT: number;
-  /** the partner's pushes: spots to play back late; o 0 = they let go there */
-  buf: { t: number; x: number; y: number; vy: number; o: 0 | 1 }[];
+  /** how fast this phone's pusher moves it now (tiles/s): a push starts heavy and picks up speed (BOX_START) */
+  pushV: number;
+  /** the partner's pushes: spots to play back late; o 0 = they let go there; bp 1 = it bumped into something there */
+  buf: { t: number; x: number; y: number; vy: number; o: 0 | 1; bp?: 1 }[];
   /** when the partner's last message about it came */
   msgT: number;
   /** ignore the host's corrections until then (this phone just let go of it) */
@@ -124,10 +126,12 @@ export interface BoxState {
   wet: Liquid | null;
 }
 /** A push box's message (B6): where it is, while its pusher's phone moves it. o 0: let go (it falls from there). ms: how long they have pushed. */
-export interface BoxMsg { i: number; x: number; y: number; vy: number; o: 0 | 1; ms: number }
+export interface BoxMsg { i: number; x: number; y: number; vy: number; o: 0 | 1; ms: number; bp?: 1 }
 
 /** Push box (B1): tiles per second, to start with (Feel Lab "Box push speed", `?lab=box`). Running is 7.5. */
 export const BOX_SPEED = 3;
+/** A push starts heavy: the box takes this long (seconds) to reach full push speed (the owner's wish, 2026-12-19). */
+export const BOX_START = 0.2;
 /** The partner's box is shown this far in the past, like the partner (13.2). ms. */
 export const BOX_DELAY = 100;
 const BOX_GRAVITY = 110; // tiles/s², a little lighter than a falling hero
@@ -185,9 +189,10 @@ export type MechEvent =
   /**
    * push box `i` (16.7, B6): a hero started pushing it (`claim`) or let go (`release`); this phone gave it up to the
    * partner, who started first (`yield`); the host settled who keeps it (`verdict`, `owner`); it scraped along a
-   * floor (`scrape`), landed (`land`, `v` = speed) or fell into a liquid (`splash`). `local`: about this phone's hero.
+   * floor (`scrape`), landed (`land`, `v` = speed), fell into a liquid (`splash`) or, pushed at speed, bumped into a
+   * wall or another box (`bump`). `local`: about this phone's hero.
    */
-  | { k: 'box'; i: number; what: 'claim' | 'release' | 'yield' | 'verdict' | 'scrape' | 'land' | 'splash'; local: boolean; owner?: string; v?: number; liquid?: Liquid };
+  | { k: 'box'; i: number; what: 'claim' | 'release' | 'yield' | 'verdict' | 'scrape' | 'land' | 'splash' | 'bump'; local: boolean; owner?: string; v?: number; liquid?: Liquid };
 
 export class Mechanisms {
   buttons: ButtonState[] = [];
@@ -251,7 +256,7 @@ export class Mechanisms {
       else if (d.kind === 'timer') this.timers.push({ def: d, pressed: false, left: 0, sink: 0, on: false });
       else if (d.kind === 'box') {
         const rect = { x0: d.x, y0: d.y, x1: d.x + 1, y1: d.y + 1 };
-        this.boxes.push({ def: d, x: d.x, y: d.y, vy: 0, rect, grounded: true, dx: 0, dy: 0, owner: null, claimT: 0, pushT: 0, buf: [], msgT: 0, holdUntil: 0, keptFor: -1, slide: 0, wet: null });
+        this.boxes.push({ def: d, x: d.x, y: d.y, vy: 0, rect, grounded: true, dx: 0, dy: 0, owner: null, claimT: 0, pushT: 0, pushV: 0, buf: [], msgT: 0, holdUntil: 0, keptFor: -1, slide: 0, wet: null });
         this.solids.push(rect);
       } else if (d.kind === 'crumble') {
         for (let k = 0; k < d.w; k++) {
@@ -602,11 +607,16 @@ export class Mechanisms {
         events.push({ k: 'box', i: pushed, what: 'claim', local: true });
       }
       b.pushT = now;
-      const moved = this.slideBox(pushed, Math.sign(dir) * this.boxSpeed * dt, level, others, events);
+      // a push starts heavy and picks up speed over BOX_START
+      const want = Math.min(this.boxSpeed, b.pushV + (this.boxSpeed / BOX_START) * dt);
+      const moved = this.slideBox(pushed, Math.sign(dir) * want * dt, level, others, events);
+      if (b.pushV > this.boxSpeed * 0.5 && Math.abs(moved) < want * dt * 0.5) events.push({ k: 'box', i: pushed, what: 'bump', local: true });
+      b.pushV = Math.abs(moved) / dt;
       if (moved && level.free(h.left + moved, h.top, h.right + moved, h.y)) h.x += moved;
       h.vx = moved / dt;
     }
     this.boxes.forEach((b, i) => {
+      if (b.owner === key && i !== pushed) b.pushV = 0;
       // a box that tips off an edge is let go at once, so both phones run its whole fall themselves
       if (b.owner !== key || i === pushed || (now - b.pushT <= BOX_LET_GO && b.grounded)) return;
       b.owner = null;
@@ -672,7 +682,7 @@ export class Mechanisms {
       events.push({ k: 'box', i: m.i, what: 'claim', local: false });
     }
     b.msgT = now;
-    b.buf.push({ t: now, x: m.x, y: m.y, vy: m.vy, o: m.o });
+    b.buf.push({ t: now, x: m.x, y: m.y, vy: m.vy, o: m.o, ...(m.bp ? { bp: 1 as const } : {}) });
     if (b.buf.length > 60) b.buf.splice(0, b.buf.length - 60);
   }
 
@@ -706,6 +716,7 @@ export class Mechanisms {
       while (buf.length > 1 && buf[1].t <= t) buf.shift();
       const a = buf[0], c = buf[1];
       if (!a || a.t > t) return;
+      if (a.bp) { delete a.bp; events.push({ k: 'box', i, what: 'bump', local: false }); } // their box bumped into something
       if (a.o === 0) {
         this.placeBox(i, a.x, a.y, level, events);
         b.vy = a.vy;

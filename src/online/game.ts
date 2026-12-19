@@ -1415,7 +1415,7 @@ export async function startGame(): Promise<void> {
         break;
       case 'bx': // the friend pushes a box (16.7, B6)
         if (n === round && screen === 'play') {
-          const box = { i: Number(m.i), x: Number(m.x), y: Number(m.y), vy: Number(m.vy) || 0, o: m.o === 1 ? 1 : 0, ms: Number(m.ms) || 0 } as const;
+          const box = { i: Number(m.i), x: Number(m.x), y: Number(m.y), vy: Number(m.vy) || 0, o: m.o === 1 ? 1 : 0, ms: Number(m.ms) || 0, ...(m.bp === 1 ? { bp: 1 as const } : {}) } as const;
           if (Number.isFinite(box.x) && Number.isFinite(box.y)) stage.remoteBox(box, partner, session.isHost, Number.isNaN(session.rtt) ? 50 : session.rtt / 2);
         }
         break;

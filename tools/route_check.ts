@@ -311,11 +311,11 @@ if (!only.length || only.includes('box')) {
   let pushStart = -1, pushEnd = -1;
   const timing = (w: World) => {
     const x = w.box(0).x;
-    if (pushStart < 0 && x > 5.51) pushStart = w.time;
-    if (pushEnd < 0 && x >= 7.49) pushEnd = w.time;
-    return x >= 7.49;
+    if (pushStart < 0 && x >= 6) pushStart = w.time; // after the heavy start (BOX_START)
+    if (pushEnd < 0 && x >= 7.48) pushEnd = w.time;
+    return x >= 7.48;
   };
-  const speed = () => 2 / (pushEnd - pushStart);
+  const speed = () => 1.5 / (pushEnd - pushStart);
   const tests: [string, Route, (w: World) => boolean, (r: Res) => boolean, { setup?: (w: World) => void; slow?: number; limit?: number }][] = [
     [`a push moves the box at the push speed (${BOX_SPEED} tiles/s; running is 7.5), and the pusher with it`,
       { fire: [push(0, 7.5)], water: [until('the box is on the button (timing it)', timing)] }, () => true,
