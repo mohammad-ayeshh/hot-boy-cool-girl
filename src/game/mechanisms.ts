@@ -535,11 +535,11 @@ export class Mechanisms {
         }
         if ((cx || cy) && !this.boxBlock(level, i, b.x + cx, b.y + cy, heroes)) this.placeBox(i, b.x + cx, b.y + cy, level, events);
       }
-      // pushed out of the way of a lift it isn't riding: up onto it, or down under it
+      // a lift rising into a box it isn't carrying lifts it onto its top (a lift never comes down into a box: it stops)
       for (const p of this.platforms) {
         const r = p.rect;
-        if (!(r.x0 < b.x + 1 && r.x1 > b.x && r.y0 < b.y + 1 && r.y1 > b.y)) continue;
-        this.placeBox(i, b.x, b.y + 0.5 < (r.y0 + r.y1) / 2 ? r.y0 - 1 : r.y1, level, events);
+        if (!(r.x0 < b.x + 1 && r.x1 > b.x && r.y0 < b.y + 1 && r.y1 > b.y) || b.y + 0.5 >= (r.y0 + r.y1) / 2) continue;
+        if (!this.boxBlock(level, i, b.x, r.y0 - 1, heroes)) this.placeBox(i, b.x, r.y0 - 1, level, events);
       }
       // falling and sinking (B1, B3)
       const rest = this.boxHeld(level, i, heroes);
@@ -798,11 +798,20 @@ export class Mechanisms {
       const old = pl.p;
       const step = (PLATFORM_SPEED / dist) * dt;
       pl.p = target > pl.p ? Math.min(target, pl.p + step) : Math.max(target, pl.p - step);
+      const before = { x: pl.rect.x0, y: pl.rect.y0 };
+      this.placePlatform(pl);
+      // A lift that would come down onto a box (or push into one beside it) stops on it, like a gate (B4): a box is
+      // never broken or pushed into stone. A box on top of it, or one it lifts from below, just rides it.
+      if (pl.p !== old && this.boxes.some((b) => {
+        const r = pl.rect;
+        return r.x0 < b.x + 1 - 1e-3 && r.x1 > b.x + 1e-3 && r.y0 < b.y + 1 - 1e-3 && r.y1 > b.y + 1e-3 && b.y + 0.5 >= (r.y0 + r.y1) / 2;
+      })) {
+        pl.p = old;
+        this.placePlatform(pl);
+      }
       const moving = pl.p !== old;
       if (moving !== pl.moving) events.push({ k: 'platform', i, start: moving });
       pl.moving = moving;
-      const before = { x: pl.rect.x0, y: pl.rect.y0 };
-      this.placePlatform(pl);
       pl.dx = pl.rect.x0 - before.x;
       pl.dy = pl.rect.y0 - before.y;
     });

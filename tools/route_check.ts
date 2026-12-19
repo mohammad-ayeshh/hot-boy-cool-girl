@@ -352,6 +352,11 @@ if (!only.length || only.includes('box')) {
         water: [push(3, 24.5), until('at the top', (w) => w.plat(0) === 1), push(3, 26.5)] },
       (w) => w.box(3).resting && Math.abs(w.box(3).x - 26.5) < 0.03 && w.box(3).y === 10,
       (r) => r.won && !r.world.dead, { setup: at({ water: [21.4, 15], fire: [7.5, 15] }), limit: 12 }],
+    ['a lift coming down onto a box in its slot stops on the box (found in the owner\'s phone test: it used to push the box into the stone)',
+      { fire: [to(9.5), until('the box is in the slot', (w) => w.box(3).resting && w.box(3).y === 16), to(8.3), to(9.5), pause(3)],
+        water: [until('the lift is up', (w) => w.plat(0) > 0.6), push(3, 23.5)] }, () => false,
+      (r) => !r.world.dead && r.world.box(3).y === 16 && r.world.box(3).x === 23.5 && r.world.plat(0) > 0.05 && r.world.plat(0) < 0.25 && r.world.mech.platforms[0].rect.y1 <= 15 && r.world.mech.platforms[0].rect.y1 > 14.95,
+      { setup: at({ water: [21.4, 15], fire: [7.5, 15] }), limit: 10 }],
   ];
   for (const [what, route, goal, ok, o] of tests) {
     pushStart = pushEnd = -1;
