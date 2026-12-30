@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/web-CpZIiNeD.js","assets/dist-C93lqtQh.js"])))=>i.map(i=>d[i]);
+import{t as e}from"./preload-helper-p7TMognJ.js";import{n as t}from"./dist-C93lqtQh.js";var n=t(`InAppReview`,{web:()=>e(()=>import(`./web-CpZIiNeD.js`).then(e=>new e.InAppReviewWeb),__vite__mapDeps([0,1]))});export{n as InAppReview};
