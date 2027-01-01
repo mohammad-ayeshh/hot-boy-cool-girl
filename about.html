@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Hot Boy &amp; Cool Girl · a puzzle game for two friends</title>
+  <!-- The game's website (docs/WEBSITE_DESIGN.md), and the one page to send creators, Reddit and press to
+       (docs/MARKETING_PLAN.md M14). Only true claims: no player numbers, no "best", no other games' names (L4). -->
+  <meta name="description" content="Hot Boy & Cool Girl: a co-op puzzle platformer for two friends, each on their own phone. Free, all 140 levels, no ads." />
+  <meta name="theme-color" content="#0A1211" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Hot Boy & Cool Girl" />
+  <meta property="og:description" content="A co-op puzzle game for two friends, each on their own phone. Free, no account, no ads." />
+  <meta property="og:image" content="https://mohammad-ayeshh.github.io/hot-boy-cool-girl/share-card.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="/hot-boy-cool-girl/icons/icon-192.png" />
+  <!-- Cloudflare Web Analytics (doc 13.9): counts visits, no cookies. -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ef51b57ccd5c400d833fafbd94e5eae1"}'></script>
+  <script type="module" crossorigin src="/hot-boy-cool-girl/assets/about-ChMoOL_P.js"></script>
+  <link rel="modulepreload" crossorigin href="/hot-boy-cool-girl/assets/preload-helper-p7TMognJ.js">
+  <link rel="modulepreload" crossorigin href="/hot-boy-cool-girl/assets/stats-B7fdMg5y.js">
+  <link rel="stylesheet" crossorigin href="/hot-boy-cool-girl/assets/about-CgCkSS96.css">
+</head>
+<body>
+<section class="hero" aria-label="Hot Boy and Cool Girl">
+  <div id="scene" class="scene" aria-hidden="true"></div>
+  <div class="hero-top">
+    <h1 class="title">
+      <span class="w hot">Hot Boy</span>
+      <span class="w and">&amp;</span>
+      <span class="w cool">Cool Girl</span>
+    </h1>
+    <p class="tagline">Fire and water. Save each other.</p>
+  </div>
+  <div class="hero-bottom">
+    <p class="tap-hint">Tap Hot Boy or Cool Girl</p>
+    <div class="ctas">
+      <a class="btn primary play" href="./">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" /></svg>
+        Play in your browser
+      </a>
+      <a class="btn secondary dl" href="https://github.com/mohammad-ayeshh/hot-boy-cool-girl/releases/latest/download/hot-boy-cool-girl.apk">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 20h14" /></svg>
+        Android app (optional)
+      </a>
+    </div>
+    <p class="fine">Nothing to install: it runs in your browser. Free · all 140 levels · no ads</p>
+  </div>
+  <a class="scroll-cue" href="#about" aria-label="More about the game">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+  </a>
+</section>
+
+<main id="about">
+  <!-- 2 -->
+  <section class="sec two-phones">
+    <h2 class="sec-title reveal">Two phones. <span class="gold">One temple.</span></h2>
+    <div class="cards">
+      <div class="card reveal" style="--i:0">
+        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="8" width="15" height="28" rx="3"/><rect x="27" y="12" width="15" height="28" rx="3"/><path d="M21 22h6"/></svg>
+        <h3>Each on your own phone</h3>
+        <p>One of you makes a room and sends the link. The other taps it, and you're in. No account.</p>
+      </div>
+      <div class="card reveal" style="--i:1">
+        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 18l-6 6 6 6M34 18l6 6-6 6M24 30V16m-6 6l6-6 6 6"/></svg>
+        <h3>Only 3 buttons</h3>
+        <p>Left, right, jump. Easy to learn. The hard part is working it out together.</p>
+      </div>
+      <div class="card reveal" style="--i:2">
+        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 30c0-6 4-10 9-10s9 4 9 10M22 30c0-6 4-10 9-10s9 4 9 10"/><circle cx="17" cy="13" r="4"/><circle cx="31" cy="13" r="4"/><path d="M6 36h36"/></svg>
+        <h3>Sofa or far apart</h3>
+        <p>Play side by side, or in different cities on a call.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="sec elements">
+    <h2 class="sec-title reveal"><span class="hot">He's fire.</span> <span class="cool">She's water.</span></h2>
+    <p class="sec-lead reveal">Each one is safe in their own element and in danger in the other's. Nobody gets through alone.</p>
+    <div class="duo">
+      <div class="hero-card fire from-left reveal">
+        <div class="mini" data-hero="fire"></div>
+        <div class="pool lava" aria-hidden="true"></div>
+        <ul class="rules">
+          <li class="ok"><span class="mark">✓</span> Walks and swims in lava</li>
+          <li class="no"><span class="mark">✕</span> Water puts him out</li>
+        </ul>
+      </div>
+      <div class="hero-card water from-right reveal">
+        <div class="mini" data-hero="water"></div>
+        <div class="pool water" aria-hidden="true"></div>
+        <ul class="rules">
+          <li class="ok"><span class="mark">✓</span> Walks and swims in water</li>
+          <li class="no"><span class="mark">✕</span> Lava is the end of her</li>
+        </ul>
+      </div>
+    </div>
+    <p class="poison reveal"><span class="drop" aria-hidden="true"></span> And the violet poison? Deadly for both of you.</p>
+  </section>
+
+  <!-- 4 -->
+  <section class="sec puzzles">
+    <h2 class="sec-title reveal">Puzzles that make you <span class="gold">talk</span></h2>
+    <div class="tiles">
+      <div class="tile reveal" style="--i:0">
+        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 34h28"/><rect x="16" y="28" width="16" height="6" rx="2"/><path d="M24 8v14m-5-5l5 5 5-5"/></svg>
+        <h3>Hold the button</h3><p>Stand on it so your friend can pass. Then they hold one for you.</p>
+      </div>
+      <div class="tile reveal" style="--i:1">
+        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="20" y="14" width="22" height="22" rx="3"/><path d="M31 20l5 5-5 5-5-5z"/><path d="M4 25h11m-5-5l5 5-5 5M4 40h40"/></svg>
+        <h3>Push the box</h3><p>A step, a weight, a doorstop. Work out where your friend needs it.</p>
+      </div>
+      <div class="tile reveal" style="--i:2">
+        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 14h38v20H5zM5 24h38M18 14v10M31 14v10M12 24v10M25 24v10"/><path d="M9 34v6M24 34v4M38 34v7"/></svg>
+        <h3>Mud and moss</h3><p>He bakes mud into brick, she melts it again. Moss grows near her and shrinks near him.</p>
+      </div>
+      <div class="tile reveal" style="--i:3">
+        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 16c4-4 8-4 12 0s8 4 12 0 8-4 12 0"/><path d="M24 22v16m-6-6l6 6 6-6"/><circle cx="12" cy="30" r="2"/><circle cx="36" cy="27" r="2"/></svg>
+        <h3>Dive in</h3><p>Swim deep in your own element, where your friend can't follow.</p>
+      </div>
+      <div class="tile reveal" style="--i:4">
+        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24s7-12 20-12 20 12 20 12-7 12-20 12S4 24 4 24z"/><circle cx="24" cy="24" r="6"/></svg>
+        <h3>Different eyes</h3><p>Some stones, buttons and traps show on only one phone. Describe what you see.</p>
+      </div>
+      <div class="tile reveal" style="--i:5">
+        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="16" cy="24" r="8"/><path d="M24 24h18m-6 0v7m-6-7v5"/></svg>
+        <h3>Secret codes</h3><p>Animal carvings hidden across a chapter. Every pair of friends gets its own code.</p>
+      </div>
+      <div class="tile reveal" style="--i:6">
+        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 32a7 7 0 0 1 1-14 10 10 0 0 1 19 2 6 6 0 0 1 0 12z"/><path d="M18 40c1-2 1-3 0-5M25 41c1-2 1-3 0-5M32 40c1-2 1-3 0-5"/></svg>
+        <h3>Don't touch</h3><p>In the Steam Halls, if fire meets water, you both burst into steam.</p>
+      </div>
+      <div class="tile reveal" style="--i:7">
+        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="26" width="10" height="10" rx="1"/><rect x="19" y="26" width="10" height="10" rx="1"/><rect x="19" y="15" width="10" height="10" rx="1"/><path d="M36 10l4 4-12 12h-4v-4z"/></svg>
+        <h3>Make your own levels</h3><p>Build one on your phone, beat it together to earn its ✅, share it with a link.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="sec shots-sec">
+    <h2 class="sec-title reveal">Take a look</h2>
+    <div class="shots" tabindex="0" aria-label="Screenshots, swipe to see more">
+      <figure><img src="/hot-boy-cool-girl/press/screenshot-1-fire-and-water.jpg" alt="Hot Boy walks through lava while Cool Girl jumps over it" width="1280" height="720" loading="lazy" /><figcaption>Fire and water</figcaption></figure>
+      <figure><img src="/hot-boy-cool-girl/press/screenshot-2-different-eyes.jpg" alt="The same moment on his phone and on hers: only she sees the stones" width="1280" height="720" loading="lazy" /><figcaption>Different eyes</figcaption></figure>
+      <figure><img src="/hot-boy-cool-girl/press/screenshot-3-move-together.jpg" alt="Both push the big block of moss, which moves only when they push together" width="1280" height="720" loading="lazy" /><figcaption>Push together</figcaption></figure>
+      <figure><img src="/hot-boy-cool-girl/press/screenshot-4-secret-code.jpg" alt="The vault: entering the team's secret code on animal stones" width="1280" height="720" loading="lazy" /><figcaption>The secret code</figcaption></figure>
+      <figure><img src="/hot-boy-cool-girl/press/screenshot-5-hold-the-button.jpg" alt="One holds a button so the other can pass the gate" width="1280" height="720" loading="lazy" /><figcaption>Hold the button</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="sec numbers">
+    <div class="big-nums">
+      <div class="num reveal"><b data-count="140">140</b><span>levels</span></div>
+      <div class="num reveal" style="--i:1"><b data-count="17">17</b><span>chapters</span></div>
+    </div>
+    <p class="sec-lead reveal">A 100-level journey through the temple, then 40 extra-hard levels. All of it is free: no ads, no purchases, nothing locked.</p>
+    <ol class="chapters">
+      <li>The Temple Gate</li><li>The Flooded Halls</li><li>The Deep Machine</li><li>The Summit</li><li>The Hall of Eyes</li>
+      <li>The Sealed Vault</li><li>The Whispering Vault</li><li>The Steam Halls</li><li>The Heart of the Temple</li>
+      <li>The Old Brickworks</li><li>The Moss Garden</li><li>The Pearl Grotto</li>
+      <li class="trial">The Crumbling Wing</li><li class="trial">The Hourglass Hall</li><li class="trial">The Rising Dark</li><li class="trial">The Last Trial</li>
+      <li class="trial">The Temple Crown</li>
+    </ol>
+  </section>
+
+  <!-- 7 -->
+  <section class="sec get" id="get">
+    <h2 class="sec-title reveal">Get the game</h2>
+    <div class="get-box reveal">
+      <a class="btn primary play" href="./">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" /></svg>
+        Play free in your browser
+      </a>
+      <p class="small">Nothing to install: it runs in your browser, on Android and iPhone. Your friend can join from a link.</p>
+      <p class="or dl">or, if you prefer an app</p>
+      <a class="btn secondary dl" href="https://github.com/mohammad-ayeshh/hot-boy-cool-girl/releases/latest/download/hot-boy-cool-girl.apk">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 20h14" /></svg>
+        Android app (optional)
+      </a>
+      <ol class="steps dl">
+        <li><b>1</b><span>Tap <i>Android app</i> (about 6 MB).</span></li>
+        <li><b>2</b><span>Open the file. If asked, allow your browser to <i>install unknown apps</i>.</span></li>
+        <li><b>3</b><span>Tap <i>Install</i>.</span></li>
+      </ol>
+      <p class="small dl">Coming soon to Google Play. To switch to the Google Play version later, uninstall this one first (your progress on this phone starts over).</p>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="sec feedback">
+    <div class="fb-card reveal">
+      <h2>Played it? Tell us what you think.</h2>
+      <p>The good, the bad and the confusing. It takes about 2 minutes, and we read every answer.</p>
+      <a class="btn primary" id="feedback-btn" href="#" target="_blank" rel="noopener" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg>
+        Send feedback
+      </a>
+      <p class="small">Or open an issue on <a href="https://github.com/mohammad-ayeshh/hot-boy-cool-girl/issues">GitHub</a>.</p>
+    </div>
+  </section>
+</main>
+
+<!-- 9 -->
+<footer class="foot">
+  <details class="press">
+    <summary>Press kit</summary>
+    <dl>
+      <dt>Game</dt><dd>Hot Boy &amp; Cool Girl</dd>
+      <dt>Genre</dt><dd>Online 2-player co-op puzzle platformer</dd>
+      <dt>Platforms</dt><dd>Phone browsers (Android and iPhone) now; Android app coming to Google Play</dd>
+      <dt>Players</dt><dd>2, online, one per phone</dd>
+      <dt>Content</dt><dd>140 levels in 17 temple chapters (a 100-level journey and 40 extra-hard levels), plus a level designer</dd>
+      <dt>Price</dt><dd>Free: every chapter, no purchases, no ads.</dd>
+      <dt>Made by</dt><dd>A solo developer, with original characters, art and music made for this game</dd>
+    </dl>
+    <p>Images you may use when writing about the game:
+      <a href="press/feature-graphic.png">feature graphic</a> ·
+      <a href="icons/icon-512.png">icon</a> ·
+      <a href="press/screenshot-1-fire-and-water.jpg">screenshot 1</a> ·
+      <a href="press/screenshot-2-different-eyes.jpg">2</a> ·
+      <a href="press/screenshot-3-move-together.jpg">3</a> ·
+      <a href="press/screenshot-4-secret-code.jpg">4</a> ·
+      <a href="press/screenshot-5-hold-the-button.jpg">5</a></p>
+  </details>
+  <p class="foot-links">
+    <a href="./">Play</a> · <a href="privacy.html">Privacy policy</a> · <a href="licences.html">Licences</a> ·
+    <a href="https://github.com/mohammad-ayeshh/hot-boy-cool-girl/issues">Contact</a>
+  </p>
+  <p class="made">Made by a solo developer.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,39 @@
+import{f as e,i as t,l as n,r}from"./device-Dgj_z6m3.js";import{$ as i,O as a,Q as o,T as s,Z as c,a as l,at as u,c as d,et as f,it as p,l as m,m as h,n as g,nt as _,o as v,rt as y,s as b,t as x,tt as S,u as C}from"./stage-B4EclIjB.js";import{A as w,_ as T,b as E,et as D,v as O,x as k}from"./hair-BNETyZry.js";var A={Movement:`🏃`,Helpers:`🤝`,Controls:`👍`,Character:`🔥`,Camera:`🎥`,"Light & flash":`💡`,World:`🌊`,Time:`⏱️`,Rewards:`💎`,"Sound & haptics":`🔊`,Debug:`🔧`},j=class{settings;hooks;el;readout;inputs=new Map;outputs=new Map;constructor(e,t,n){this.settings=t,this.hooks=n,this.el=document.createElement(`aside`),this.el.className=`lab-panel hidden`,this.el.innerHTML=`
+      <header>
+        <h2>Feel Lab</h2>
+        <button class="icon" data-act="close" aria-label="Close">✕</button>
+      </header>
+      <div class="lab-actions">
+        <button data-act="off">All effects off</button>
+        <button data-act="on">All effects on</button>
+        <button data-act="reset">Defaults</button>
+        <button data-act="copy" class="primary">Copy my values</button>
+      </div>
+      <div class="lab-copied hidden"></div>
+      <div class="lab-readout"></div>`,this.readout=this.el.querySelector(`.lab-readout`);let r=new Map;for(let e of v){let t=l[e],n=r.get(t.group);if(!n){let e=document.createElement(`details`);e.open=t.group===`Movement`||t.group===`Helpers`,e.innerHTML=`<summary>${A[t.group]} ${t.group}</summary><div class="lab-group"></div>`,this.el.appendChild(e),n=e.querySelector(`.lab-group`),r.set(t.group,n)}let i=document.createElement(`label`);i.className=`lab-row ${t.kind}`,t.hint&&(i.title=t.hint);let a=document.createElement(`input`);if(t.kind===`toggle`)a.type=`checkbox`,i.innerHTML=`<span class="lab-label">${t.label}${t.hint?`<small>${t.hint}</small>`:``}</span>`,i.appendChild(a),a.addEventListener(`change`,()=>this.set(e,a.checked));else{a.type=`range`,a.min=String(t.min),a.max=String(t.max),a.step=String(t.step);let n=document.createElement(`output`);i.innerHTML=`<span class="lab-label">${t.label}${t.hint?`<small>${t.hint}</small>`:``}</span>`,i.appendChild(n),i.appendChild(a),this.outputs.set(e,n),a.addEventListener(`input`,()=>this.set(e,Number(a.value)))}this.inputs.set(e,a),n.appendChild(i)}this.el.addEventListener(`click`,e=>{let t=e.target.closest(`[data-act]`)?.dataset.act;if(t===`close`)this.toggle(!1);else if(t===`off`||t===`on`){for(let e of v)l[e].effect&&(this.settings[e]=t===`on`);this.syncAll(),this.hooks.onBulk()}else t===`reset`?(Object.assign(this.settings,b()),this.syncAll(),this.hooks.onBulk()):t===`copy`&&this.copy()}),this.el.addEventListener(`pointerdown`,e=>e.stopPropagation()),e.appendChild(this.el),this.syncAll()}get open(){return!this.el.classList.contains(`hidden`)}toggle(e=!this.open){this.el.classList.toggle(`hidden`,!e)}setReadout(e){this.readout.innerHTML=e}set(e,t){this.settings[e]=t,this.sync(e),this.hooks.onChange(e)}sync(e){let t=this.inputs.get(e),n=this.settings[e],r=l[e];if(typeof n==`boolean`)t.checked=n;else{t.value=String(n);let i=this.outputs.get(e),a=r.kind===`slider`?Math.max(0,-Math.floor(Math.log10(r.step)+1e-9)):0;i.textContent=`${n.toFixed(a)}${r.kind===`slider`&&r.unit?` `+r.unit:``}`,i.classList.toggle(`changed`,n!==r.value)}t.closest(`.lab-row`)?.classList.toggle(`changed`,n!==r.value)}syncAll(){for(let e of v)this.sync(e)}async copy(){let e=`Hot Boy & Cool Girl: Feel Lab values\n${d(this.settings)}`,t=this.el.querySelector(`.lab-copied`);try{await navigator.clipboard.writeText(e),t.textContent=`✅ Copied! Paste it into the chat with Claude.`}catch{t.innerHTML=``;let n=document.createElement(`textarea`);n.readOnly=!0,n.value=e,t.appendChild(n),n.select()}t.classList.remove(`hidden`)}},M={fire:`🔥 Hot Boy`,water:`💧 Cool Girl`},N=e=>document.getElementById(e);async function P(){let l=m(),d=await g(),v=new URLSearchParams(location.search).get(`lab`)??``,b=s(v),A=v===`vault`?u():v===`crumble`?o():v===`timer`?p():v===`tide`?y():v===`box`?c():v===`swim`?_():v===`mud`?f():v===`sponge`?S():b?.rows?a(b,h()):i(),P=new x(d,l,A,{sandbox:!0});P.setLocal({fire:!0,water:!0});let I=new URLSearchParams(location.search).get(`hot`);I&&E.includes(I)&&P.setHair(`fire`,I);let L=new URLSearchParams(location.search).get(`cool`);L&&T.includes(L)&&P.setHair(`water`,L);let R=new URLSearchParams(location.search).get(`hotfit`);R&&k.includes(R)&&P.setOutfit(`fire`,R);let z=new URLSearchParams(location.search).get(`coolfit`);z&&O.includes(z)&&P.setOutfit(`water`,z),P.hintZones();let B=N(`ui`);B.innerHTML=`
+    <div class="stats" id="lab-stats"></div>
+    <div class="lab-hud">
+      <button id="lab-swap" class="hud-btn" title="Swap character (Q)"></button>
+      <button id="lab-gear" class="hud-btn" title="Feel Lab settings (Esc)">⚙️ Feel Lab</button>
+      <button id="lab-reset" class="hud-btn" title="Back to start (R)">↺</button>
+    </div>
+    <div class="overlay" id="lab-start">
+      <div class="panel">
+        <h1><span class="hot">Hot Boy</span> &amp; <span class="cool">Cool Girl</span></h1>
+        <h2>Feel Lab</h2>
+        <p><b>Left thumb:</b> slide to walk. <b>Right thumb:</b> tap to hop, hold to jump higher.</p>
+        <p>Tap <b>⚙️ Feel Lab</b> to switch effects on and off and tune the numbers. Tap <b>🔥/💧</b> to swap characters.</p>
+        <button class="primary" id="lab-go">Tap to start</button>
+        <p class="small">PC: arrows / A D to walk · Space / W to jump · Q swap · R restart · Esc settings</p>
+      </div>
+    </div>
+    <div class="rotate-msg"><div>📱↻<br/>Turn your phone sideways</div></div>`;let V=N(`lab-stats`),H=N(`lab-swap`),U=new j(B,l,{onChange:e=>G(e),onBulk:()=>G(null)}),W=0;function G(e){P.applySettings(),D.configure(l.music,l.musicVolume),V.classList.toggle(`hidden`,!l.stats),e===`showZones`&&P.hintZones(),U.setReadout(F(P.stats,P.phys)),clearTimeout(W),W=window.setTimeout(()=>C(l),300)}let K=()=>{P.controlled=P.controlled===`fire`?`water`:`fire`,H.textContent=M[P.controlled],H.classList.toggle(`hot`,P.controlled===`fire`),H.classList.toggle(`cool`,P.controlled===`water`),P.controls.reset(),P.showMarker()};P.controlled=`water`,K(),H.addEventListener(`click`,K),N(`lab-reset`).addEventListener(`click`,()=>P.restart()),N(`lab-gear`).addEventListener(`click`,()=>U.toggle()),N(`lab-go`).addEventListener(`click`,()=>{e(),w(l.sound,l.volume),D.start(),D.configure(l.music,l.musicVolume),D.setMode(`level`),N(`lab-start`).classList.add(`hidden`),r()&&!n()&&matchMedia(`(pointer: coarse)`).matches&&t().catch(()=>{})}),window.addEventListener(`keydown`,e=>{e.target instanceof HTMLInputElement||(e.code===`KeyQ`||e.code===`Tab`?(e.preventDefault(),K()):e.code===`KeyR`?P.restart():(e.code===`Escape`||e.code===`Backquote`)&&U.toggle())}),B.addEventListener(`pointerdown`,()=>P.controls.reset()),setInterval(()=>D.setMovement(P.movement(`fire`),P.movement(`water`)),100),setInterval(()=>{V.textContent=`${Math.round(P.fps)} fps · ${P.particleCount} particles`},500),G(null)}function F(e,t){let n=(e,t,n)=>`<li class="${e?`ok`:`bad`}">${e?`✅`:`❌`} ${e?t:n}</li>`,r=e=>e.toFixed(2);return`
+    <div><b>Full jump</b> ${r(e.maxHeight)} tiles high · <b>tap</b> ${r(e.minHeight)} · <b>air time</b> ${r(e.airTime)} s</div>
+    <div><b>Longest jump</b> ${r(e.maxGap)} tiles gap (${r(e.maxGapCoyote)} using every helper)</div>
+    <ul>
+      ${n(e.maxHeight>=3.2,`3-tile ledge: reachable`,`3-tile ledge: out of reach`)}
+      ${n(e.maxHeight+t.ledgeNudge<4,`4+ tile wall: can't be climbed`,`4-tile wall can be climbed`)}
+      ${n(e.maxGap>=4.3,`4-tile gap: possible (${r(e.maxGap-4)} spare)`,`4-tile gap: too tight`)}
+      ${n(e.maxGapCoyote<6,`6-tile gap: impossible`,`6-tile gap can be jumped`)}
+    </ul>
+    <p class="small">These are the level rules in the design doc (7.7). A ❌ means the levels would need to change.</p>`}export{P as startFeelLab};
